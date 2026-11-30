@@ -234,20 +234,24 @@ about the challenges it has issued, so it does not check that:
 - the nonce count (``nc``) has not been used before with that nonce
   and cnonce, which is how a replayed request is detected (:rfc:`7616`
   section 3.4),
-- the algorithm and opaque are the ones sent in the challenge.
+- the algorithm, opaque and qop are the ones sent in the challenge,
+- the digest URI (``uri``) is the Request-URI. In SIP the two URIs may
+  differ because of forwarding, so a server may instead check that the
+  digest URI names a user it accepts requests for (:rfc:`3261` section
+  22.4).
 
 If the server needs these checks, the application should do them:
 
-- The nonce, algorithm and opaque can be checked before calling
-  :cpp:any:`pjsip_auth_srv_verify()`, or in the
+- The nonce, algorithm, opaque, qop and URI can be checked before
+  calling :cpp:any:`pjsip_auth_srv_verify()`, or in the
   :cpp:any:`pjsip_auth_lookup_cred2` callback (set with
   :cpp:any:`pjsip_auth_srv_init2()`), which receives the header being
   verified in ``param->auth_hdr``. An error returned by the callback is
   returned by :cpp:any:`pjsip_auth_srv_verify()` with status code 403,
   so it is simpler to check for an expired nonce before the call, to
-  answer it with a new challenge that has ``stale`` set. To be able to
-  check the nonce, the application should generate it and pass it to
-  :cpp:any:`pjsip_auth_srv_challenge2()`.
+  answer it with a new challenge that has ``stale`` set (:rfc:`7616`
+  section 3.3). To be able to check the nonce, the application should
+  generate it and pass it to :cpp:any:`pjsip_auth_srv_challenge2()`.
 - The nonce count should be checked once
   :cpp:any:`pjsip_auth_srv_verify()` has returned ``PJ_SUCCESS``:
   record it for the user, nonce and cnonce (a nonce may be used by
@@ -255,9 +259,11 @@ If the server needs these checks, the application should do them:
   cnonce) and reject the request if it was already recorded, as one
   atomic step (for example under a lock), so that two copies of a
   request handled at the same time cannot both be accepted. The records
-  can be dropped once the nonce expires. Without qop the request has no
-  nonce count or cnonce, so the nonce itself should then be accepted
-  only once, which requires a new nonce for each challenge.
+  can be dropped once the nonce expires. A request without qop has no
+  nonce count or cnonce. If the challenge had qop, such a request can be
+  rejected, as the client must then send qop (:rfc:`3261` section 22.4);
+  otherwise its nonce should be accepted only once, which requires a new
+  nonce for each challenge.
 
 
 Helper APIs
