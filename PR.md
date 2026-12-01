@@ -1,37 +1,14 @@
-# Docs overhaul: keep docs.pjsip.org in step with pjproject
+# Docs overhaul and semi-automatic update infrastructure
 
 > Working draft of this pull request's description. Delete before submitting.
 
 ## Summary
 
-The docs are written by hand and drift from the code. This work builds the
-infrastructure to keep them in step with the pjproject source tree
-semi-automatically, from any machine, and restructures the site and its writing
-rules so that the docs read well for people, search engines and LLMs. Bringing the
-site up to date is one outcome; preventing it from falling behind again is the
-goal.
-
-## Motivation
-
-- **Sync the docs from the source tree, semi-automatically.** Nothing ties a page
-  to the code it describes, so pages fall behind unnoticed: right after 2.18
-  shipped, some still called 2.18 features "unreleased", and the DNS SRV failover
-  page described a limitation that #5293 had removed. The infrastructure here
-  (pinned pjproject version, tools, checks, state in `sync/`) lets an agent update
-  the docs from pjproject's changes, so that this does not happen again.
-- **Run from any machine.** Building, checking and syncing work on Linux, macOS and
-  Windows, by a person or an agent, with every tool and all state in this
-  repository and one setup command.
-- **A structure that reads well.** Pages grouped by what the reader is doing, with
-  short menu titles and descriptive, search-friendly titles and URLs; old URLs
-  redirect.
-- **Content checked against the source.** Each page re-checked against the
-  pjproject source at the pinned commit (not done yet).
-- **Writing guidelines for human and LLM writers,** so that pages read well, rank
-  in search engines, and serve LLMs that fetch them.
-- **The immediate problem:** `latest` no longer builds on Read the Docs (6 of the
-  last 12 builds timed out on Python 3.7 and Sphinx 5.3). The new toolchain fixes
-  it.
+Part of #82, which has the motivation and the plan. This pull request covers the
+infrastructure (phase 1) and the new structure (phase 2): a current toolchain that
+fixes the `latest` build on Read the Docs, local builds and checks on Linux, macOS
+and Windows through `tools/docs.py`, the reorganized site with redirects, the
+Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## Changes
 

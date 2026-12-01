@@ -3,6 +3,8 @@
 > Working file for the docs overhaul on the `docs-overhaul` branch, so that any
 > person or agent, on any machine, can pick up where the last session stopped.
 > Delete it when the overhaul is finished, as `PR.md`.
+>
+> Issue: https://github.com/pjsip/pjproject_docs/issues/82 (motivation and plan).
 
 ## Goals
 
