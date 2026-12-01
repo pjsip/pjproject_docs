@@ -30,6 +30,7 @@ For heading levels, references to PJSIP symbols and cross-references, see the
   - [Checking your setup](#checking-your-setup)
   - [Notes](#notes)
 - [Which pjproject the docs describe](#which-pjproject-the-docs-describe)
+- [Moving, renaming or removing a page](#moving-renaming-or-removing-a-page)
 - [Publishing](#publishing)
   - [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)
 
@@ -211,6 +212,24 @@ git -C docs/source/pjproject pull --ff-only
 `git status` then shows `docs/source/pjproject` as modified. Commit it, together
 with any doc changes for what is new in pjproject, so that the history records
 which pjproject commit the docs were checked against.
+
+
+## Moving, renaming or removing a page
+
+Links to the live site must keep working. When you move, rename or remove a page,
+add a line to `docs/source/redirects.txt` with the old and the new page name,
+without `.rst`:
+
+```
+specific-guides/sip/dtmf    guides/sip/dtmf
+```
+
+A removed page redirects to the page that replaces it. The old URL then serves a
+small page that forwards the browser to the new one. The build fails if the old
+page still exists or the new one does not.
+
+Then fix the references to the page. Sphinx warns about each one it cannot
+resolve (`unknown document`, or `reference target not found` with `-n`).
 
 
 ## Publishing

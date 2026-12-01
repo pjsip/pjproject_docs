@@ -86,4 +86,4 @@ Objective-C and C use the headers as usual, e.g. ``#include <pjsua.h>``, and Swi
 
    PJSIP functions may only be called from threads that PJSIP knows. Register any other thread,
    e.g. the main thread when PJSIP was started from another one, with ``pj_thread_register()`` before calling them. See
-   :doc:`/specific-guides/develop/init_shutdown_thread`.
+   :doc:`/guides/internals/init_shutdown_thread`.

@@ -1,0 +1,71 @@
+# Old URLs of moved and removed pages, one "old new" pair per line, as page
+# names without ".rst" (the new name may end with "#anchor"). The old page must
+# no longer exist. When a page moves again, add a line for its latest move;
+# earlier lines that point to it are followed automatically.
+
+# 2026-12: Guides reorganized out of specific-guides/
+specific-guides/network_nat/sip_tcp                guides/sip/sip_tcp
+specific-guides/sip/customizing_messages           guides/sip/customizing_messages
+specific-guides/sip/dtmf                           guides/sip/dtmf
+specific-guides/sip/blf_dialog_event               guides/sip/blf_dialog_event
+specific-guides/sip/redirection                    guides/sip/redirection
+specific-guides/sip/dns_failover                   guides/sip/dns_failover
+specific-guides/sip/server_affinity                guides/sip/server_affinity
+specific-guides/sip/uri_escaping                   guides/sip/uri_escaping
+specific-guides/sip/reducing_size                  guides/sip/reducing_size
+api/pjnath/intro                                   guides/network/intro
+specific-guides/network_nat/nat_guide              guides/network/nat_guide
+specific-guides/network_nat/nat_blocked            guides/network/nat_blocked
+specific-guides/network_nat/trickle_ice            guides/network/trickle_ice
+specific-guides/network_nat/manual_ice_host_cand   guides/network/manual_ice_host_cand
+specific-guides/network_nat/standalone_ice         guides/network/standalone_ice
+specific-guides/network_nat/turn_tcp_tls           guides/network/turn_tcp_tls
+specific-guides/network_nat/upnp                   guides/network/upnp
+specific-guides/network_nat/ip_change              guides/network/ip_change
+specific-guides/network_nat/ipv6                   guides/network/ipv6
+specific-guides/network_nat/qos                    guides/network/qos
+specific-guides/security/ssl                       guides/security/ssl
+specific-guides/security/mbedtls                   guides/security/mbedtls
+specific-guides/security/srtp                      guides/security/srtp
+specific-guides/security/digest_auth               guides/security/digest_auth
+specific-guides/sip/async_auth                     guides/security/async_auth
+specific-guides/media/audio_flow                   guides/audio/audio_flow
+specific-guides/audio/conference_bridge            guides/audio/conference_bridge
+specific-guides/audio/switchboard                  guides/audio/switchboard
+specific-guides/audio/jitter_buffer                guides/audio/jitter_buffer
+specific-guides/audio/aec                          guides/audio/aec
+specific-guides/audio/audio_frame_manipulation     guides/audio/audio_frame_manipulation
+specific-guides/audio/custom_audio_stream_port     guides/audio/custom_audio_stream_port
+specific-guides/audio/handling_hw_change           guides/audio/handling_hw_change
+specific-guides/video/samples                      guides/video/samples
+specific-guides/video/components                   guides/video/components
+specific-guides/video/codec_params                 guides/video/codec_params
+specific-guides/video/conference                   guides/video/conference
+specific-guides/video/av_sync                      guides/video/av_sync
+specific-guides/video/orientation                  guides/video/orientation
+specific-guides/video/keyframes                    guides/video/keyframes
+specific-guides/video/best_practices               guides/video/best_practices
+specific-guides/media/ai_connectivity              guides/media/ai_connectivity
+specific-guides/sip/realtime_text                  guides/media/realtime_text
+specific-guides/media/transport_adapter            guides/media/transport_adapter
+specific-guides/media/3rd_party_media              guides/media/3rd_party_media
+specific-guides/build_int/ffmpeg                   guides/third_party/ffmpeg
+specific-guides/audio/opencore-amr                 guides/third_party/opencore-amr
+specific-guides/audio/ipp                          guides/third_party/ipp
+specific-guides/perf_footprint/performance         guides/performance/performance
+specific-guides/perf_footprint/footprint           guides/performance/footprint
+specific-guides/perf_footprint/pjmedia_mips        guides/performance/pjmedia_mips
+specific-guides/perf_footprint/ice_memory          guides/performance/ice_memory
+specific-guides/media/tonegen                      guides/performance/tonegen
+api/pjsip/guide                                    guides/internals/pjsip_dev_guide
+specific-guides/develop/init_shutdown_thread       guides/internals/init_shutdown_thread
+specific-guides/develop/group_lock                 guides/internals/group_lock
+specific-guides/sip/sip_tcp_tls                    guides/sip/sip_tcp
+specific-guides/audio/webrtc                       guides/audio/aec
+specific-guides/media/rtcp_fb                      api/generated/pjmedia/group/group__PJMED__RTCP__FB
+
+# 2026-12: Get Started reorganized
+specific-guides/other/ios_push_notifications       get-started/ios/push-notifications
+get-started/coding-style                           contributing/coding-style
+get-started/general_guidelines                     get-started/getting
+get-started/guidelines-other                       get-started/guidelines-development

@@ -1,4 +1,4 @@
-# Docs infrastructure: modern toolchain, local builds on Linux, macOS and Windows
+# Docs overhaul: modern toolchain, new structure, local builds on any OS
 
 > Working draft of this pull request's description. Delete before submitting.
 
@@ -33,15 +33,31 @@ Windows without Docker, and pins the pjproject version the docs describe.
   `sphinxcontrib-googleanalytics`, on RTD only.
 - **New README** (`README.new.md`), rewritten from scratch without Docker: setup for
   Linux, macOS and Windows, the submodule pin, and releasing.
-- **`CLAUDE.md`** for AI agents: layout, build commands, writing and Git rules.
+- **`CLAUDE.md`** for AI agents: layout, build commands, writing and Git rules, and
+  the two audiences of the site: LLMs as well as people, and search engines.
 - **Removed:** `Dockerfile`, `trac2down.py`, the SEO keyword tool
   (`count-keywords.sh`, `android/KEYWORDS`), and three leftovers in `docs/source`.
   `api/samples.rst` and `samples/pjsua.rst`, reached only by links, are marked
   `:orphan:`, which clears the last warnings in hand-written pages.
+- **New structure** (in progress): the Guides section replaces most of "Specific
+  Guides", split into SIP, Network and NAT, Security, Audio, Video, Media,
+  Third-party libraries, Performance and footprint, and Programming and internals.
+  Each has a section page with short menu titles. 56 pages moved; 3 stubs removed
+  (`sip_tcp_tls`, `webrtc`, `rtcp_fb`); the NAT introduction and the PJSIP
+  Developer's Guide links moved out of the API section.
+- **Get Started:** the "General guidelines" level is removed (its pages move up),
+  the empty `guidelines-other` page is removed, iOS push notifications moves into
+  the iOS section, and the Android, iOS, Windows and CMake pages get short menu
+  titles (page titles unchanged). Coding style moves to a new Contributing section.
+  The Overview caption is shortened to "Overview".
+- **Redirects:** `sphinx-reredirects`, with old URLs listed in
+  `docs/source/redirects.txt`. The build fails on a redirect from a page that
+  still exists or to one that does not.
 - **Submodule** moved to `4b4026905` (2.18 plus 14 commits). `tmp/` ignored.
 
 ## To do
 
+- [ ] Move the remaining sections: Troubleshooting, Reference, Contributing.
 - [ ] Build the branch on RTD; test on Windows and macOS.
 - [ ] CI for pull requests (added last, once the rest of the overhaul is done).
 - [ ] Replace `README.md` with `README.new.md` (last, after checking the old one for
@@ -58,5 +74,8 @@ On Linux, Doxygen 1.9.8:
   gets the anchor, which varies with parallel builds.
 - **`./configure` is not needed:** with and without it, the Doxygen group XML that
   Breathe renders is identical.
+- **Reorganization:** every page of the old site still resolves (as a page or a
+  redirect), all internal links in the built HTML resolve, and the hand-written
+  pages have no new warnings (the same 85 unresolved API references as before).
 - **Other checks:** RTD's exact command passes; an incremental prose build takes
   29 s; a missing Doxygen gives a clear error.

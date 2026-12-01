@@ -271,7 +271,7 @@ pointed at:
 Alternatively, ``-DPJLIB_WITH_SSL=apple`` uses Apple's Network framework, which needs no SSL
 library. It works with the default ``select`` I/O queue only.
 
-See :any:`/specific-guides/security/ssl` for the backends.
+See :any:`/guides/security/ssl` for the backends.
 
 
 Cross Compilation

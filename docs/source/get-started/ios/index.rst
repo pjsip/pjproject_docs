@@ -6,4 +6,5 @@ iPhone/iOS
    :caption: Table of Contents
 
    build_instructions
-   issues
+   Push notifications <push-notifications>
+   Common issues <issues>

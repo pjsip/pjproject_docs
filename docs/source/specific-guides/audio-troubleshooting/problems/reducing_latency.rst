@@ -70,7 +70,7 @@ adds significant buffering to accommodate jitter/bursts
 from the sound device. See :any:`snd_dev_burst` for more information.
 
 If conferencing is not needed, consider replacing it with the
-:any:`/specific-guides/audio/switchboard`.
+:any:`/guides/audio/switchboard`.
 
 Choosing lower audio frame length
 ------------------------------------
@@ -95,7 +95,7 @@ The jitter buffer algorithm is constantly trying to get the best latency for
 the current jitter conditions, hence usually there is no tuning needed to get
 better latency.
 
-See :any:`/specific-guides/audio/jitter_buffer` for more information.
+See :any:`/guides/audio/jitter_buffer` for more information.
 
 For reference, jitter buffer settings are in :cpp:any:`pjsua_media_config`
 and :cpp:any:`pj::MediaConfig` (look for settings with ``jb`` prefix).

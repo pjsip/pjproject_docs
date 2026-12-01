@@ -56,7 +56,7 @@ uPnP
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Universal Plug and Play support for SIP UDP and media UDP transports.
 
-- :doc:`UPnP NAT Traversal guide </specific-guides/network_nat/upnp>` — build prerequisites, PJSUA / PJSUA2 / pjsua CLI usage, interaction with STUN/TURN/ICE, limitations.
+- :doc:`UPnP NAT Traversal guide </guides/network/upnp>` — build prerequisites, PJSUA / PJSUA2 / pjsua CLI usage, interaction with STUN/TURN/ICE, limitations.
 - :doc:`uPnP API reference </api/generated/pjnath/group/group__PJNATH__UPNP>`
 - Original implementation: :pr:`3184`
 

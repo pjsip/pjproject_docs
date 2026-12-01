@@ -61,5 +61,5 @@ if there are any warnings or errors, especially related to media transport
 and SDP negotiation.
 
 Another very common problem is NAT and/or firewall. The
-:any:`/specific-guides/network_nat/nat_guide` page describes some
+:any:`/guides/network/nat_guide` page describes some
 solutions to make the application works behind NAT.

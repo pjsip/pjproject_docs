@@ -11,7 +11,7 @@ PJSIP Project Online Documentation
 .. toctree::
    :maxdepth: 1
    :name: overview_toc
-   :caption: PJSIP Overview
+   :caption: Overview
    
    overview/intro
    overview/features
@@ -23,9 +23,11 @@ PJSIP Project Online Documentation
    :caption: Get Started
 
    get-started/getting
-   get-started/general_guidelines
+   get-started/guidelines-api
+   get-started/guidelines-development
+   Platform considerations <get-started/guidelines-platform>
    get-started/android/index
-   get-started/ios/index
+   iOS <get-started/ios/index>
    get-started/posix/index
    get-started/windows/index
    get-started/cmake/index
@@ -42,6 +44,21 @@ PJSIP Project Online Documentation
    pjsua2/using/index
    pjsua2/samples
    
+.. toctree::
+   :maxdepth: 1
+   :name: guides_toc
+   :caption: Guides
+
+   guides/sip/index
+   guides/network/index
+   guides/security/index
+   guides/audio/index
+   guides/video/index
+   guides/media/index
+   guides/third_party/index
+   guides/performance/index
+   guides/internals/index
+
 .. toctree::
    :maxdepth: 1
    :name: specific_guides_toc
@@ -62,6 +79,13 @@ PJSIP Project Online Documentation
    api/pjlib-util/index
    api/pjlib/index
    samples/index
+
+.. toctree::
+   :maxdepth: 1
+   :name: contributing_toc
+   :caption: Contributing
+
+   contributing/coding-style
 
 
 

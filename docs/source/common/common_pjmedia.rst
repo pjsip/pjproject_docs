@@ -21,7 +21,7 @@ Audio Features
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Some audio processing algorithms implemented in PJMEDIA.
 
-- :doc:`Acoustic Echo Cancellation </specific-guides/audio/aec>` 
+- :doc:`Acoustic Echo Cancellation </guides/audio/aec>` 
 - :doc:`Adaptive Delay Buffer </api/generated/pjmedia/group/group__PJMED__DELAYBUF>`
 - :doc:`Adaptive Jitter Buffer </api/generated/pjmedia/group/group__PJMED__JBUF>`
 - :doc:`Adaptive Silence Detection </api/generated/pjmedia/group/group__PJMEDIA__SILENCEDET>`
@@ -52,7 +52,7 @@ as well as getting involved in negotiation of suitable transport in SDP. Media t
 can also be chained in a pipeline (for example, SRTP+ICE).
 
 - :doc:`Media Transport API </api/generated/pjmedia/group/group__PJMEDIA__TRANSPORT>`
-- :any:`SRTP - Secure RTP (SDES and DTLS) </specific-guides/security/srtp>`
+- :any:`SRTP - Secure RTP (SDES and DTLS) </guides/security/srtp>`
 - :doc:`ICE - Interactive Connectivity Establishment </api/generated/pjmedia/group/group__PJMEDIA__TRANSPORT__ICE>`
 - :doc:`UDP </api/generated/pjmedia/group/group__PJMEDIA__TRANSPORT__UDP>`
 - :doc:`Loopback </api/generated/pjmedia/group/group__PJMEDIA__TRANSPORT__LOOP>`
@@ -128,7 +128,7 @@ RTP and RTCP
   (:rfc:`3350`)
 - `RTP and RTCP multiplexing <https://github.com/pjsip/pjproject/issues/2087>`_
   (:rfc:`5761`)
-- :doc:`RTCP Feedback mechanism </specific-guides/media/rtcp_fb>`
+- :doc:`RTCP Feedback mechanism </api/generated/pjmedia/group/group__PJMED__RTCP__FB>`
 - :doc:`RTCP XR </api/generated/pjmedia/group/group__PJMED__RTCP__XR>`
   (:rfc:`3611`)
 - `SSRC synchronization via SDP <https://github.com/pjsip/pjproject/issues/2098>`__ 

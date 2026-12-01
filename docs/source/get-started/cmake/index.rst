@@ -49,6 +49,6 @@ reference builds.
    :maxdepth: 1
    :caption: Table of Contents
 
-   build_instructions
+   Build instructions <build_instructions>
    options
-   using
+   Using PJSIP <using>

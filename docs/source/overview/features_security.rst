@@ -3,7 +3,7 @@ Security Features
 
 TLS/SSL
 ~~~~~~~~~~~~~~~~~~~~~~
-- See :doc:`/specific-guides/security/ssl` specific guide.
+- See :doc:`/guides/security/ssl` specific guide.
 
 
 SIP Security
@@ -19,4 +19,4 @@ See :doc:`/overview/features_sip` for details.
 
 Media Security
 ~~~~~~~~~~~~~~~~~~~~~~
-- See :doc:`/specific-guides/security/srtp` specific guide.
+- See :doc:`/guides/security/srtp` specific guide.

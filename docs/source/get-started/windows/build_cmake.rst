@@ -283,7 +283,7 @@ To use Windows' own Schannel instead, which needs no SSL library:
    > cmake -B cmake-build -G "Visual Studio 17 2022" -A x64 -DPJLIB_WITH_SSL=schannel
 
 With ``PJLIB_WITH_SSL`` set, configure stops if the backend cannot be used, rather than building
-without TLS. See :any:`/specific-guides/security/ssl` for the backends.
+without TLS. See :any:`/guides/security/ssl` for the backends.
 
 .. _windows_cmake_static_crt:
 

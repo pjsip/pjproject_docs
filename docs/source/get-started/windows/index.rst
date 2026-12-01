@@ -6,5 +6,5 @@ Windows
    :caption: Table of Contents
 
    build_instructions
-   using
-   issues
+   Using PJSIP <using>
+   Common issues <issues>

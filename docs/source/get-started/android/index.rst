@@ -15,15 +15,15 @@ menu on the left (if you're on desktop).
    :maxdepth: 1
    :caption: Table of Contents
 
-   sip-client-overview
-   sip-sdk-features
-   requirements
-   build_instructions
-   java-sip-client
-   kotlin-sip-client
-   cli-sip-client
-   additional-guides
-   issues
+   Overview <sip-client-overview>
+   Features <sip-sdk-features>
+   Requirements <requirements>
+   Building PJSIP <build_instructions>
+   Java sample app <java-sip-client>
+   Kotlin sample app <kotlin-sip-client>
+   Command-line sample app <cli-sip-client>
+   Your own application <additional-guides>
+   Common issues <issues>
 
 
 Hit the *Next* button to get started.

@@ -14,7 +14,7 @@ in the enumerated device list.
      probably unset in your build (DirectShow on Windows, V4L2
      on Linux, ANDROID on Android, DARWIN/AVFoundation on Apple,
      etc.). See
-     :doc:`/specific-guides/video/components`.
+     :doc:`/guides/video/components`.
    - The corresponding native SDK was not detected at configure
      time (e.g. SDL2 dev package not installed). Re-run the
      configure step and check the output.

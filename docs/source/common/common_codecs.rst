@@ -19,7 +19,7 @@ Audio Codecs
 - :ref:`ipp` (G.722.1, G.723.1, G.726, G.728, G.729, AMR, and AMR-WB)
 - :ref:`l16`
 - :ref:`lyra`
-- :any:`/specific-guides/audio/opencore-amr`
+- :any:`/guides/third_party/opencore-amr`
 - :ref:`opus`
 - :ref:`passthrough`
 - :ref:`silk`

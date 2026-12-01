@@ -68,7 +68,7 @@ PJLIB
        builds without SSL when there is none, as ``./configure``. A backend
        named explicitly stops the configure when it cannot be used.
        ``apple`` needs the ``select`` I/O queue; ``schannel`` needs MSVC.
-       See :any:`/specific-guides/security/ssl`.
+       See :any:`/guides/security/ssl`.
    * - ``PJLIB_WITH_IOQUEUE``
      - ``select``
      - ``select``, ``epoll`` (Linux), ``kqueue`` (macOS, BSD), ``iocp``
@@ -98,7 +98,7 @@ PJNATH
    * - ``PJNATH_WITH_UPNP``
      - auto
      - UPnP port mapping, with libupnp. See
-       :any:`/specific-guides/network_nat/upnp`.
+       :any:`/guides/network/upnp`.
 
 
 PJMEDIA

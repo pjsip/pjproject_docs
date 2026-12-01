@@ -57,7 +57,7 @@ The Visual Studio based project files can be used with:
 
 In addition, the following is optional:
 
-* One of SSL library, as specified in :any:`/specific-guides/security/ssl` (see below for
+* One of SSL library, as specified in :any:`/guides/security/ssl` (see below for
   installing OpenSSL)
 
 
@@ -89,7 +89,7 @@ PJSIP links these libraries itself, with ``#pragma comment(lib, ...)``. To link 
 project instead, e.g. as part of a combined library, set ``PJ_AUTO_LINK_SSL_LIBS`` to 0 in
 :any:`config_site.h` (since release 2.18).
 
-Then to enable TLS transport support in PJSIP, please check :any:`/specific-guides/security/ssl`.
+Then to enable TLS transport support in PJSIP, please check :any:`/guides/security/ssl`.
 
 
 Video support

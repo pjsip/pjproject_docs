@@ -39,7 +39,7 @@ are present:
 
 * (For Linux): ALSA (recommended). See :ref:`alsa`.
 * SSL libraries such as OpenSSL, GnuTLS, or BoringSSL (Mac/iOS can use
-  native SSL). See :any:`/specific-guides/security/ssl`
+  native SSL). See :any:`/guides/security/ssl`
 
 
 Video Support
@@ -332,7 +332,7 @@ Below is an example of specifying CFLAGS in configure:
 Configuring TLS Support
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-See :any:`/specific-guides/security/ssl`
+See :any:`/guides/security/ssl`
 
 Cross Compilation
 ------------------

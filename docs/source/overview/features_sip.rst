@@ -18,11 +18,11 @@ Base specs
 
 Transports
 ~~~~~~~~~~~~~~
--  UDP, :any:`TCP </specific-guides/network_nat/sip_tcp>`, 
-   :any:`TLS (server or mutual) </specific-guides/security/ssl>`
+-  UDP, :any:`TCP </guides/sip/sip_tcp>`, 
+   :any:`TLS (server or mutual) </guides/security/ssl>`
 -  DNS SRV resolution (:rfc:`3263`)
--  :any:`IPv6 </specific-guides/network_nat/ipv6>`
--  :any:`QoS </specific-guides/network_nat/qos>` (DSCP, WMM)
+-  :any:`IPv6 </guides/network/ipv6>`
+-  :any:`QoS </guides/network/qos>` (DSCP, WMM)
 
 Routing/NAT
 ~~~~~~~~~~~~~~~
@@ -31,14 +31,14 @@ Routing/NAT
 - SIP outbound for TCP/TLS (:rfc:`5626`)
 - Path header (with SIP outbound) (:rfc:`3327`)
 - ICE option tag (:rfc:`5768`)
-- :any:`Trickle ICE </specific-guides/network_nat/trickle_ice>` on SIP: (:rfc:`8840`)
+- :any:`Trickle ICE </guides/network/trickle_ice>` on SIP: (:rfc:`8840`)
 
 
 Call
 ~~~~~~~~~~~~~~~~
 -  Offer/answer (:rfc:`3264`)
 -  hold, unhold
--  :any:`redirection </specific-guides/sip/redirection>`
+-  :any:`redirection </guides/sip/redirection>`
 -  transfer/REFER (attended and unattended):
 
    -  Base (:rfc:`3515`)
@@ -61,7 +61,7 @@ SDP
 - :rfc:`2327` (obsoleted by
   :rfc:`4566`)
 - RTCP attribute (:rfc:`3605`)
-- :any:`IPv6 support </specific-guides/network_nat/ipv6>` (:rfc:`3266`)
+- :any:`IPv6 support </guides/network/ipv6>` (:rfc:`3266`)
 - SDP media ID (:rfc:`5888`)
 - SDP for ICE (:rfc:`8839`)
 

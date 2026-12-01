@@ -20,7 +20,7 @@ Development
 
 Coding Style
 -------------
-Our coding style will be discussed in the :doc:`next section <coding-style>`.
+Our coding style will be discussed in the :doc:`next section </contributing/coding-style>`.
 
 
 Deployment

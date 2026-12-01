@@ -2,12 +2,12 @@ PJSIP
 ============================================
 
 PJSIP is an Open Source SIP prototol stack, designed to be very small in footprint, 
-have high performance, and very flexible.
+have high performance, and very flexible. Its core concepts are explained
+in the :doc:`/guides/internals/pjsip_dev_guide`.
 
 .. toctree::
    :caption: Table of Contents
    :maxdepth: 1
    
-   guide
    ref
    samples

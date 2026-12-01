@@ -32,7 +32,7 @@ work through these in order:
    At least one video codec must be enabled in the build *and*
    supported by the peer. Use :cpp:any:`pjsua_vid_enum_codecs()` to
    see what we offer; check
-   :doc:`/specific-guides/video/components` for which backends
+   :doc:`/guides/video/components` for which backends
    provide which codecs per platform.
 #. **Confirm RTP packets are actually being received.** See
    :doc:`/specific-guides/audio-troubleshooting/checks/no_rx_rtp` —

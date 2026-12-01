@@ -179,9 +179,53 @@ extensions = [
     'sphinx_copybutton',
     'sphinx.ext.extlinks',
     'sphinxcontrib.googleanalytics',
+    'sphinx_reredirects',
 ]
 
 source_suffix = ['.rst']
+
+
+def load_redirects(path):
+    """Read redirects.txt: "old/page new/page[#anchor]" per line.
+
+    Returns the "redirects" setting of sphinx-reredirects. Chains are
+    followed, so a page that moves again only needs a new line.
+    """
+    pairs = {}
+    with open(path, 'rt', encoding='utf-8') as f:
+        for n, line in enumerate(f, 1):
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            try:
+                old, new = line.split()
+            except ValueError:
+                raise ConfigError(f'{path}:{n}: expected "old new"')
+            if os.path.exists(os.path.join(DOCS_SRC, old + '.rst')):
+                raise ConfigError(f'{path}:{n}: {old} still exists, so it '
+                                  'cannot be redirected')
+            pairs[old] = new
+
+    redirects = {}
+    for old, new in pairs.items():
+        seen = {old}
+        page, _, anchor = new.partition('#')
+        while page in pairs:
+            if page in seen:
+                raise ConfigError(f'{path}: redirect loop at {page}')
+            seen.add(page)
+            page, _, anchor2 = pairs[page].partition('#')
+            anchor = anchor2 or anchor
+        if not (page.startswith('api/generated/') or
+                os.path.exists(os.path.join(DOCS_SRC, page + '.rst'))):
+            raise ConfigError(f'{path}: {old} redirects to {page}, which '
+                              'does not exist')
+        redirects[old] = f'/{page}.html' + (f'#{anchor}' if anchor else '')
+    return redirects
+
+
+# Old URLs of moved and removed pages
+redirects = load_redirects(os.path.join(DOCS_SRC, 'redirects.txt'))
 
 breathe_projects = {
     "pjlib": "pjproject/pjlib/docs/xml",
