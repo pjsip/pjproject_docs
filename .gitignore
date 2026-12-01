@@ -6,3 +6,7 @@ docs/tmp
 nohup.out
 tmp/
 __pycache__/
+
+# Claude Code project settings and skills are shared; personal settings are not
+!.claude/
+.claude/settings.local.json

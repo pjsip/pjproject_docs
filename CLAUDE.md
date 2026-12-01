@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 Guidance for AI agents working in this repository, the source of
-https://docs.pjsip.org. Setup, builds and publishing are in `README.new.md`, which
-replaces the outdated `README.md` at the end of the docs overhaul.
+https://docs.pjsip.org. Setup, builds and publishing are in `README.md`. The
+docs overhaul in progress, its plan and status, is in `OVERHAUL.md`.
 
 ## Layout
 
@@ -12,16 +12,28 @@ replaces the outdated `README.md` at the end of the docs overhaul.
 - `docs/source/pjproject`: the pjproject submodule. Its pinned commit is the
   pjproject the docs describe; read the source there to check what a page says.
 - `docs/source/api/generated/`: generated and git-ignored. Do not edit.
+- `docs/source/redirects.txt`: old URLs of moved and removed pages.
+- `tools/`: the build and maintenance tools, run through `tools/docs.py`.
+- `sync/`: state for keeping the docs in step with pjproject.
 
-## Building
+## Tools
 
-With the virtual environment active, from `docs/`:
+Use `tools/docs.py` (any Python 3.12+, on any OS) rather than calling Sphinx or
+the scripts directly:
 
-- Prose build: `python -m sphinx -j auto -b html source build/html`
-- Full build: add `-D pj_full_build=1` (needs Doxygen).
-- Sphinx does not warn about unresolved `:cpp:any:` or `:c:macro:` references
-  unless `-n` is given. Use `-n` after a full build to check API links.
-- A change must not add warnings in hand-written pages.
+- `python tools/docs.py setup`: create `.venv` and install the pinned packages.
+  The other commands then run inside `.venv` by themselves.
+- `python tools/docs.py build [--full]`: build `docs/build/html`; `--full` also
+  generates the API reference (needs Doxygen). After changing pages, build so
+  that the reviewer's preview of `docs/build/html` is current.
+- `python tools/docs.py check`: full, nitpicky build and every check. Run it
+  before staging; it must pass. It fails on a new warning in a hand-written page,
+  on an unresolved API reference not in `tools/known_broken_refs.txt`, on a
+  published URL that no longer resolves, on a broken internal link, and on an
+  unmapped section of a converted pjproject file.
+- `python tools/docs.py move OLD NEW ...`: move or rename pages (see below).
+- `python tools/docs.py sync-status`: what changed in the pjproject files the
+  docs convert.
 
 ## Audience
 
@@ -51,7 +63,7 @@ Most readers arrive from a search engine, so titles and URLs matter:
 - The file name is the URL. Use lowercase, descriptive words separated by hyphens
   (`dns-srv-failover.rst`). Search engines read an underscore as part of a word.
 - URLs are permanent. A moved or renamed page loses some ranking even with a
-  redirect, so rename only for a clear gain, and always add the redirect.
+  redirect, so rename only for a clear gain.
 
 ## Writing
 
@@ -65,10 +77,13 @@ Most readers arrive from a search engine, so titles and URLs matter:
 
 ## Moving pages
 
-When moving, renaming or removing a page, add an "old new" line to
-`docs/source/redirects.txt` so that the old URL keeps working, and fix the
-references to it. Build with `-E -n` (a full re-read; an incremental build does
-not repeat warnings of unchanged pages) to find the references left.
+Move or rename pages with `python tools/docs.py move OLD NEW ...` (page names
+without `.rst`; `--dry-run` shows what would change). It moves the pages and the
+images beside them with `git mv`, rewrites every reference to them, and updates
+`docs/source/redirects.txt`: a redirect for each page published on `master`,
+none for a page that exists only on the branch. Then give new pages a menu entry
+and run `check`. To remove a page, delete it and add its "old new" line to
+`redirects.txt` by hand, pointing to the page that replaces it.
 
 ## Pages converted from pjproject files
 
@@ -84,9 +99,9 @@ Each such page says so in a comment at its top.
   note boxes for GitHub notes, list tables for Markdown tables, a short opening
   paragraph and the availability note on each page, and headings that split long
   sections.
-- To sync: move the pin, run `python sync/check_upstream_docs.py`, port each
-  changed section to its page by meaning (not line by line), map new sections in
-  the manifest, then set `synced` to the pin.
+- To sync: move the pin, run `python tools/docs.py sync-status`, port each changed
+  section to its page by meaning (not line by line), map new sections in the
+  manifest, then set `synced` to the pin.
 
 ## The pjproject pin
 
@@ -99,4 +114,5 @@ document a newer pjproject, update the submodule's `master` (`checkout master`,
 - Do not commit or push unless asked. Stage the changes for review.
 - No AI attribution anywhere: no `Co-Authored-By` trailers and no "Generated
   with" lines in commit messages, pull request descriptions or files.
+- Keep pull request descriptions brief: one short bullet per change or result.
 - Every push to `master` starts a Read the Docs build. Work on a branch.

@@ -1,0 +1,65 @@
+# Docs overhaul: plan and status
+
+> Working file for the docs overhaul on the `docs-overhaul` branch, so that any
+> person or agent, on any machine, can pick up where the last session stopped.
+> Delete it when the overhaul is finished, as `PR.md`.
+
+## Goals
+
+1. Reorganize, rewrite and polish the docs for two audiences of equal weight:
+   people and LLMs. Pages must also work well with search engines. The rules are
+   in `CLAUDE.md` ("Audience", "Search engines").
+2. A process by which an agent updates the docs semi-automatically from changes in
+   https://github.com/pjsip/pjproject (merged pull requests, releases), from any
+   machine, with all tools and state in this repository.
+
+Why: the docs drift from the code. Right after 2.18 shipped, several pages still
+called 2.18 features "unreleased", and `dns-srv-failover` described a limitation
+that pjproject #5293 had removed.
+
+## Phases
+
+| Phase | Status |
+|---|---|
+| 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
+| 2. Structure: sections, page locations, menu, redirects | in progress |
+| 3. Content: rewrite and update pages, fix the known broken references | not started |
+| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
+
+## Phase 2: structure
+
+The reorganization goes one menu section at a time. For each, the concrete moves,
+merges and deletions are agreed with the maintainer before any change.
+
+| Section | Status |
+|---|---|
+| Overview | kept as it was; caption shortened to "Overview" |
+| Get Started | done: "General guidelines" level removed, iOS push notifications and MinGW-w64 moved in, Zephyr RTOS added, short menu titles |
+| Guides | done: replaces most of "Specific Guides", nine subsections, hyphenated file names |
+| PJSUA2 Guide | to discuss |
+| Troubleshooting | to discuss: audio, video and network troubleshooting, logging and diagnostics first |
+| Reference | to discuss: API reference (URLs unchanged), samples on one page, pjsua CLI manual |
+| Contributing | to discuss: coding style is there; the writing guide moves in |
+
+When all are done, `specific-guides/` is empty and its index page is removed.
+
+Decisions so far:
+
+- The 9 feature pages in Overview stay separate pages (one page would be too long).
+- API reference URLs (`api/...`) do not change.
+- Every moved page gets a redirect; menu entries get short titles in the toctree,
+  page titles stay descriptive.
+
+## Kept for the end
+
+- **CI for pull requests:** a GitHub Actions workflow that runs
+  `python tools/docs.py check` on pull requests that are not drafts, and on pushes
+  to `master` for a status badge in `README.md`. `.gitignore` then needs a
+  `!.github/` exception.
+- **Before merging:** build the branch on Read the Docs (the maintainer activates
+  it as a version), and test the setup on Windows and macOS.
+
+## Ideas, not agreed
+
+- An `llms.txt` and plain-text versions of the pages, for LLMs.
+- In the content phase, a one-line description of each page on the section pages.

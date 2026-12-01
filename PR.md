@@ -31,10 +31,17 @@ Windows without Docker, and pins the pjproject version the docs describe.
   - Local full build: `-D pj_full_build=1` (was `READTHEDOCS=True`).
 - **Cleanup:** `recommonmark` removed. Google Analytics through
   `sphinxcontrib-googleanalytics`, on RTD only.
-- **New README** (`README.new.md`), rewritten from scratch without Docker: setup for
-  Linux, macOS and Windows, the submodule pin, and releasing.
-- **`CLAUDE.md`** for AI agents: layout, build commands, writing and Git rules, and
-  the two audiences of the site: LLMs as well as people, and search engines.
+- **Tools:** `tools/docs.py`, one command on any OS: `setup` (`.venv` and the pinned
+  packages), `build`, `serve`, `check` (nitpicky full build; no new warnings, no
+  unlisted broken API reference, every URL published on `master` still resolves,
+  no broken internal link, converted pages mapped), `move` (moves pages, rewrites
+  references, adds redirects for published pages) and `sync-status`.
+- **New README**, rewritten from scratch without Docker: setup for Linux, macOS and
+  Windows with `tools/docs.py`, checking changes, moving pages, the submodule pin,
+  and releasing.
+- **For AI agents:** `CLAUDE.md` (layout, tools, writing and Git rules, and the
+  site's audiences: LLMs as well as people, and search engines), `AGENTS.md`
+  pointing to it, and `OVERHAUL.md` with the plan and status of this work.
 - **Removed:** `Dockerfile`, `trac2down.py`, the SEO keyword tool
   (`count-keywords.sh`, `android/KEYWORDS`), and three leftovers in `docs/source`.
   `api/samples.rst` and `samples/pjsua.rst`, reached only by links, are marked
@@ -57,8 +64,8 @@ Windows without Docker, and pins the pjproject version the docs describe.
 - **Zephyr RTOS:** a new Get Started section, 13 pages converted from pjproject's
   `README_Zephyr.md` (#5406), linked from the platform list, Platform considerations
   and Performance. `sync/upstream-docs.toml` maps each README section to its page and
-  records the pjproject commit the pages reflect; `sync/check_upstream_docs.py` fails
-  on an unmapped section or a missing page and lists the sections changed since.
+  records the pjproject commit the pages reflect; `tools/docs.py sync-status` lists
+  the sections changed upstream since, and `check` fails on an unmapped one.
 - **Redirects:** `sphinx-reredirects`, with old URLs listed in
   `docs/source/redirects.txt`. The build fails on a redirect from a page that
   still exists or to one that does not.
@@ -67,11 +74,10 @@ Windows without Docker, and pins the pjproject version the docs describe.
 
 ## To do
 
-- [ ] Move the remaining sections: Troubleshooting, Reference, Contributing.
+- [ ] Move the remaining sections: PJSUA2 Guide, Troubleshooting, Reference,
+      Contributing.
 - [ ] Build the branch on RTD; test on Windows and macOS.
 - [ ] CI for pull requests (added last, once the rest of the overhaul is done).
-- [ ] Replace `README.md` with `README.new.md` (last, after checking the old one for
-      missing information).
 
 ## Testing
 
@@ -89,5 +95,7 @@ On Linux, Doxygen 1.9.8:
   pages have no new warnings (the same 85 unresolved API references as before).
 - **Zephyr conversion:** every sentence of `README_Zephyr.md` appears on its mapped
   page, except the "section N" references, which became links.
+- **Tools:** `setup`, `build`, `check` and a trial `move` in a fresh copy of the
+  repository; `check` passes on this branch.
 - **Other checks:** RTD's exact command passes; an incremental prose build takes
   29 s; a missing Doxygen gives a clear error.

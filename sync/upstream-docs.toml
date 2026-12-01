@@ -4,7 +4,7 @@
 # to the pages. Check this file, and list what changed upstream since the last
 # sync, with:
 #
-#     python sync/check_upstream_docs.py
+#     python tools/docs.py sync-status
 #
 # For each source:
 #   file      path of the file in pjproject

@@ -8,7 +8,8 @@ For each source file, at the pinned commit of the pjproject submodule:
 - the sections that changed since the "synced" commit are listed with the page
   each belongs to: the work for the next sync
 
-Usage: python sync/check_upstream_docs.py [--fail-on-changes]
+Used by "python tools/docs.py sync-status"; also runs on its own:
+python tools/check_upstream_docs.py [--fail-on-changes]
 """
 
 import os
@@ -69,8 +70,7 @@ def page_of(key, mapping):
     return None
 
 
-def main():
-    fail_on_changes = '--fail-on-changes' in sys.argv
+def main(fail_on_changes=False, log=print):
     with open(MANIFEST, 'rb') as f:
         manifest = tomllib.load(f)
     pin = git('rev-parse', '--short', 'HEAD').strip()
@@ -79,20 +79,20 @@ def main():
 
     for src in manifest['source']:
         name, synced, mapping = src['file'], src['synced'], src['sections']
-        print(f'{name}: synced at {synced}, pin at {pin}')
+        log(f'{name}: synced at {synced}, pin at {pin}')
         current = sections(git('show', f'HEAD:{name}'))
 
         for key in current:
             if page_of(key, mapping) is None:
-                print(f'  ERROR: section "{key}" is not mapped to a page')
+                log(f'  ERROR: section "{key}" is not mapped to a page')
                 errors += 1
         for key in mapping:
             if key not in current:
-                print(f'  ERROR: mapped section "{key}" is not in the file')
+                log(f'  ERROR: mapped section "{key}" is not in the file')
                 errors += 1
         for page in sorted(set(mapping.values())):
             if not os.path.exists(os.path.join(DOCS_SRC, page + '.rst')):
-                print(f'  ERROR: page {page} does not exist')
+                log(f'  ERROR: page {page} does not exist')
                 errors += 1
 
         old = sections(git('show', f'{synced}:{name}'))
@@ -102,16 +102,16 @@ def main():
             state = ('added' if key not in old else
                      'removed' if key not in current else 'changed')
             page = page_of(key, mapping) or '(unmapped)'
-            print(f'  {state}: "{key}" -> {page}')
+            log(f'  {state}: "{key}" -> {page}')
             changes += 1
         if not changes:
-            print('  no changes since the last sync')
+            log('  no changes since the last sync')
 
     if errors:
-        print(f'{errors} error(s)')
+        log(f'{errors} error(s)')
         return 1
     return 1 if (fail_on_changes and changes) else 0
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main('--fail-on-changes' in sys.argv))
