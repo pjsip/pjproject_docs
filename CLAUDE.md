@@ -4,6 +4,18 @@ Guidance for AI agents working in this repository, the source of
 https://docs.pjsip.org. Setup, builds and publishing are in `README.md`. The
 docs overhaul in progress, its plan and status, is in `OVERHAUL.md`.
 
+## Working with the maintainer
+
+- Propose before changing. For anything beyond a trivial fix, describe the
+  concrete changes (which pages move, merge, split or get rewritten, and what
+  else is affected) and wait for the maintainer's go-ahead.
+- Agreement with a proposal is not a go-ahead. Once the maintainer agrees, ask
+  whether to start, and start only on a yes.
+- A general "okay" to a large plan does not approve every item in it. Go through
+  each part (for the reorganization, each menu section) before changing it.
+- When done, build the preview and stage the changes for review (see "Tools" and
+  "Git"). Commit or push only when asked.
+
 ## Layout
 
 - `docs/source/**/*.rst`: the hand-written pages (reStructuredText, Sphinx).
