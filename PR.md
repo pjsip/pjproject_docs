@@ -32,9 +32,17 @@ and adds checks to catch broken pages before they reach the live site.
   from scratch, without Docker. It covers a prose-only build (Python only, any OS)
   and a full build with the API reference, prerequisites for Linux, macOS and
   Windows, and the expected output of a working setup.
+- **pjproject submodule** moved from `19c04d9b4` (2026-09-30) to `4b4026905`
+  (2.18 plus 14 commits).
+- **`.gitignore`**: ignore `tmp/`, a scratch directory for local files.
 
 ## Planned in this pull request
 
+- [ ] Build the API reference from the pinned pjproject submodule commit instead
+      of checking out `pjproject_tag` at build time. The docs repository then records
+      exactly which pjproject it documents: `latest` follows the pin, which is moved
+      when the docs are synced with pjproject, and a release is made by moving the
+      pin to the pjproject release tag before tagging the docs repository.
 - [ ] Move RTD to Ubuntu 24.04 and a current Python, and pin the exact package
       versions in `requirements.txt`.
 - [ ] Remove `./configure` from the API generation, so the full build needs only
