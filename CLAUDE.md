@@ -70,6 +70,24 @@ When moving, renaming or removing a page, add an "old new" line to
 references to it. Build with `-E -n` (a full re-read; an incremental build does
 not repeat warnings of unchanged pages) to find the references left.
 
+## Pages converted from pjproject files
+
+Some pages are converted from files in pjproject, listed in
+`sync/upstream-docs.toml` with the section-to-page mapping and the pjproject
+commit they were last synced from (`get-started/zephyr/` from `README_Zephyr.md`).
+Each such page says so in a comment at its top.
+
+- The pjproject file is the master copy. Do not change a converted page's content
+  without the same change upstream.
+- The conversion keeps the upstream text. The only differences allowed: links to
+  pages instead of "section N", links into the pjproject tree for repository paths,
+  note boxes for GitHub notes, list tables for Markdown tables, a short opening
+  paragraph and the availability note on each page, and headings that split long
+  sections.
+- To sync: move the pin, run `python sync/check_upstream_docs.py`, port each
+  changed section to its page by meaning (not line by line), map new sections in
+  the manifest, then set `synced` to the pin.
+
 ## The pjproject pin
 
 `conf.py` uses the submodule as pinned and never checks out another commit. To

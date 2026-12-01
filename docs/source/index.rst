@@ -30,6 +30,7 @@ PJSIP Project Online Documentation
    iOS <get-started/ios/index>
    get-started/posix/index
    get-started/windows/index
+   Zephyr RTOS <get-started/zephyr/index>
    get-started/cmake/index
 
 .. toctree::

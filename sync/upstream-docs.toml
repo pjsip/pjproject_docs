@@ -1,0 +1,40 @@
+# Docs pages converted from files in the pjproject repository.
+#
+# The pjproject file is the master copy: change it first, then port the change
+# to the pages. Check this file, and list what changed upstream since the last
+# sync, with:
+#
+#     python sync/check_upstream_docs.py
+#
+# For each source:
+#   file      path of the file in pjproject
+#   synced    the pjproject commit the pages reflect. After porting the changes
+#             up to the pinned submodule commit, set it to that commit.
+#   sections  which page each section of the file is converted into. Keys are
+#             the section headings without their numbers ("Configure", not
+#             "2. Configure"); "(intro)" is the text before the first section.
+#             A subsection follows its parent unless it has its own key,
+#             written "Parent / Subsection". Values are page names, without .rst.
+
+[[source]]
+file = "README_Zephyr.md"
+synced = "1a9e3634d"
+
+[source.sections]
+"(intro)" = "get-started/zephyr/index"
+"What the port provides" = "get-started/zephyr/index"
+"Footprint" = "get-started/zephyr/memory-footprint"
+"Footprint / pjsua-lib" = "get-started/zephyr/simple-pjsua"
+"Processing cost" = "get-started/zephyr/cpu-usage"
+"Install Zephyr and get pjproject" = "get-started/zephyr/setup"
+"Configure" = "get-started/zephyr/setup"
+"Build and run the sample on native_sim" = "get-started/zephyr/native-sim"
+"Build and run the sample on native_sim / pjsua-lib: simple_pjsua" = "get-started/zephyr/simple-pjsua"
+"Run on a Cortex-M33 under QEMU" = "get-started/zephyr/qemu-cortex-m33"
+"Run the test suites" = "get-started/zephyr/test-suites"
+"Run on real hardware" = "get-started/zephyr/nucleo-h563zi"
+"Use pjproject in your own application" = "get-started/zephyr/own-application"
+"Configuration" = "get-started/zephyr/configuration"
+"How the port is put together" = "get-started/zephyr/port-internals"
+"Known limitations" = "get-started/zephyr/known-issues"
+"Troubleshooting" = "get-started/zephyr/known-issues"

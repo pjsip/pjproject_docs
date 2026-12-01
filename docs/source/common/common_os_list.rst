@@ -1,6 +1,8 @@
 - :doc:`Mac OS X (Intel and M1) </get-started/posix/index>`
 - :doc:`Windows (32 and 64bit) </get-started/windows/index>`
 - :doc:`Linux/uClinux </get-started/posix/index>`
+- :doc:`Zephyr RTOS </get-started/zephyr/index>` (in pjproject ``master``, first in the
+  release after 2.18)
 - Smartphones:
 
    - :doc:`iOS </get-started/ios/index>`

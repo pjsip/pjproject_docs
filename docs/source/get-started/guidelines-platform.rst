@@ -73,6 +73,16 @@ There may be some specific considerations for embedded Linux:
 
 The :doc:`Getting Started for Mac/Linux/Unix  </get-started/posix/index>` may be suitable.
 
+Zephyr RTOS
+-----------
+Supported in pjproject ``master`` (:pr:`5406`), first in the release after 2.18.
+pjproject builds as a Zephyr module, configured through Kconfig and ``config_site.h``,
+and is tested on native_sim, on a Cortex-M33 under QEMU and on the NUCLEO-H563ZI
+board, with registration, up to four concurrent calls, SIP over UDP or TLS, G.711 or
+G.722, and SDES-SRTP. There is no Zephyr sound device backend.
+
+The detailed guide is in :doc:`PJSIP on Zephyr RTOS </get-started/zephyr/index>`.
+
 QNX or Other Posix Embedded OS
 ------------------------------
 This is not part of our officially supported OS platforms, but users have run PJSIP on QNX and 

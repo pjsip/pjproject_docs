@@ -1,0 +1,4 @@
+.. note::
+
+   The Zephyr port (:pr:`5406`) is in the pjproject ``master`` branch and first
+   ships in the release after 2.18.

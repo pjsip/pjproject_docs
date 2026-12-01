@@ -54,10 +54,16 @@ Windows without Docker, and pins the pjproject version the docs describe.
   names (`guides/sip/dns-srv-failover`), and every page title ends in "PJSIP
   documentation" instead of "PJSIP Project 2.18-dev documentation". MinGW-w64 moves
   into the Windows section.
+- **Zephyr RTOS:** a new Get Started section, 13 pages converted from pjproject's
+  `README_Zephyr.md` (#5406), linked from the platform list, Platform considerations
+  and Performance. `sync/upstream-docs.toml` maps each README section to its page and
+  records the pjproject commit the pages reflect; `sync/check_upstream_docs.py` fails
+  on an unmapped section or a missing page and lists the sections changed since.
 - **Redirects:** `sphinx-reredirects`, with old URLs listed in
   `docs/source/redirects.txt`. The build fails on a redirect from a page that
   still exists or to one that does not.
-- **Submodule** moved to `4b4026905` (2.18 plus 14 commits). `tmp/` ignored.
+- **Submodule** moved to `1a9e3634d` (2.18 plus 30 commits), which has the Zephyr
+  port. `tmp/` ignored.
 
 ## To do
 
@@ -81,5 +87,7 @@ On Linux, Doxygen 1.9.8:
 - **Reorganization:** every page of the old site still resolves (as a page or a
   redirect), all internal links in the built HTML resolve, and the hand-written
   pages have no new warnings (the same 85 unresolved API references as before).
+- **Zephyr conversion:** every sentence of `README_Zephyr.md` appears on its mapped
+  page, except the "section N" references, which became links.
 - **Other checks:** RTD's exact command passes; an incremental prose build takes
   29 s; a missing Doxygen gives a clear error.
