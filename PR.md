@@ -1,23 +1,37 @@
-# Docs overhaul: modern toolchain, new structure, local builds on any OS
+# Docs overhaul: keep docs.pjsip.org in step with pjproject
 
 > Working draft of this pull request's description. Delete before submitting.
 
 ## Summary
 
-The `latest` docs have not built since 2026-11-25. This moves the build to a
-current toolchain, which fixes that, makes local builds work on Linux, macOS and
-Windows without Docker, and pins the pjproject version the docs describe.
+The docs are written by hand and drift from the code. This work builds the
+infrastructure to keep them in step with the pjproject source tree
+semi-automatically, from any machine, and restructures the site and its writing
+rules so that the docs read well for people, search engines and LLMs. Bringing the
+site up to date is one outcome; preventing it from falling behind again is the
+goal.
 
 ## Motivation
 
-- **`latest` is broken.** 6 of the last 12 builds on Read the Docs (RTD) timed out.
-  RTD's Python 3.7 caps Sphinx at 5.3, which is slow to resolve C++ references.
-- **RTD and local builds differ.** Unpinned requirements give Sphinx 5.3 on RTD and
-  Sphinx 9 locally.
-- **Local setup is hard.** It relies on Docker, and the full build needs
-  `./configure`.
-- **The documented pjproject is not recorded.** The build checks out pjproject
-  `master` at build time and ignores the submodule pin.
+- **Sync the docs from the source tree, semi-automatically.** Nothing ties a page
+  to the code it describes, so pages fall behind unnoticed: right after 2.18
+  shipped, some still called 2.18 features "unreleased", and the DNS SRV failover
+  page described a limitation that #5293 had removed. The infrastructure here
+  (pinned pjproject version, tools, checks, state in `sync/`) lets an agent update
+  the docs from pjproject's changes, so that this does not happen again.
+- **Run from any machine.** Building, checking and syncing work on Linux, macOS and
+  Windows, by a person or an agent, with every tool and all state in this
+  repository and one setup command.
+- **A structure that reads well.** Pages grouped by what the reader is doing, with
+  short menu titles and descriptive, search-friendly titles and URLs; old URLs
+  redirect.
+- **Content checked against the source.** Each page re-checked against the
+  pjproject source at the pinned commit (not done yet).
+- **Writing guidelines for human and LLM writers,** so that pages read well, rank
+  in search engines, and serve LLMs that fetch them.
+- **The immediate problem:** `latest` no longer builds on Read the Docs (6 of the
+  last 12 builds timed out on Python 3.7 and Sphinx 5.3). The new toolchain fixes
+  it.
 
 ## Changes
 
@@ -76,6 +90,10 @@ Windows without Docker, and pins the pjproject version the docs describe.
 
 - [ ] Move the remaining sections: PJSUA2 Guide, Troubleshooting, Reference,
       Contributing.
+- [ ] Re-check every page against the pjproject source at the pinned commit, and
+      fix the 71 known broken API references.
+- [ ] The sync process: triage of pjproject's merged pull requests and releases,
+      its state in `sync/`, and an agent skill that runs it.
 - [ ] Build the branch on RTD; test on Windows and macOS.
 - [ ] CI for pull requests (added last, once the rest of the overhaul is done).
 
