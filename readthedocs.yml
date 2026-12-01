@@ -7,9 +7,11 @@ version: 2
 
 # Set the OS, Python version and other tools we might need
 build:
-  os: ubuntu-22.04
+  os: ubuntu-24.04
   tools:
-    python: "3.7"
+    python: "3.13"
+  apt_packages:
+    - doxygen
   jobs:
     build:
       # The default Sphinx command with parallel jobs, to stay well within

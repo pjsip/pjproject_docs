@@ -24,6 +24,9 @@ Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
   - [5. View the result](#5-view-the-result)
   - [Checking your setup](#checking-your-setup)
   - [Notes](#notes)
+- [Which pjproject the docs describe](#which-pjproject-the-docs-describe)
+- [Publishing](#publishing)
+  - [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)
 
 
 ## Building the docs locally
@@ -35,56 +38,53 @@ Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
 | What it does | Builds the hand-written pages | Also runs Doxygen over pjproject and generates the API reference, as RTD does |
 | API reference pages | Missing | Generated |
 | Links to API symbols (`:cpp:any:`, `:c:macro:`) | Unresolved (plain text) | Resolved |
-| Needs | Git, Python | Git, Python, Doxygen, a C compiler and `make` |
-| Linux | Yes | Yes |
-| macOS | Yes | Yes |
-| Windows | Yes | Through WSL 2 (see below) |
-| Time (fresh, 8+ cores) | Seconds | About 1.5 minutes |
+| Needs | Git, Python | Git, Python, Doxygen |
+| Time (fresh, 4 parallel jobs) | Seconds | About 2 to 3 minutes |
+
+Both work on Linux, macOS and Windows.
 
 The prose build is enough to check that a page renders. Do a full build before
 you submit changes that link to API symbols, or that touch the build itself.
 
 After one full build, later prose builds reuse the generated API pages, so API
-links resolve in prose builds as well and they stay fast. Repeat the full build
-when you want the API reference to follow a newer pjproject.
+links resolve in prose builds as well, and a prose build after editing a page takes
+about half a minute. Repeat the full build when the pjproject submodule has moved.
 
 ### 1. Install the prerequisites
 
-Python 3.11 or newer is recommended (tested with 3.13).
+Python 3.12 or newer is needed.
 
 **Linux (Debian, Ubuntu)**
 
 ```sh
-sudo apt install git python3 python3-venv doxygen build-essential
+sudo apt install git python3 python3-venv doxygen
 ```
+
+Ubuntu 24.04 and Debian 13 have a recent enough Python. On older releases, install
+a newer Python first.
 
 **Linux (Fedora)**
 
 ```sh
-sudo dnf install git python3 doxygen gcc make
+sudo dnf install git python3 doxygen
 ```
 
 **macOS**
 
 ```sh
-xcode-select --install          # Git, C compiler and make
+xcode-select --install          # Git
 brew install python doxygen     # needs Homebrew: https://brew.sh
 ```
 
-**Windows**
-
-For the prose build, install Git and Python natively, for example in PowerShell:
+**Windows** (PowerShell)
 
 ```powershell
-winget install Git.Git Python.Python.3.13
+winget install Git.Git Python.Python.3.13 DimitriVanHeesch.Doxygen
 ```
 
-For the full build, use WSL 2 for now: install it with `wsl --install`, open the
-Ubuntu shell, and follow the Linux instructions from there. Keep the clone in the
-Linux file system (for example `~/pjproject_docs`), not under `/mnt/c`, which is
-much slower. The full build needs WSL because `conf.py` currently runs pjproject's
-`./configure`. Removing that step is planned, after which Windows only needs
-Doxygen for the full build.
+Open a new terminal afterwards, and check that `git --version`, `py --version` and
+`doxygen --version` all work. If `doxygen` is not found, add its `bin` directory
+(normally `C:\Program Files\doxygen\bin`) to `PATH`.
 
 ### 2. Clone the repository
 
@@ -121,27 +121,29 @@ If PowerShell refuses to run `Activate.ps1`, allow local scripts once with
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 Activate the environment again in every new terminal before building.
+`requirements.txt` pins the exact versions RTD uses, so local pages render as on
+the live site.
 
 ### 4. Build
 
-Run the build from the `docs` directory, with the virtual environment active.
+Run the build from the `docs` directory, with the virtual environment active. The
+commands are the same on every OS.
 
-**Prose build**, on any OS:
+**Prose build:**
 
 ```sh
 cd docs
 python -m sphinx -j auto -b html source build/html
 ```
 
-**Full build**, on Linux, macOS or WSL:
+**Full build:**
 
 ```sh
 cd docs
-READTHEDOCS=True python -m sphinx -j auto -b html source build/html
+python -m sphinx -j auto -D pj_full_build=1 -b html source build/html
 ```
 
-`READTHEDOCS=True` is what makes `conf.py` run the API generation. Leave it unset
-for prose builds.
+RTD always does a full build; `pj_full_build` is only needed locally.
 
 To start from a clean state, delete `docs/build`.
 
@@ -160,37 +162,87 @@ and browse to http://localhost:8000.
 These are the results of a working setup. Use them to confirm an installation,
 whether you are a person or an agent following these steps.
 
-- The output of either build ends with `build succeeded` and `The HTML pages are in
-  build/html.`
+- Either build prints `Using pjproject version 2.18-dev (2.18-14-g4b4026905)` near
+  the start (with the version and commit of the pinned submodule), and ends with
+  `build succeeded` and `The HTML pages are in build/html.`
 - A prose build in a fresh clone reports about 440 warnings, nearly all
   `unknown document: '/api/generated/...'`. These come from the missing API pages
   and are expected.
-- A full build prints a `==>` line for each step it runs (`git checkout`,
-  `./configure`, `doxygen` for each of pjlib, pjlib-util, pjnath, pjmedia and
-  pjsip, then `breathe-apidoc`), and reports about 60 warnings, mostly from the
-  generated API pages. A warning that names a hand-written page should be fixed.
+- A full build prints a `==>` line for each step it runs: `doxygen` for each of
+  pjlib, pjlib-util, pjnath, pjmedia and pjsip, then `breathe.apidoc` for each.
+  It reports about 50 warnings, mostly from the generated API pages. A warning
+  that names a hand-written page should be fixed.
 - After a full build, `docs/source/api/generated/` holds a directory for each
-  library.
+  library, and `git status` shows no changes in the submodule.
 
-Verified on Linux (Ubuntu, Python 3.13, Doxygen 1.9.8, Sphinx 9.2) on 2026-12-01.
+Verified on Linux (Ubuntu, Python 3.12 and 3.13, Doxygen 1.9.8) on 2026-12-01.
 Not yet verified on macOS or Windows: if you set up on one of them, please report
 what differed.
 
 ### Notes
 
-- **The full build modifies the submodule.** It checks out the pjproject version set
-  by `pjproject_tag` in `conf.py` (normally `master`) and runs `./configure` in it,
-  which leaves generated files there. Git will show the submodule as modified; this
-  is harmless, and these changes are not committed.
-- **Which pjproject gets documented.** The full build checks out the submodule's
-  local `master` branch, which is only as new as your last pull. To document the
-  latest pjproject, update that branch first:
+- The full build writes Doxygen's XML into `docs/xml/` of each pjproject component.
+  pjproject's `.gitignore` covers it, so the submodule stays clean.
+- If a full build fails with `Doxygen is needed for a full build, but it is not on
+  PATH`, install Doxygen or fix `PATH` (see step 1).
 
-  ```sh
-  git -C docs/source/pjproject checkout master
-  git -C docs/source/pjproject pull --ff-only
-  ```
 
-- **Read the Docs uses a different toolchain** (Python 3.7, older Sphinx) for now.
-  Upgrading it to match the versions above is planned, so a page can occasionally
-  render differently on the live site than locally.
+## Which pjproject the docs describe
+
+The docs describe the pjproject commit that the submodule is pinned to. The build
+uses that commit as it is and never checks out anything else. To see the pin:
+
+```sh
+git submodule status
+```
+
+To move the docs to the latest pjproject:
+
+```sh
+git -C docs/source/pjproject checkout master
+git -C docs/source/pjproject pull --ff-only
+```
+
+`git status` then shows `docs/source/pjproject` as modified. Commit it, together
+with any doc changes for what is new in pjproject, so that the history records
+which pjproject commit the docs were checked against.
+
+
+## Publishing
+
+RTD builds `latest` (https://docs.pjsip.org/en/latest/) from `master` on every
+push. Each Git tag of this repository can be published as a version of the docs,
+such as https://docs.pjsip.org/en/2.18/. RTD project settings are at
+https://readthedocs.org/projects/pjsip/, and build logs at
+https://readthedocs.org/projects/pjsip/builds/.
+
+Each push starts an RTD build, so work on a branch and merge when ready.
+
+### Releasing the docs for a PJSIP version
+
+For example, for PJSIP 2.18:
+
+1. Pin the submodule to the release tag:
+
+   ```sh
+   git -C docs/source/pjproject fetch --tags origin
+   git -C docs/source/pjproject checkout 2.18
+   ```
+
+2. Do a full build and check the result.
+3. Commit, tag and push:
+
+   ```sh
+   git add docs/source/pjproject
+   git commit -m "Pin pjproject to 2.18"
+   git tag 2.18
+   git push origin master 2.18
+   ```
+
+4. On https://readthedocs.org/projects/pjsip/versions/, activate version `2.18`.
+
+`latest` then shows 2.18 as well, until the pin is next moved to a newer pjproject
+(see [Which pjproject the docs describe](#which-pjproject-the-docs-describe)).
+
+If the build of a tag fails, fix the problem on `master`, then move the tag:
+`git tag -f 2.18` and `git push -f origin 2.18`.
