@@ -1,3 +1,5 @@
+:orphan:
+
 pjsua
 ==========
 This is placeholder for pjsua documentation. For now check the

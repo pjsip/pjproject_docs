@@ -1,7 +1,9 @@
 # pjproject_docs
 
-> **Draft.** This file is being written to replace `README.md`. It describes the
-> setup as it works today and is updated as the docs infrastructure changes.
+[![Documentation Status](https://readthedocs.org/projects/pjsip/badge/?version=latest)](https://docs.pjsip.org/en/latest/)
+
+> **Draft.** This file replaces `README.md` at the end of the docs overhaul. It
+> describes the setup as it works on this branch.
 
 This repository is the source of **https://docs.pjsip.org**, the documentation of
 [PJSIP](https://github.com/pjsip/pjproject). It holds:
@@ -12,6 +14,9 @@ This repository is the source of **https://docs.pjsip.org**, the documentation o
   API reference is generated with Doxygen and Breathe
 
 Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
+
+For heading levels, references to PJSIP symbols and cross-references, see the
+[writing guide](docs/source/specific-guides/other/writing-guide.rst).
 
 ## Contents
 

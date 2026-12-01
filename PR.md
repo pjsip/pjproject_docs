@@ -31,17 +31,21 @@ Windows without Docker, and pins the pjproject version the docs describe.
   - Local full build: `-D pj_full_build=1` (was `READTHEDOCS=True`).
 - **Cleanup:** `recommonmark` removed. Google Analytics through
   `sphinxcontrib-googleanalytics`, on RTD only.
-- **New README** (`README.new.md`, replaces `README.md` later): setup for Linux,
-  macOS and Windows, the submodule pin, and releasing.
+- **New README** (`README.new.md`), rewritten from scratch without Docker: setup for
+  Linux, macOS and Windows, the submodule pin, and releasing.
+- **`CLAUDE.md`** for AI agents: layout, build commands, writing and Git rules.
+- **Removed:** `Dockerfile`, `trac2down.py`, the SEO keyword tool
+  (`count-keywords.sh`, `android/KEYWORDS`), and three leftovers in `docs/source`.
+  `api/samples.rst` and `samples/pjsua.rst`, reached only by links, are marked
+  `:orphan:`, which clears the last warnings in hand-written pages.
 - **Submodule** moved to `4b4026905` (2.18 plus 14 commits). `tmp/` ignored.
 
 ## To do
 
-- [ ] CI for pull requests: fail on warnings in hand-written pages and on new
-      unresolved API references.
-- [ ] `sphinx-reredirects` for redirects of moved pages.
-- [ ] Remove stray files, replace `README.md`.
 - [ ] Build the branch on RTD; test on Windows and macOS.
+- [ ] CI for pull requests (added last, once the rest of the overhaul is done).
+- [ ] Replace `README.md` with `README.new.md` (last, after checking the old one for
+      missing information).
 
 ## Testing
 
