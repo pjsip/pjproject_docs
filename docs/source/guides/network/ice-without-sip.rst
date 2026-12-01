@@ -252,7 +252,7 @@ Negotiation time
 
 .. tip::
 
-        For quicker ICE negotiation, see :doc:`/guides/network/trickle_ice`
+        For quicker ICE negotiation, see :doc:`/guides/network/trickle-ice`
 
 ICE negotiation may take tens to hundreds of milliseconds to complete. The time it takes to complete ICE negotiation depends on the number of candidates across all components in one single *ice_strans*, the round-trip time between the two ICE endpoints, as well as the signaling round-trip time since ICE information is exchanged using the signaling. In our brief (and strictly non-scientific!) test, it took about 100-150 msec to complete, in scenario where two (SIP) endpoints were behind different ADSL connections (both are in UK), with two components and 2-4 candidates per component. It is also worth mentioning that we used SIP proxy for the call (the SIP proxy was in US), hence the negotiation time depended on the SIP signaling round-trip as well.
 

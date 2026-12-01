@@ -55,7 +55,7 @@ PJSIP Project Online Documentation
    guides/audio/index
    guides/video/index
    guides/media/index
-   guides/third_party/index
+   /guides/third-party/index
    guides/performance/index
    guides/internals/index
 

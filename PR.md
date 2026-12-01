@@ -50,6 +50,10 @@ Windows without Docker, and pins the pjproject version the docs describe.
   the iOS section, and the Android, iOS, Windows and CMake pages get short menu
   titles (page titles unchanged). Coding style moves to a new Contributing section.
   The Overview caption is shortened to "Overview".
+- **Search-friendly file names:** the Guides pages get descriptive, hyphenated file
+  names (`guides/sip/dns-srv-failover`), and every page title ends in "PJSIP
+  documentation" instead of "PJSIP Project 2.18-dev documentation". MinGW-w64 moves
+  into the Windows section.
 - **Redirects:** `sphinx-reredirects`, with old URLs listed in
   `docs/source/redirects.txt`. The build fails on a redirect from a page that
   still exists or to one that does not.

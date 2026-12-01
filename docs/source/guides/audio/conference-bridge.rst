@@ -32,7 +32,7 @@ register their underlying ``pjmedia_port`` automatically.
 
 If the underlying media-flow model (ports, ``get_frame()`` /
 ``put_frame()``, the master clock that drives the bridge) is
-unfamiliar, read :doc:`/guides/audio/audio_flow` first —
+unfamiliar, read :doc:`/guides/audio/audio-media-flow` first —
 the rest of this page assumes it.
 
 The terms **clock thread** and **get-frame thread** are used
@@ -42,7 +42,7 @@ port (slot 0), e.g. the sound device port driving the bridge.
 
 For the lower-latency, encoded-frame, no-mixing alternative see
 :doc:`/guides/audio/switchboard`. For the video equivalent see
-:doc:`/guides/video/conference`.
+:doc:`/guides/video/video-conference`.
 
 
 Backend selection
@@ -64,7 +64,7 @@ at compile time via :c:macro:`PJMEDIA_CONF_BACKEND`:
        concurrent calls fit easily. The per-tick CPU only becomes
        a bottleneck at large participant counts (tens of ports).
        For benchmark numbers see
-       :doc:`/guides/performance/pjmedia_mips`.
+       :doc:`/guides/performance/media-performance-mips`.
    * - :c:macro:`PJMEDIA_CONF_PARALLEL_BRIDGE_BACKEND` (``2``)
      - Mixing bridge with multiple worker threads. Intended for
        **server-type endpoints** (conference servers, SFU/MCU,
@@ -197,7 +197,7 @@ Measuring bridge capacity with the MIPS test
 --------------------------------------------
 
 The MIPS test is included in the unit-test app ``pjmedia-test`` (see
-:doc:`/guides/performance/pjmedia_mips`), and ships with
+:doc:`/guides/performance/media-performance-mips`), and ships with
 ready-made conference-bridge cases. The methodology works for sizing
 either backend — choosing ``PJMEDIA_CONF_THREADS`` for parallel, or
 answering "how many calls fit on this CPU?" for serial.
@@ -271,7 +271,7 @@ The audio conference bridge has been **asynchronous since PJSIP 2.15.1**
 (:pr:`3928`). The change is the core source of behavioural surprises
 when migrating from older versions, so it is worth being explicit
 about what changed. (The :doc:`video conference bridge
-</guides/video/conference>` made the same transition earlier,
+</guides/video/video-conference>` made the same transition earlier,
 in PJSIP 2.13 via :pr:`3183` — the same async semantics described
 below apply there.)
 

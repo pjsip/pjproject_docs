@@ -347,7 +347,7 @@ For same-family IP changes (IPv4 → IPv4 or IPv6 → IPv6) the call to
 cross-family changes, the application has to set up a transport for
 the new family first and then update account preferences. See
 :ref:`IPv6 modes and defaults <ipv6_modes>` in the
-:doc:`IPv6 and NAT64 guide </guides/network/ipv6>` for the mode reference.
+:doc:`IPv6 and NAT64 guide </guides/network/ipv6-nat64>` for the mode reference.
 
 PJSUA2 (keep your own :cpp:any:`pj::AccountConfig` around since the
 class doesn't expose a getter):

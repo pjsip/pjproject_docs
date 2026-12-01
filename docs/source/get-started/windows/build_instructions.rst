@@ -20,4 +20,4 @@ Both build the same libraries and applications from source; pick one.
 
 .. note::
 
-   For building with MinGW-w64, see :any:`/specific-guides/build_int/mingw`.
+   For building with MinGW-w64, see :any:`/get-started/windows/mingw`.

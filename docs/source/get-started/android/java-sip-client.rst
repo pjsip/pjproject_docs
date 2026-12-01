@@ -206,7 +206,7 @@ and add STUN server.
 Notes on video quality
 ----------------------------------------
 Video quality can be improved by increasing the bitrate. See
-:doc:`/guides/video/codec_params` for more information.
+:doc:`/guides/video/video-codec-parameters` for more information.
 
 For reference, the call above was using 320x240 video resolution and about 260 Kbps average bitrate
 on both transmit and receive side.

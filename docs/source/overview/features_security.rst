@@ -3,7 +3,7 @@ Security Features
 
 TLS/SSL
 ~~~~~~~~~~~~~~~~~~~~~~
-- See :doc:`/guides/security/ssl` specific guide.
+- See :doc:`/guides/security/ssl-tls` specific guide.
 
 
 SIP Security

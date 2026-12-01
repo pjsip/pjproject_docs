@@ -21,7 +21,7 @@ Audio Features
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Some audio processing algorithms implemented in PJMEDIA.
 
-- :doc:`Acoustic Echo Cancellation </guides/audio/aec>` 
+- :doc:`Acoustic Echo Cancellation </guides/audio/echo-cancellation>` 
 - :doc:`Adaptive Delay Buffer </api/generated/pjmedia/group/group__PJMED__DELAYBUF>`
 - :doc:`Adaptive Jitter Buffer </api/generated/pjmedia/group/group__PJMED__JBUF>`
 - :doc:`Adaptive Silence Detection </api/generated/pjmedia/group/group__PJMEDIA__SILENCEDET>`

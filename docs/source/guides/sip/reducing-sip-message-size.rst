@@ -8,7 +8,7 @@ Reducing SIP message size
    message size shouldn't be an issue. See ticket :issue:`831`
    for more info.
 
-   See also :any:`Using SIP with TCP/TLS </guides/sip/sip_tcp>`. TCP/TLS
+   See also :any:`Using SIP with TCP/TLS </guides/sip/sip-over-tcp>`. TCP/TLS
    are probably better too in terms of NAT traversal and security
    issues.
 

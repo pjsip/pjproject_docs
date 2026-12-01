@@ -22,7 +22,7 @@ All features are expected to work. Considerations for iOS:
 
 #. You need to use TCP transport for SIP for the background feature to work
 #. IP change (for example when user is changing access point) is a feature frequently asked by developers 
-   and you can find the documentation in :doc:`Guide to IP Address Change </guides/network/ip_change>`
+   and you can find the documentation in :doc:`Guide to IP Address Change </guides/network/ip-address-change>`
 #. If SSL is needed, native Mac OS/iOS SSL backend is available. See our :ref:`SSL Guide <guide_ssl>`
 
 Detailed iPhone/iOS guide is in :doc:`Getting Started for iPhone/iOS  </get-started/ios/index>`
@@ -126,7 +126,7 @@ BlackBerry 10
 BlackBerry 10 (BB10) is supported since PJSIP version 2.2. Some considerations for BB10 platform include:
 
 #. IP change (for example when user is changing access point) is a feature frequently asked by developers 
-   and you can find the documentation in :doc:`Guide to IP Address Change </guides/network/ip_change>`
+   and you can find the documentation in :doc:`Guide to IP Address Change </guides/network/ip-address-change>`
 
 
 Windows Mobile

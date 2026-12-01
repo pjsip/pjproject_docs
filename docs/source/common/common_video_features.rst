@@ -7,5 +7,5 @@
 .. tip::
 
    See also :any:`Sample Applications with Video
-   </guides/video/samples>` and the deep-dive pages under
+   </guides/video/video-samples>` and the deep-dive pages under
    :ref:`video_guide_toc`.

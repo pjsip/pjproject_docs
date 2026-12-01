@@ -983,5 +983,5 @@ See also
 - :ref:`guide_digest_auth`: what TLS protects vs what SIP digest
   authentication protects, and the shared OpenSSL dependency.
 - :doc:`/guides/security/srtp`: media-layer security.
-- :any:`/guides/security/async_auth`: token-based or user-prompted
+- :any:`/guides/security/asynchronous-authentication`: token-based or user-prompted
   authentication flows that complement TLS.

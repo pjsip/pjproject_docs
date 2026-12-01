@@ -184,7 +184,7 @@ which in this case it would be necessary to enlarge the :c:macro:`PJMEDIA_SOUND_
 in your :any:`config_site.h`.
 
 The untimely nature of the sound device may also contribute to overal jitter 
-seen by the jitter buffer. See :any:`/guides/audio/jitter_buffer` for more information.
+seen by the jitter buffer. See :any:`/guides/audio/jitter-buffer` for more information.
 
 
 Incoming RTP/RTCP Packets

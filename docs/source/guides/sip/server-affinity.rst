@@ -49,7 +49,7 @@ automatically when the pinned target stops working, so failover to
 other DNS alternates still happens.
 
 For an unrelated (manual) approach to failover that doesn't rely on
-this pin, see :doc:`/guides/sip/dns_failover`.
+this pin, see :doc:`/guides/sip/dns-srv-failover`.
 
 
 How pinning works
@@ -332,7 +332,7 @@ Quiet operations (no dedicated log line):
 Interaction with related features
 ---------------------------------
 
-- :doc:`/guides/sip/dns_failover` — server affinity is the automatic counterpart
+- :doc:`/guides/sip/dns-srv-failover` — server affinity is the automatic counterpart
   to the manual approach described there. Either approach can pin
   the account to a specific server; pick one.
 - **Automatic re-registration** — PJSUA's built-in registration

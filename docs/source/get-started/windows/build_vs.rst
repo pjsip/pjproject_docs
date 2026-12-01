@@ -9,7 +9,7 @@ This page builds PJSIP with the Visual Studio solution files shipped in pjprojec
 
 .. note::
    
-   For building with mingw-w64 see :any:`/specific-guides/build_int/mingw`. 
+   For building with mingw-w64 see :any:`/get-started/windows/mingw`. 
 
 .. note:: 
 
@@ -57,7 +57,7 @@ The Visual Studio based project files can be used with:
 
 In addition, the following is optional:
 
-* One of SSL library, as specified in :any:`/guides/security/ssl` (see below for
+* One of SSL library, as specified in :any:`/guides/security/ssl-tls` (see below for
   installing OpenSSL)
 
 
@@ -89,7 +89,7 @@ PJSIP links these libraries itself, with ``#pragma comment(lib, ...)``. To link 
 project instead, e.g. as part of a combined library, set ``PJ_AUTO_LINK_SSL_LIBS`` to 0 in
 :any:`config_site.h` (since release 2.18).
 
-Then to enable TLS transport support in PJSIP, please check :any:`/guides/security/ssl`.
+Then to enable TLS transport support in PJSIP, please check :any:`/guides/security/ssl-tls`.
 
 
 Video support
@@ -153,7 +153,7 @@ FFMPEG is possible, see the ticket for information.
 
 * You may be able to use a binary distribution of FFMPEG with the development files (headers and
   import libraries), usually called a "shared" or "dev" build. We haven't tested them thoroughly.
-* For building FFMPEG on Windows, use MSYS|MinGW. Please see :any:`/specific-guides/build_int/mingw`.
+* For building FFMPEG on Windows, use MSYS|MinGW. Please see :any:`/get-started/windows/mingw`.
 
   .. note::
 

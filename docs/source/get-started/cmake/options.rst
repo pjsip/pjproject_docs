@@ -68,7 +68,7 @@ PJLIB
        builds without SSL when there is none, as ``./configure``. A backend
        named explicitly stops the configure when it cannot be used.
        ``apple`` needs the ``select`` I/O queue; ``schannel`` needs MSVC.
-       See :any:`/guides/security/ssl`.
+       See :any:`/guides/security/ssl-tls`.
    * - ``PJLIB_WITH_IOQUEUE``
      - ``select``
      - ``select``, ``epoll`` (Linux), ``kqueue`` (macOS, BSD), ``iocp``

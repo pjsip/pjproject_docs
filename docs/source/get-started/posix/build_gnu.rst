@@ -16,7 +16,7 @@ for the following targets:
 
 * Linux/uC-Linux (i386, Opteron, Itanium, MIPS, PowerPC, etc.),
 * MacOS X (PowerPC, Intel, Apple M),
-* :any:`mingw/mingw-w64 </specific-guides/build_int/mingw>`
+* :any:`mingw/mingw-w64 </get-started/windows/mingw>`
 * FreeBSD and maybe other BSD's (i386, Opteron, etc.),
 * RTEMS with cross compilation (ARM, powerpc),
 * etc.
@@ -39,7 +39,7 @@ are present:
 
 * (For Linux): ALSA (recommended). See :ref:`alsa`.
 * SSL libraries such as OpenSSL, GnuTLS, or BoringSSL (Mac/iOS can use
-  native SSL). See :any:`/guides/security/ssl`
+  native SSL). See :any:`/guides/security/ssl-tls`
 
 
 Video Support
@@ -92,7 +92,7 @@ The build system is known to work on the following hosts:
 
 * Linux, many types of distributions.
 * MacOS X 10.2
-* :any:`mingw/mingw-w64 </specific-guides/build_int/mingw>`
+* :any:`mingw/mingw-w64 </get-started/windows/mingw>`
 * FreeBSD (must use gmake instead of make)
 
 .. _configure:
@@ -332,7 +332,7 @@ Below is an example of specifying CFLAGS in configure:
 Configuring TLS Support
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-See :any:`/guides/security/ssl`
+See :any:`/guides/security/ssl-tls`
 
 Cross Compilation
 ------------------

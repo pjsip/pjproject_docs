@@ -59,7 +59,7 @@ an error and the call is rejected (or falls back to non-secure
 media, depending on the ``use_srtp`` mode).
 
 SRTP is implemented as a :doc:`media transport adapter
-</guides/media/transport_adapter>` wrapping the underlying
+</guides/media/media-transport-adapter>` wrapping the underlying
 UDP/ICE transport.
 
 
@@ -421,7 +421,7 @@ Interaction with re-INVITE / IP change
 :pr:`4639` made re-INVITE DTLS handling idempotent — a re-INVITE
 that doesn't actually change addresses won't trigger a new
 handshake. For IP-change scenarios (see
-:doc:`/guides/network/ip_change`), the
+:doc:`/guides/network/ip-address-change`), the
 media transport is reinitialised and DTLS runs a fresh handshake
 on the new path; ROC state is preserved via
 :cpp:any:`pjmedia_srtp_setting::rx_roc` / ``tx_roc`` to avoid SRTP

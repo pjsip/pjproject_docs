@@ -27,7 +27,7 @@ Security features
 
 The following SIP security and secure media features are supported and included in this tutorial:
 
-- :doc:`/guides/security/ssl`
+- :doc:`/guides/security/ssl-tls`
 - :doc:`/guides/security/srtp`
 
 

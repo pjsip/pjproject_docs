@@ -57,7 +57,7 @@ playback callback, and back to burst call to the recorder callback, and
 so on.
 
 PJMEDIA should be capable of handling audio burst to some level, 
-as explained in :ref:`snd_dev_burst` in  :any:`/guides/audio/audio_flow`. 
+as explained in :ref:`snd_dev_burst` in  :any:`/guides/audio/audio-media-flow`. 
 
 
 Underflows Overflows

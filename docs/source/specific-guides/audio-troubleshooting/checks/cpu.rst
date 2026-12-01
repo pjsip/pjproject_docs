@@ -22,7 +22,7 @@ If the CPU utilization is too high, the following suggestions can be followed:
    that this clock rate matches the clock rate of the codec to be used, or otherwise 
    resampling will be applied!
 #. Close other applications that consume CPU.
-#. Have a look at :any:`/guides/performance/pjmedia_mips` for detailed
+#. Have a look at :any:`/guides/performance/media-performance-mips` for detailed
    performance assessment of each PJMEDIA (audio) media components, and consider
    disabling or replacing complex components when necessary.
 

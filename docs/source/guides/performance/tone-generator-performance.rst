@@ -75,7 +75,7 @@ single-tone, just divide the results by two, and for 16KHz dual-tone,
 just multiply the results by two.
 
 The MIPS value uses the same convention as in
-:any:`/guides/performance/pjmedia_mips`.
+:any:`/guides/performance/media-performance-mips`.
 
 Linux, ARM9 (ARM926EJ-S), gcc
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

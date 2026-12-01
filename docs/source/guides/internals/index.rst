@@ -8,6 +8,6 @@ How PJSIP works inside, for advanced use.
 .. toctree::
    :maxdepth: 1
 
-   PJSIP Developer's Guide <pjsip_dev_guide>
-   Threads, init and shutdown <init_shutdown_thread>
-   group_lock
+   PJSIP Developer's Guide <pjsip-developer-guide>
+   Threads, init and shutdown <threads-init-shutdown>
+   group-lock

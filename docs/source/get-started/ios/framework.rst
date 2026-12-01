@@ -119,7 +119,7 @@ Objective-C++ (``.mm``) and C++ sources only.
 
    PJSIP functions may only be called from threads that PJSIP knows. Register any other thread,
    e.g. the main thread when PJSIP was started from another one, with ``pj_thread_register()``
-   before calling them. See :doc:`/guides/internals/init_shutdown_thread`.
+   before calling them. See :doc:`/guides/internals/threads-init-shutdown`.
 
 
 Using the framework in the ipjsua sample

@@ -20,7 +20,7 @@ The CMake build is tested on:
 
 * Linux (x86_64),
 * macOS (Apple Silicon),
-* :any:`mingw/mingw-w64 </specific-guides/build_int/mingw>`, verified manually; see
+* :any:`mingw/mingw-w64 </get-started/windows/mingw>`, verified manually; see
   :doc:`/get-started/cmake/build_instructions`.
 
 FreeBSD and other BSDs, RTEMS and other cross targets are not validated with CMake. Use
@@ -108,7 +108,7 @@ The CMake build is known to work on the following hosts:
 
 * Linux, many types of distributions.
 * macOS
-* :any:`mingw/mingw-w64 </specific-guides/build_int/mingw>`
+* :any:`mingw/mingw-w64 </get-started/windows/mingw>`
 
 
 Configuring
@@ -271,7 +271,7 @@ pointed at:
 Alternatively, ``-DPJLIB_WITH_SSL=apple`` uses Apple's Network framework, which needs no SSL
 library. It works with the default ``select`` I/O queue only.
 
-See :any:`/guides/security/ssl` for the backends.
+See :any:`/guides/security/ssl-tls` for the backends.
 
 
 Cross Compilation

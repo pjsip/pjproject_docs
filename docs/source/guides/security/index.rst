@@ -8,8 +8,8 @@ TLS, media encryption and authentication.
 .. toctree::
    :maxdepth: 1
 
-   SSL/TLS <ssl>
-   Mbed TLS <mbedtls>
+   SSL/TLS <ssl-tls>
+   Mbed TLS <mbed-tls>
    SRTP <srtp>
-   Digest authentication <digest_auth>
-   Asynchronous authentication <async_auth>
+   Digest authentication <digest-authentication>
+   Asynchronous authentication <asynchronous-authentication>

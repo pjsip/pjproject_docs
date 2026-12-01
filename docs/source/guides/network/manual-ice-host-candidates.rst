@@ -175,13 +175,13 @@ addresses in the SIP request URI, ``Contact`` header, and SDP
 ``c=`` line still need their own handling — typically via
 :cpp:any:`pjsua_transport_config::public_addr` for the SIP
 transport, and STUN or :cpp:any:`pjsua_acc_config::nat64_opt` for
-SDP. See :doc:`/guides/network/nat_guide` for the broader NAT picture.
+SDP. See :doc:`/guides/network/getting-around-nat` for the broader NAT picture.
 
 Manual host candidates also won't help when the inbound address is
 not directly routable to the media socket — for example, when the
 container's NAT does not forward UDP at all. In that case TURN
 relaying is still required; configure a TURN server in addition to
-the manual host. See :doc:`/guides/network/turn_tcp_tls`.
+the manual host. See :doc:`/guides/network/turn-over-tcp-tls`.
 
 
 PJSUA-LIB equivalents

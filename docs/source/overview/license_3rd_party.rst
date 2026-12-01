@@ -653,7 +653,7 @@ OpenSSL
        deemed to be `incompatible with GPL <http://ftp-master.debian.org/REJECT-FAQ.html>`_
        (hence we give explicit permission to link with it).
    * - Usage
-     - See :any:`/guides/security/ssl`
+     - See :any:`/guides/security/ssl-tls`
 
 
 Opus

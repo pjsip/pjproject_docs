@@ -230,7 +230,7 @@ Defaults are asymmetric:
   STUN/TURN are configured) and picks whichever pair actually works
   with the remote. This is the only robust way to connect media across
   peers whose address families you don't control in advance. See the
-  :doc:`ICE/STUN/TURN documentation </guides/network/standalone_ice>`.
+  :doc:`ICE/STUN/TURN documentation </guides/network/ice-without-sip>`.
 - **Provision a dual-stack TURN server.** On networks where direct
   peer-to-peer connectivity is flaky (cellular, corporate, NAT64), a
   TURN server that can allocate both IPv4 and IPv6 relays guarantees a
@@ -379,7 +379,7 @@ transition works when the address family flips. :pr:`4067` further
 refined the IP-version selection in the re-generated SDP offer so it
 matches the account's ``ipv6_media_use`` mode after the transport is
 re-created. See the dedicated :doc:`IP address change guide
-<ip_change>` for the full mechanism.
+</guides/network/ip-address-change>` for the full mechanism.
 
 **Design guidance.** To make these transitions survivable:
 

@@ -117,7 +117,7 @@ Unable to make or receive call due to large message size
 Problem with sending and receiving large (INVITE) requests over TCP.
 The issue is documented in :issue:`1488`. The solution is to try using port other 
 than 5060 in **both** client and server, and/or reducing the SIP message size,
-as explained in :any:`/guides/sip/reducing_size`.
+as explained in :any:`/guides/sip/reducing-sip-message-size`.
 
 Garbage collector may crash your app (Pjsua2 API)
 ------------------------------------------------------

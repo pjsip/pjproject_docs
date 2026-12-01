@@ -170,6 +170,9 @@ print(f'Using pjproject version {pj_version} ({pj_describe()})')
 # The full version, including alpha/beta/rc tags
 release = pj_version
 
+# Suffix of every page's HTML title: kept short, as search results cut long titles
+html_title = 'PJSIP documentation'
+
 
 # -- General configuration ---------------------------------------------------
 

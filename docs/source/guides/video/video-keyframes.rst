@@ -113,7 +113,7 @@ The decoder reports keyframe state via two media events delivered to
 
 Both are listed alongside the rest of the video event types under
 :ref:`Media events <video_media_events>` on the
-:doc:`Video components and backends </guides/video/components>` page.
+:doc:`Video components and backends </guides/video/video-components>` page.
 
 
 PJSUA-LIB equivalents

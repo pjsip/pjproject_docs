@@ -14,20 +14,20 @@ Working with video media
    under Specific Guides:
 
    - :any:`Modifying video codec parameters (resolution, framerate,
-     bitrate) </guides/video/codec_params>`
+     bitrate) </guides/video/video-codec-parameters>`
    - :any:`Video conference bridge model and routing
-     </guides/video/conference>`
+     </guides/video/video-conference>`
    - :any:`Audio/Video synchronization
-     </guides/video/av_sync>`
+     </guides/video/audio-video-sync>`
    - :any:`Setting video capture orientation
-     </guides/video/orientation>`
+     </guides/video/video-orientation>`
    - :any:`Video keyframe transmission
-     </guides/video/keyframes>`
+     </guides/video/video-keyframes>`
    - :any:`Video best practices (threading, video window UX)
-     </guides/video/best_practices>`
+     </guides/video/video-best-practices>`
 
    See also :any:`Video components and backends
-   </guides/video/components>` for the available capture /
+   </guides/video/video-components>` for the available capture /
    renderer / codec / format-converter backends per platform and the
    PJMEDIA event types a video application typically subscribes to.
 

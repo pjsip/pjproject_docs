@@ -165,7 +165,7 @@ Google's open-source neural speech codec, targeting low bit rates
 
 OpenCore AMR NB/WB
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-- Installation: :any:`/guides/third_party/opencore-amr`
+- Installation: :any:`/guides/third-party/opencore-amr`
 - Code documentation: :doc:`OpenCore AMR NB/WB</api/generated/pjmedia/group/group__PJMED__OC__AMR>`
 
 .. _openh264:

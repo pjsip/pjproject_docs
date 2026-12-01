@@ -8,11 +8,11 @@ Video calls, conferencing and codec tuning.
 .. toctree::
    :maxdepth: 1
 
-   Video samples <samples>
-   Components and backends <components>
-   Codec parameters <codec_params>
-   conference
-   av_sync
-   Capture orientation <orientation>
-   Keyframes <keyframes>
-   Best practices <best_practices>
+   Video samples <video-samples>
+   Components and backends <video-components>
+   Codec parameters <video-codec-parameters>
+   video-conference
+   audio-video-sync
+   Capture orientation <video-orientation>
+   Keyframes <video-keyframes>
+   Best practices <video-best-practices>

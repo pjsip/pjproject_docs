@@ -246,7 +246,7 @@ peer's candidates by normal ICE rules. Whether ICE picks the relayed
 candidate or some other (cheaper) candidate depends on the
 connectivity-check outcome — TURN is the path of last resort.
 
-Trickle ICE (:doc:`/guides/network/trickle_ice`) and TURN TCP/TLS combine well — the
+Trickle ICE (:doc:`/guides/network/trickle-ice`) and TURN TCP/TLS combine well — the
 TURN allocation handshake is the largest single source of pre-trickle
 ICE setup latency, so the speedup from trickling is most visible on
 calls that actually use the relayed candidate.

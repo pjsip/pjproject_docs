@@ -276,8 +276,8 @@ UPnP for the **SIP UDP transport** is independent of media-side ICE
 SIP transport's contact address, as long as no STUN server is
 configured for SIP.
 
-For TCP/TLS TURN see :doc:`/guides/network/turn_tcp_tls`; for ICE specifics see
-:doc:`/guides/network/trickle_ice` and :doc:`/guides/network/manual_ice_host_cand`.
+For TCP/TLS TURN see :doc:`/guides/network/turn-over-tcp-tls`; for ICE specifics see
+:doc:`/guides/network/trickle-ice` and :doc:`/guides/network/manual-ice-host-candidates`.
 
 
 Limitations

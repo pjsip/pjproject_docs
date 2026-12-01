@@ -47,7 +47,7 @@ client (UA) and server (UAS / proxy) side, build prerequisites, and
 backward-compat / migration notes. For asynchronous handling of
 incoming 401/407 challenges (e.g. when credentials must be fetched
 from an external service before responding), see
-:any:`/guides/security/async_auth`.
+:any:`/guides/security/asynchronous-authentication`.
 
 
 Build prerequisites
@@ -283,7 +283,7 @@ Backward compatibility and deprecations
 See also
 --------
 
-- :any:`/guides/security/async_auth` — asynchronous handling of
+- :any:`/guides/security/asynchronous-authentication` — asynchronous handling of
   401/407 challenges, plus ``pjsua_acc_config::use_shared_auth`` for
   reusing the auth session across modules (REGISTER / SUBSCRIBE /
   PUBLISH / etc.).

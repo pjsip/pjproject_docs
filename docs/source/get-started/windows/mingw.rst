@@ -1,5 +1,7 @@
-Mingw-w64
-============
+Building PJSIP with MinGW-w64
+=============================
+
+For the CMake build with MinGW-w64, see :ref:`cmake_windows_mingw`.
 Please see issue :pr:`2598` for more information.
 
 Note that video feature is currently only supported on Microsoft 

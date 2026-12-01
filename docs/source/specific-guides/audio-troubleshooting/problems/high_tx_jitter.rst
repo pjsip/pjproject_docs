@@ -5,7 +5,7 @@ Checklists:
 
 #. Check if this is a network condition rather than problem with transmission.
 #. Since the transmission of the RTP packet is driven by the sound device clock
-   (see :any:`/guides/audio/audio_flow` page for the complete explanation),
+   (see :any:`/guides/audio/audio-media-flow` page for the complete explanation),
    the performance of the transmission is affected by the performance of the sound
    device. If the sound device doesn't deliver the captured frame in timely manner,
    the outgoing RTP transmission will have jitter in it. See

@@ -17,14 +17,6 @@ Audio Troubleshooting
    audio-troubleshooting/problems/*
    audio-troubleshooting/checklist
 
-Build & Integration
-*****************************************
-
-.. toctree::
-   :maxdepth: 1
-
-   build_int/mingw
-
 .. _video_troubleshooting_toc:
 
 Video Troubleshooting

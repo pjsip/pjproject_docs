@@ -19,7 +19,7 @@ different trade-offs in placement, capability, and ease of use.
 
 If the underlying media-flow model (ports, ``get_frame()`` /
 ``put_frame()``, conference bridge) is unfamiliar, read
-:doc:`/guides/audio/audio_flow` first.
+:doc:`/guides/audio/audio-media-flow` first.
 
 
 PJSUA2 — ``AudioMediaPort``
@@ -96,7 +96,7 @@ Threading
 
 The two callbacks run on the conference bridge's get-frame thread
 (typically the sound device thread or a clock thread; see
-:doc:`/guides/audio/audio_flow`). Keep them short and
+:doc:`/guides/audio/audio-media-flow`). Keep them short and
 non-blocking — long handlers stall the entire bridge tick. Pass
 heavier work (file I/O, network calls, ML inference) to your own
 thread via a queue.
@@ -218,7 +218,7 @@ Cross-cutting tools
 
 For interception at a *different* layer of the stack, see also:
 
-- :doc:`/guides/media/transport_adapter` — wraps the RTP
+- :doc:`/guides/media/media-transport-adapter` — wraps the RTP
   transport so application code can intercept or rewrite packets
   *after* encoding (network-side). A different problem space:
   these are encoded RTP payloads, not raw PCM frames.

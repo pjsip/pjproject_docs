@@ -560,7 +560,7 @@ writable path the user knows.
 For diagnostic needs beyond a plain WAV recording — inspecting
 raw PCM frames, feeding them into a custom format or an ML
 pipeline, or otherwise tapping the audio path programmatically —
-see :doc:`/guides/audio/audio_frame_manipulation`, which
+see :doc:`/guides/audio/audio-frame-manipulation`, which
 covers :cpp:any:`pj::AudioMediaPort` and the PJSUA-LIB /
 PJMEDIA-level alternatives.
 
@@ -816,15 +816,15 @@ For an issue report that can be acted on, attach:
     SIP message pipeline.
   - **Custom PJMEDIA ports** (:cpp:any:`pjmedia_port`) — inserted
     into the conference bridge or stream. See
-    :doc:`/guides/audio/custom_audio_stream_port` and
+    :doc:`/guides/audio/custom-audio-stream-port` and
     :ref:`custom_port_lifecycle` for the contract.
   - **Custom transport adapter**
     (:cpp:any:`pjmedia_transport_adapter_create`) — wraps the
     underlying media transport; see
-    :doc:`/guides/media/transport_adapter`.
+    :doc:`/guides/media/media-transport-adapter`.
   - **Third-party media** — custom codecs, custom audio / video
     devices; see
-    :doc:`/guides/media/3rd_party_media`.
+    :doc:`/guides/media/third-party-media-stack`.
   - **Custom PJSUA-LIB callback handlers** doing significant work
     (synchronous I/O, blocking calls) on a pjsip thread.
 

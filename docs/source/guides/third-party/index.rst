@@ -10,4 +10,4 @@ Building PJSIP with optional external libraries.
 
    FFmpeg <ffmpeg>
    OpenCore AMR <opencore-amr>
-   Intel IPP <ipp>
+   Intel IPP <intel-ipp>

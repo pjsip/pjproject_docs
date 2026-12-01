@@ -363,7 +363,7 @@ returns a :cpp:any:`pjmedia_ai_port`; obtain the underlying
        param->destroy_port = PJ_TRUE;
    }
 
-See :doc:`/guides/media/ai_connectivity` for the full
+See :doc:`/guides/media/ai-connectivity` for the full
 ``pjmedia_ai_port_param`` setup. The pool passed to
 ``pjmedia_ai_port_create`` only needs to outlive the
 ``_create`` call itself; the AI port creates its own internal
@@ -489,10 +489,10 @@ See also
   ``pjsua_conf_remove_port`` (which delegates to
   ``pjmedia_conf_remove_port``) returns before the port is
   actually unregistered.
-- :doc:`/guides/internals/group_lock` — group lock
+- :doc:`/guides/internals/group-lock` — group lock
   semantics and the :cpp:any:`pj_grp_lock_add_ref` /
   :cpp:any:`pj_grp_lock_dec_ref` primitives used here.
-- :doc:`/guides/audio/audio_flow` — the broader
+- :doc:`/guides/audio/audio-media-flow` — the broader
   picture of how the conference bridge, stream, and transport
   fit together.
 - :cpp:any:`pjsua_callback::on_stream_created2`,

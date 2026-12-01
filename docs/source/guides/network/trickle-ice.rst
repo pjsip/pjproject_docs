@@ -32,7 +32,7 @@ The win is measurable for calls that include a relayed (TURN)
 candidate, where the allocation handshake otherwise dominates setup
 latency — call ringing can start before TURN has finished allocating.
 
-For non-trickled ICE setup latency, see :doc:`/guides/network/standalone_ice` (the
+For non-trickled ICE setup latency, see :doc:`/guides/network/ice-without-sip` (the
 *Negotiation time* section).
 
 
@@ -272,13 +272,13 @@ Interaction with other ICE features
 
 - **TURN TCP/TLS** — orthogonal. Trickle controls *when* candidates
   are conveyed; the TURN connection type controls *what* relayed
-  candidate is allocated. See :doc:`/guides/network/turn_tcp_tls`.
+  candidate is allocated. See :doc:`/guides/network/turn-over-tcp-tls`.
 
 - **Manual host candidates** — manual candidates are added during
   ICE initialisation alongside auto-detected ones, so they appear in
   the initial offer with the auto-detected hosts. Trickle only
   affects the srflx/relayed candidates that arrive later. See
-  :doc:`/guides/network/manual_ice_host_cand`.
+  :doc:`/guides/network/manual-ice-host-candidates`.
 
 - **Negotiation timeout** — even with trickle, ICE will report
   failure (with default settings) after roughly 7–8 seconds of no

@@ -8,8 +8,8 @@ Making PJSIP faster and smaller, with measurements.
 .. toctree::
    :maxdepth: 1
 
-   performance
-   footprint
-   Media performance (MIPS) <pjmedia_mips>
-   ice_memory
-   Tone generator performance <tonegen>
+   performance-optimization
+   footprint-optimization
+   Media performance (MIPS) <media-performance-mips>
+   ice-heap-usage
+   Tone generator performance <tone-generator-performance>
