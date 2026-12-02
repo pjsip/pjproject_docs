@@ -23,16 +23,14 @@ PJSIP Project Online Documentation
    :caption: Get Started
 
    get-started/getting
-   get-started/guidelines-api
-   get-started/guidelines-development
-   Platform considerations <get-started/guidelines-platform>
+   Target and build platforms <get-started/guidelines-platform>
    get-started/android/index
    iOS <get-started/ios/index>
    get-started/posix/index
    get-started/windows/index
    Zephyr RTOS <get-started/zephyr/index>
-   get-started/cmake/index
-   PJSUA2 bindings <get-started/pjsua2-bindings/index>
+   Build systems <get-started/build-systems/index>
+   Start developing <get-started/start-developing>
 
 .. toctree::
    :maxdepth: 1

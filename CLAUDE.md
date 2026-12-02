@@ -68,7 +68,8 @@ retrieval systems). Write every page for both:
   API reference, give defaults and units, and give the release or `:pr:` that
   introduced a feature rather than "recently" or "new".
 - Use descriptive page titles and headings. A menu entry may carry a shorter
-  title, set in the toctree.
+  title, set in the toctree. The left menu also shows the headings inside pages;
+  do not hide them with `:titlesonly:`.
 - Put facts in the text, not only in images. Make code examples complete.
 - Use the same term for the same thing throughout.
 

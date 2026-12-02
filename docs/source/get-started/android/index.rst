@@ -11,6 +11,14 @@ The ToC below shows the topics covered by this guide. The topics are also shown 
 menu on the left (if you're on desktop).
 
 
+.. PLACEHOLDER: partly written
+
+.. note::
+
+   **To be written.** This page will also cover:
+
+   - Build platforms: the platforms this target can be built on, and the build systems available on each; see :doc:`/get-started/guidelines-platform`
+
 .. toctree::
    :maxdepth: 1
    :caption: Table of Contents

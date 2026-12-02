@@ -1,11 +1,19 @@
-Platform Considerations
-========================
+PJSIP Target and Build Platforms
+================================
 
 .. contents:: Table of Contents
     :depth: 2
 
 Platform selection is usually driven by business motives. The selection will affect all aspects of 
 development, and this section will try to cover considerations for each platforms that PJSIP supports.
+
+.. PLACEHOLDER: partly written
+
+.. note::
+
+   **To be written.** This page will also cover:
+
+   - a table of the target platforms (Android, iOS, macOS, Linux and other Unix, Windows, Zephyr RTOS, embedded Linux), the build platforms each can be built on, and the build systems available for each
 
 Android
 -------

@@ -47,11 +47,14 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   Each has a section page with short menu titles. 56 pages moved; 3 stubs removed
   (`sip_tcp_tls`, `webrtc`, `rtcp_fb`); the NAT introduction and the PJSIP
   Developer's Guide links moved out of the API section.
-- **Get Started:** the "General guidelines" level is removed (its pages move up),
-  the empty `guidelines-other` page is removed, iOS push notifications moves into
-  the iOS section, and the Android, iOS, Windows and CMake pages get short menu
-  titles (page titles unchanged). Coding style moves to a new Contributing section.
-  The Overview caption is shortened to "Overview".
+- **Get Started:** in reading order: Getting PJSIP, Target and build platforms
+  (a target × build platform × build system table to come), the target platforms
+  (each to state its build platforms), Build systems (GNU, CMake, Visual Studio),
+  and Start developing (which API to use, the PJSUA2 bindings, development
+  guidelines). The empty `guidelines-other` page is removed, iOS push notifications
+  and MinGW-w64 move in, and pages get short menu titles (page titles unchanged).
+  Coding style moves to a new Contributing section. The Overview caption is
+  shortened to "Overview".
 - **Search-friendly file names:** the Guides pages get descriptive, hyphenated file
   names (`guides/sip/dns-srv-failover`), and every page title ends in "PJSIP
   documentation" instead of "PJSIP Project 2.18-dev documentation". MinGW-w64 moves

@@ -36,7 +36,7 @@ merges and deletions are agreed with the maintainer before any change.
 | Section | Status |
 |---|---|
 | Overview | kept as it was; caption shortened to "Overview" |
-| Get Started | done: "General guidelines" level removed, iOS push notifications and MinGW-w64 moved in, Zephyr RTOS added, PJSUA2 bindings (Python, Java, C#) moved in from the PJSUA2 Guide, short menu titles |
+| Get Started | done: Getting PJSIP; Target and build platforms; the targets (Android, iOS, Mac/Linux/Unix, Windows, Zephyr RTOS), each to state its build platforms; Build systems (GNU, CMake, Visual Studio); Start developing (Which API to use, PJSUA2 bindings, Development guidelines). Mac/Linux/Unix stays one target for now |
 | Guides | done: replaces most of "Specific Guides", nine subsections, hyphenated file names |
 | PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language, Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
 | Troubleshooting | to discuss: audio, video and network troubleshooting, logging and diagnostics first |
@@ -51,6 +51,7 @@ Decisions so far:
 - API reference URLs (`api/...`) do not change.
 - Every moved page gets a redirect; menu entries get short titles in the toctree,
   page titles stay descriptive.
+- The menu shows page headings too: no toctree uses `:titlesonly:`.
 
 ## Windows setup (tested 2026-12-02)
 
@@ -77,8 +78,14 @@ note with an outline. `python tools/docs.py check` lists them, as does
 `grep -rn "PLACEHOLDER:" docs/source`. Write them, checked against the source,
 before the branch is merged.
 
-Also for the content phase: instant messaging is described in both
-`pjsua2/using/call` and `pjsua2/using/presence`; keep it in the latter.
+Also for the content phase:
+
+- Instant messaging is described in both `pjsua2/using/call` and
+  `pjsua2/using/presence`; keep it in the latter.
+- `get-started/guidelines-platform` (Target and build platforms): reorganize under
+  "Target platforms" and "Build platforms" headings, with the table, instead of one
+  heading per platform, whose names now show in the menu next to the target
+  sections.
 
 ## Kept for the end
 
