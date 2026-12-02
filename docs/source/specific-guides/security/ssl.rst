@@ -380,13 +380,14 @@ one of the ``--with-*`` options is given; the Apple options below still
 work.
 
 ``--enable-apple-ssl`` and ``--enable-darwin-ssl`` select
-:ref:`tls_backend_apple` and :ref:`tls_backend_darwin`, on macOS and iOS
-targets only, including ``configure-iphone``. ``configure`` stops with
-an error if the backend's frameworks cannot be linked, or if the option
-is combined with the other Apple option, ``--disable-ssl``,
+:ref:`tls_backend_apple` and :ref:`tls_backend_darwin`, also with
+``configure-iphone``. ``configure`` stops with an error if the target is
+not macOS or iOS, if the backend's frameworks cannot be linked, or if
+the option is combined with the other Apple option, ``--disable-ssl``,
 ``--with-gnutls`` or ``--with-mbedtls``. ``--enable-apple-ssl`` also
 rejects ``--enable-kqueue``. ``--with-ssl`` can be combined with
-either, e.g. to have OpenSSL for DTLS-SRTP.
+either; OpenSSL is then used only by libSRTP, e.g. for the AES-GCM
+cryptos (:ref:`srtp_aes_gcm`). DTLS-SRTP needs the OpenSSL backend.
 
 ``configure`` never selects :ref:`tls_backend_schannel`; set it in
 :ref:`config_site.h`.

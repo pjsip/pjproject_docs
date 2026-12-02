@@ -338,6 +338,8 @@ Migrating from ``./configure``
        ``CMAKE_PREFIX_PATH``
    * - ``--with-ssl=DIR``
      - ``-DOPENSSL_ROOT_DIR=DIR``
+   * - ``--enable-apple-ssl`` / ``--enable-darwin-ssl``
+     - ``-DPJLIB_WITH_SSL=apple`` / ``darwin``
    * - ``--disable-video``
      - ``-DPJMEDIA_WITH_VIDEO=OFF``
    * - ``--disable-sound``
