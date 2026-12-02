@@ -137,3 +137,38 @@ compiles the ``pjsua_app*.c`` files next to ``ios``):
 
 Its configuration is then the framework's. For example, the ``config_site.h`` settings of
 :doc:`build_gnu` no longer apply.
+
+
+Community packages
+-----------------------------------
+
+For Swift applications, the following community-maintained packages are
+available; none is maintained by the PJSIP team.
+
+`swift-pjsip <https://github.com/laconicman/swift-pjsip>`__ distributes a
+prebuilt ``PJSIP.xcframework`` as a SwiftPM binary target, built through the
+``configure-iphone`` path; its build scripts, ``config_site.h`` and a
+verification script are published in the repository. Its fixed codec set
+differs from the framework above: it adds G.729 (bcg729, GPLv3) and VP8/VP9
+video (libvpx), and leaves GSM and Speex out. Slices are iOS device and
+simulator, arm64, iOS 15 or later. Its module map exposes the C API as
+``import PJSIP`` and, for targets that enable C++ interoperability, the
+PJSUA2 C++ API as ``import PJSUA2``.
+
+`swift-pjsip-gen <https://github.com/laconicman/swift-pjsip-gen>`__
+provides SwiftPM plugins that generate Swift conveniences — such as
+``CustomStringConvertible`` conformances — from the PJSIP headers inside
+the swift-pjsip binary, so they match the exact PJSIP version linked.
+
+`swift-pjsua <https://github.com/laconicman/swift-pjsua>`__ is a
+Swift-only async wrapper over the pjsua C API, built on swift-pjsip. Its
+engine is an ``actor`` running on a custom serial executor backed by a
+single PJLIB-registered POSIX thread: ``await`` calls run the blocking C
+API on that thread, callbacks are bridged into ``AsyncStream`` events, and
+the callbacks hold no reference to the actor, so they cannot re-enter it.
+It wraps pjsua1 rather than PJSUA2 because PJSUA2 delivers events through
+C++ virtual methods that Swift's C++ interoperability cannot override.
+It ships as two products — ``SwiftPJSUA`` (the engine, with no Apple
+framework dependencies) and ``SwiftPJSUAKit`` (CallKit, PushKit and
+AVAudioSession orchestration; on iOS the application owns the audio
+session). It requires iOS 17 or later.
