@@ -304,7 +304,8 @@ TLS/OpenSSL Support
 -------------------
 
 Native TLS backend for iOS and MacOS, i.e: using Network framework, is supported, 
-please check :pr:`2482` for more info. Note that currently this backend is still in experimental phase.
+please check :pr:`2482` for more info. It is the recommended backend on iOS 13+.
+Enable it with ``./configure-iphone --enable-apple-ssl``; see :ref:`tls_building`.
 
 Alternatively, using OpenSSL backend is also supported. Follow the instructions 
 below to enable TLS transport by using OpenSSL:
