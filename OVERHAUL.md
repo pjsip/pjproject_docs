@@ -38,8 +38,8 @@ merges and deletions are agreed with the maintainer before any change.
 | Overview | kept as it was; caption shortened to "Overview" |
 | Get Started | done: Getting PJSIP; Target and build platforms; the targets (Android, iOS, Mac/Linux/Unix, Windows, Zephyr RTOS), each to state its build platforms; Build systems (GNU, CMake, Visual Studio); Start developing (Which API to use, PJSUA2 bindings, Development guidelines). Mac/Linux/Unix stays one target for now |
 | Guides | done: replaces most of "Specific Guides", nine subsections, hyphenated file names |
-| PJSUA-LIB Guide | to discuss, after Contributing: new section, between Get Started and the PJSUA2 Guide. PJSUA-LIB is Teluu's main API, the flagship and reference API, and needs a full guide |
-| PJSIP Guide | to discuss, after Contributing: new section for embedded targets such as Zephyr, an advanced audience. A short starting point (`pjsip-apps/src/samples/embedded_ua.c`), then the pjsip, pjmedia and pjnath API reference |
+| PJSUA-LIB Guide | done (placeholders): after Get Started. PJSUA-LIB is Teluu's main API, the flagship and reference API. Chapters mirror the PJSUA2 Guide: Introduction, Getting started (simple_pjsua.c), Concepts, Initialization and transports, Accounts, Calls, Media (incl. video), Presence and messaging, Network and security, Logging |
+| PJSIP Guide | done (placeholders): after the PJSUA2 Guide; for embedded targets such as Zephyr, an advanced audience. Introduction, and Getting started with `embedded_ua.c`; then pointers to the API reference |
 | PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language, Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
 | Troubleshooting | done: its own section after Guides: Logging and diagnostics; Audio problems and Video problems (symptoms, then a Checks subsection); Network problems (ICE negotiation failure, Blocked networks). Descriptive titles, hyphenated file names |
 | Reference | first step of the content phase, structure and content together (other pages link to it). Starting proposal: caption "Reference"; PJSUA-LIB first; one page per library (merge the `ref` pages); samples on one page; pjsua page with the CLI manual under it (`samples/pjsua-cli-manual`); descriptive titles. The CLI manual is the last page in `specific-guides/` |
@@ -54,9 +54,11 @@ Decisions so far:
 - Every moved page gets a redirect; menu entries get short titles in the toctree,
   page titles stay descriptive.
 - The menu shows page headings too: no toctree uses `:titlesonly:`.
-- PJSUA-LIB is the flagship API. A PJSUA-LIB Guide and a PJSIP Guide (embedded,
-  advanced) go between Get Started and the PJSUA2 Guide; their order and contents
-  are to be agreed.
+- PJSUA-LIB is the flagship API. Menu order: Get Started, PJSUA-LIB Guide, PJSUA2
+  Guide, PJSIP Guide.
+- `guides/internals/threads-init-shutdown`, `pjsip-developer-guide` and `group-lock`
+  stay in Guides for now; the new guides link to them. When writing the PJSUA-LIB and
+  PJSIP Guides, decide whether their text moves into them.
 - Builds stay incremental by default, with no automatic switch to a clean build;
   use `build --clean` when many pages changed. An incremental build costs 10 to
   15 s per changed page (Sphinx's C++ domain); a clean build with the API pages

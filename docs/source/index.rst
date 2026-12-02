@@ -34,6 +34,22 @@ PJSIP Project Online Documentation
 
 .. toctree::
    :maxdepth: 1
+   :name: pjsua_lib_guide_toc
+   :caption: PJSUA-LIB Guide
+
+   Introduction <pjsua-lib/intro>
+   Getting started <pjsua-lib/getting-started>
+   Concepts <pjsua-lib/concepts/index>
+   Initialization and transports <pjsua-lib/initialization>
+   Accounts and registration <pjsua-lib/accounts>
+   Calls <pjsua-lib/calls/index>
+   Media <pjsua-lib/media/index>
+   Presence and messaging <pjsua-lib/presence-messaging>
+   Network and security <pjsua-lib/network-security/index>
+   Logging <pjsua-lib/logging>
+
+.. toctree::
+   :maxdepth: 1
    :name: pjsua2_toc
    :caption: PJSUA2 Guide
 
@@ -47,6 +63,14 @@ PJSIP Project Online Documentation
    Presence and messaging <pjsua2/using/presence>
    Network and security <pjsua2/using/network-security>
    Logging <pjsua2/using/logging>
+
+.. toctree::
+   :maxdepth: 1
+   :name: pjsip_guide_toc
+   :caption: PJSIP Guide
+
+   Introduction <pjsip-guide/index>
+   Getting started <pjsip-guide/getting-started>
    
 .. toctree::
    :maxdepth: 1

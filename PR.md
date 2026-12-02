@@ -72,6 +72,10 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   `tools/known_broken_refs.txt`.
 - **Contributing:** coding style, and the writing guide, moved in from "Specific
   Guides".
+- **PJSUA-LIB Guide and PJSIP Guide** (placeholders): PJSUA-LIB, the flagship API,
+  gets a full guide after Get Started, with chapters that mirror the PJSUA2 Guide;
+  the PJSIP Guide, after the PJSUA2 Guide, is a short starting point for embedded
+  and advanced use (`embedded_ua.c`), then the API reference.
 - **PJSUA2 Guide:** about programming with PJSUA2 only. Building the Python, Java and
   C# bindings moves to Get Started (one page each). The guide gets a Getting started
   subsection per language (from the old Hello World page), Concepts (classes overview,
@@ -87,8 +91,7 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## To do
 
-- [ ] Reference (with its content, first in the content phase); the PJSUA-LIB and
-      PJSIP Guides.
+- [ ] Reference (with its content, first in the content phase).
 - [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and
       fix the 71 known broken API references.
