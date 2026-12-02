@@ -52,6 +52,11 @@ Decisions so far:
 - Every moved page gets a redirect; menu entries get short titles in the toctree,
   page titles stay descriptive.
 - The menu shows page headings too: no toctree uses `:titlesonly:`.
+- Builds stay incremental by default, with no automatic switch to a clean build;
+  use `build --clean` when many pages changed. An incremental build costs 10 to
+  15 s per changed page (Sphinx's C++ domain); a clean build with the API pages
+  takes about 80 s on a many-core Linux machine and about 10 minutes on Windows,
+  where Sphinx builds on one core. `check` always re-reads every page.
 
 ## Windows setup (tested 2026-12-02)
 
@@ -100,6 +105,3 @@ Also for the content phase:
 
 - An `llms.txt` and plain-text versions of the pages, for LLMs.
 - In the content phase, a one-line description of each page on the section pages.
-- `docs.py build`: switch to a clean build when more than about six pages changed.
-  An incremental build costs 10 to 15 s per changed page (Sphinx's C++ domain),
-  a clean build about 90 s. To discuss.
