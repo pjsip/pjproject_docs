@@ -375,8 +375,9 @@ Mbed TLS, and uses the first one found. It never selects an Apple
 backend by itself; on macOS and iOS targets, when it finds no TLS
 library, it says so and names the two Apple options. ``--with-gnutls``
 and ``--with-mbedtls`` select that library instead of OpenSSL. When
-cross compiling, no TLS library is detected unless one of the
-``--with-*`` options is given.
+cross compiling, OpenSSL, GnuTLS and Mbed TLS are not detected unless
+one of the ``--with-*`` options is given; the Apple options below still
+work.
 
 ``--enable-apple-ssl`` and ``--enable-darwin-ssl`` select
 :ref:`tls_backend_apple` and :ref:`tls_backend_darwin`, on macOS and iOS

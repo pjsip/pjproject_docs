@@ -189,7 +189,7 @@ command:
    $ cd pjproject
    $ ./configure --help
 
-The following shows output from PJSIP version 2.13:
+The following shows sample output; the options vary between versions:
 
 ::
 
