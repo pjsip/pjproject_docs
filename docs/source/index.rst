@@ -65,6 +65,16 @@ PJSIP Project Online Documentation
 
 .. toctree::
    :maxdepth: 1
+   :name: troubleshooting_toc
+   :caption: Troubleshooting
+
+   Logging and diagnostics <troubleshooting/logging-and-diagnostics>
+   Audio problems <troubleshooting/audio/index>
+   Video problems <troubleshooting/video/index>
+   Network problems <troubleshooting/network/index>
+
+.. toctree::
+   :maxdepth: 1
    :name: specific_guides_toc
    :caption: Specific Guides
 

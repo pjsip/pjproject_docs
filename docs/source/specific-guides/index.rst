@@ -4,31 +4,6 @@ Specific Guides
 .. Note: the remaining pages move out of specific-guides/ in the next steps of
    the reorganization, after which this page is removed.
 
-.. _audio_troubleshooting_toc:
-
-Audio Troubleshooting
-*****************************************
-
-.. toctree::
-   :maxdepth: 1
-   :glob:
-
-   audio-troubleshooting/problems/how_to_record
-   audio-troubleshooting/problems/*
-   audio-troubleshooting/checklist
-
-.. _video_troubleshooting_toc:
-
-Video Troubleshooting
-*****************************************
-
-.. toctree::
-   :maxdepth: 1
-   :glob:
-
-   video-troubleshooting/problems/*
-   video-troubleshooting/checklist
-
 .. _other_guide_toc:
 
 Other
@@ -36,7 +11,6 @@ Other
 
 .. toctree::
    :maxdepth: 1
-   :glob:
 
-   other/*
-   network_nat/troubleshooting_ice
+   other/cli_cmd
+   other/writing-guide

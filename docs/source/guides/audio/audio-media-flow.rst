@@ -168,7 +168,7 @@ samples played and/or recorded by the sound device does not match the requested
 clock rate. This is what we call audio *clock drift*.
 
 Both of these problems can be analyzed with
-:any:`/specific-guides/audio-troubleshooting/checks/pjsystest`.
+:any:`/troubleshooting/audio/checks/pjsystest`.
 
 The conference bridge handles these problems by using
 :doc:`Adaptive Delay Buffer </api/generated/pjmedia/group/group__PJMED__DELAYBUF>`.

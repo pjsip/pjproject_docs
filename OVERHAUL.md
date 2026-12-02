@@ -41,7 +41,7 @@ merges and deletions are agreed with the maintainer before any change.
 | PJSUA-LIB Guide | to discuss, after Contributing: new section, between Get Started and the PJSUA2 Guide. PJSUA-LIB is Teluu's main API, the flagship and reference API, and needs a full guide |
 | PJSIP Guide | to discuss, after Contributing: new section for embedded targets such as Zephyr, an advanced audience. A short starting point (`pjsip-apps/src/samples/embedded_ua.c`), then the pjsip, pjmedia and pjnath API reference |
 | PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language, Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
-| Troubleshooting | to discuss: audio, video and network troubleshooting, logging and diagnostics first |
+| Troubleshooting | done: its own section after Guides: Logging and diagnostics; Audio problems and Video problems (symptoms, then a Checks subsection); Network problems (ICE negotiation failure, Blocked networks). Descriptive titles, hyphenated file names |
 | Reference | to discuss: API reference (URLs unchanged), samples on one page, pjsua CLI manual |
 | Contributing | to discuss: coding style is there; the writing guide moves in |
 

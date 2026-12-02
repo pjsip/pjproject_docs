@@ -71,4 +71,4 @@ address.
 
 Still having NAT problem?
 --------------------------
-Also check :any:`/guides/network/blocked-networks` for potential solutions.
+Also check :any:`/troubleshooting/network/blocked-networks` for potential solutions.

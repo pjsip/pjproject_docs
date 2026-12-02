@@ -348,6 +348,10 @@ def cmd_move(args):
     added = move_pages.update_redirects(os.path.join(SRC, 'redirects.txt'), moves,
                                         lambda page: page in published)
     print(f'redirects.txt: {added} redirect(s) added for pages published on {ref}')
+    renamed = move_pages.update_known_refs(
+        os.path.join(REPO, 'tools', 'known_broken_refs.txt'), moves)
+    if renamed:
+        print(f'known_broken_refs.txt: {renamed} entr(ies) renamed to the new pages')
     print('Next: update the menu titles if needed, then run: python tools/docs.py check')
     return 0
 

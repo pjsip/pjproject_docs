@@ -64,6 +64,11 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   and Performance. `sync/upstream-docs.toml` maps each README section to its page and
   records the pjproject commit the pages reflect; `tools/docs.py sync-status` lists
   the sections changed upstream since, and `check` fails on an unmapped one.
+- **Troubleshooting:** a section of its own: logging and diagnostics first, then
+  audio and video problems (symptoms, then checks) and network problems (ICE
+  negotiation failure, blocked networks). 38 pages moved, with descriptive titles
+  and hyphenated file names. `move` now also renames moved pages in
+  `tools/known_broken_refs.txt`.
 - **PJSUA2 Guide:** about programming with PJSUA2 only. Building the Python, Java and
   C# bindings moves to Get Started (one page each). The guide gets a Getting started
   subsection per language (from the old Hello World page), Concepts (classes overview,
@@ -79,7 +84,8 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## To do
 
-- [ ] Move the remaining sections: Troubleshooting, Reference, Contributing.
+- [ ] Move the remaining sections: Reference, Contributing; then the PJSUA-LIB and
+      PJSIP Guides.
 - [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and
       fix the 71 known broken API references.

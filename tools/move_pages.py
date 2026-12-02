@@ -215,3 +215,21 @@ def update_redirects(redirects_file, moves, is_published):
     added = [f'{old:<50} {new}' for old, new in moves.items() if is_published(old)]
     write_text(redirects_file, '\n'.join(lines + added) + '\n', eol)
     return len(added)
+
+
+def update_known_refs(known_file, moves):
+    """Rename moved pages in tools/known_broken_refs.txt, whose entries start
+    with the page path ("guides/sip/dtmf.rst: ..."). Returns the number renamed."""
+    if not os.path.exists(known_file):
+        return 0
+    text, eol = read_text(known_file)
+    renamed = 0
+    out = []
+    for line in text.split('\n'):
+        page, sep, rest = line.partition('.rst: ')
+        if sep and page in moves:
+            line = f'{moves[page]}.rst: {rest}'
+            renamed += 1
+        out.append(line)
+    write_text(known_file, '\n'.join(out), eol)
+    return renamed

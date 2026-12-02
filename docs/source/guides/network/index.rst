@@ -10,7 +10,6 @@ NAT traversal with STUN, TURN, ICE and UPnP, and network changes.
 
    Introduction to NAT <nat-traversal-introduction>
    Getting around NAT <getting-around-nat>
-   Blocked networks <blocked-networks>
    trickle-ice
    manual-ice-host-candidates
    ICE without SIP <ice-without-sip>
@@ -19,3 +18,6 @@ NAT traversal with STUN, TURN, ICE and UPnP, and network changes.
    IP address change <ip-address-change>
    IPv6 and NAT64 <ipv6-nat64>
    QoS <qos>
+
+For networks that block, filter or mangle VoIP traffic, see
+:doc:`/troubleshooting/network/blocked-networks`.
