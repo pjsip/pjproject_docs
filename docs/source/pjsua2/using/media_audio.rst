@@ -1,6 +1,6 @@
 
-Working with audio media
-==========================
+Working with Audio Media in PJSUA2
+==================================
 
 .. contents:: Table of Contents
     :depth: 2

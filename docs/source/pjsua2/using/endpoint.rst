@@ -1,5 +1,5 @@
-The Endpoint
-====================
+PJSUA2 Endpoint and Transports
+==============================
 
 .. contents:: Table of Contents
     :depth: 2

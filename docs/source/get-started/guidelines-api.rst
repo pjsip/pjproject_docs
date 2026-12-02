@@ -74,11 +74,11 @@ Some considerations on using PJSUA2 C++ API are:
 PJSUA2 API for Java, Python, C#, and Others
 ------------------------------------------------
 The PJSUA2 API is also available for non-native code via SWIG binding. Configurations for Java, Python, and 
-C# are provided with the distribution. See :doc:`Building PJSUA2 </pjsua2/building>` section for more
+C# are provided with the distribution. See :doc:`Building PJSUA2 </get-started/pjsua2-bindings/index>` section for more
 information. Thanks to SWIG, other language bindings may be generated relatively easily in the future.
  
 The PJSUA2 API for non-native code is effectively the same as PJSUA2 C++ API. You can peek at the 
-:doc:`Hello world </pjsua2/hello_world>` section to see how these look like. However, unlike C++, 
+:doc:`Hello world </pjsua2/getting-started/index>` section to see how these look like. However, unlike C++, 
 you cannot access PJSUA-LIB and the underlying C libraries from the scripting language, hence you are 
 limited to what PJSUA2 provides. 
 

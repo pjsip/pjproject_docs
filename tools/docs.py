@@ -201,6 +201,24 @@ def check_doxygen():
               f'API references. Run "python tools/docs.py setup".')
 
 
+def placeholder_pages():
+    """(page, status) of the pages marked ".. PLACEHOLDER: <status>"."""
+    found = []
+    for d, dirs, files in os.walk(SRC):
+        dirs[:] = [x for x in dirs if x not in ('pjproject', 'generated', '_static')]
+        for fn in sorted(files):
+            if not fn.endswith('.rst'):
+                continue
+            path = os.path.join(d, fn)
+            with open(path, encoding='utf-8') as f:
+                for line in f:
+                    if line.startswith('.. PLACEHOLDER:'):
+                        page = os.path.relpath(path, SRC).replace(os.sep, '/')[:-4]
+                        found.append((page, line.split(':', 1)[1].strip()))
+                        break
+    return sorted(found)
+
+
 # -- commands -----------------------------------------------------------------
 
 def cmd_setup(args):
@@ -283,9 +301,16 @@ def cmd_check(args):
     print('\n== Pages converted from pjproject files')
     results['upstream'] = check_upstream_docs.main() == 0
 
+    placeholders = placeholder_pages()
+    print(f'\n== Placeholder pages ({len(placeholders)}; listed, not a failure)')
+    for page, status in placeholders:
+        print(f'  {status:<16} {page}')
+
     print('\n== Summary')
     for name, ok in results.items():
         print(f'  {name:<10} {"ok" if ok else "FAILED"}')
+    if placeholders:
+        print(f'  ({len(placeholders)} placeholder pages to write)')
     return 0 if all(results.values()) else 1
 
 

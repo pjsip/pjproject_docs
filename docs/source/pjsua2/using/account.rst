@@ -1,6 +1,6 @@
 
-Accounts
-====================
+PJSUA2 Accounts and Registration
+================================
 
 .. contents:: Table of Contents
     :depth: 2

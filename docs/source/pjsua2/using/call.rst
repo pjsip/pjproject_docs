@@ -1,6 +1,6 @@
 
-Calls
-====================
+Making and Receiving Calls with PJSUA2
+======================================
 
 .. contents:: Table of Contents
     :depth: 2

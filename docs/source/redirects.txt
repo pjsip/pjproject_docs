@@ -70,3 +70,8 @@ get-started/coding-style                           contributing/coding-style
 get-started/general_guidelines                     get-started/getting
 get-started/guidelines-other                       get-started/guidelines-development
 specific-guides/build_int/mingw                    get-started/windows/mingw
+pjsua2/building                                    get-started/pjsua2-bindings/index
+pjsua2/general_concept                             pjsua2/concepts/classes-overview
+pjsua2/hello_world                                 pjsua2/getting-started/index
+pjsua2/using/index                                 pjsua2/using/endpoint
+pjsua2/samples                                     samples/index

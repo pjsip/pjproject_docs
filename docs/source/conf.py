@@ -7,11 +7,13 @@
 # which pjproject the docs describe.
 
 import datetime
+import filecmp
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 from sphinx.errors import ConfigError
@@ -26,15 +28,14 @@ PJ_COMPONENTS = ['pjlib', 'pjlib-util', 'pjnath', 'pjmedia', 'pjsip']
 
 # Appended to each component's docs/doxygen.cfg: only the XML output is used.
 DOXYGEN_OVERRIDES = b"""
-OUTPUT_DIRECTORY = docs
 GENERATE_HTML = NO
 GENERATE_LATEX = NO
 """
 
-# Doxygen XML files with characters that make XML parsing fail.
+# Doxygen XML files with characters that make XML parsing fail: (component, file).
 SANITIZE_XML_FILES = [
-    'pjmedia/docs/xml/group__PJMED__G7221__CODEC.xml',
-    'pjnath/docs/xml/group__nat__intro.xml',
+    ('pjmedia', 'group__PJMED__G7221__CODEC.xml'),
+    ('pjnath', 'group__nat__intro.xml'),
 ]
 
 # Files from breathe-apidoc that the docs do not use.
@@ -58,46 +59,82 @@ def pj_describe():
         return 'unknown commit'
 
 
+def sync_tree(new, dest):
+    """Make dest a copy of new, rewriting only the files whose content differs.
+
+    Unchanged files keep their timestamps, so that Sphinx and Breathe do not take
+    them as changed and an incremental build after regenerating stays incremental.
+    Doxyfile.xml, which records the temporary output path, is written only once.
+    """
+    keep = set()
+    for d, dirs, files in os.walk(new):
+        rel = os.path.relpath(d, new)
+        os.makedirs(os.path.join(dest, rel), exist_ok=True)
+        for fn in files:
+            r = os.path.normpath(os.path.join(rel, fn))
+            keep.add(r)
+            src, dst = os.path.join(new, r), os.path.join(dest, r)
+            if os.path.exists(dst) and (fn == 'Doxyfile.xml' or
+                                        filecmp.cmp(src, dst, shallow=False)):
+                continue
+            shutil.copyfile(src, dst)
+    for d, dirs, files in os.walk(dest, topdown=False):
+        rel = os.path.relpath(d, dest)
+        for fn in files:
+            if os.path.normpath(os.path.join(rel, fn)) not in keep:
+                os.remove(os.path.join(d, fn))
+        if d != dest and not os.listdir(d):
+            os.rmdir(d)
+
+
 def generate_api_reference():
     if not shutil.which('doxygen'):
         raise ConfigError('Doxygen is needed for a full build, but it is not '
                           'on PATH')
 
-    for comp in PJ_COMPONENTS:
-        comp_dir = os.path.join(PJ_DIR, comp)
-        shutil.rmtree(os.path.join(comp_dir, 'docs', 'xml'), ignore_errors=True)
-        with open(os.path.join(comp_dir, 'docs', 'doxygen.cfg'), 'rb') as f:
-            cfg = f.read() + DOXYGEN_OVERRIDES
-        run(['doxygen', '-'], input=cfg, cwd=comp_dir,
-            stdout=subprocess.DEVNULL)
+    # Generate into a temporary directory, then sync into place (sync_tree).
+    with tempfile.TemporaryDirectory() as tmp:
+        for comp in PJ_COMPONENTS:
+            comp_dir = os.path.join(PJ_DIR, comp)
+            out = os.path.join(tmp, 'doxygen', comp)
+            os.makedirs(out)
+            out = out.replace(os.sep, '/')
+            with open(os.path.join(comp_dir, 'docs', 'doxygen.cfg'), 'rb') as f:
+                cfg = (f.read() + DOXYGEN_OVERRIDES +
+                       f'OUTPUT_DIRECTORY = "{out}"\n'.encode())
+            run(['doxygen', '-'], input=cfg, cwd=comp_dir,
+                stdout=subprocess.DEVNULL)
 
-    for fname in SANITIZE_XML_FILES:
-        path = os.path.join(PJ_DIR, fname)
-        if not os.path.exists(path):
-            print(f'Warning: {path} does not exist')
-            continue
-        with open(path, 'rb') as f:
-            txt = f.read().decode('utf-8', errors='ignore')
-        with open(path, 'wt', encoding='utf-8') as f:
-            f.write(txt)
+        for comp, fname in SANITIZE_XML_FILES:
+            path = os.path.join(tmp, 'doxygen', comp, 'xml', fname)
+            if not os.path.exists(path):
+                print(f'Warning: {comp}/docs/xml/{fname} does not exist')
+                continue
+            with open(path, 'rb') as f:
+                txt = f.read().decode('utf-8', errors='ignore')
+            with open(path, 'wt', encoding='utf-8') as f:
+                f.write(txt)
 
-    for comp in PJ_COMPONENTS:
-        api_name = comp.replace('-', '_')
-        xml_dir = os.path.join(PJ_DIR, comp, 'docs', 'xml')
-        out_dir = os.path.join(API_DIR, api_name)
-        shutil.rmtree(out_dir, ignore_errors=True)
-        run([sys.executable, '-m', 'breathe.apidoc', '-f', '-g', 'group', '-m',
-             '-p', api_name, '-o', os.path.relpath(out_dir, DOCS_SRC),
-             os.path.relpath(xml_dir, DOCS_SRC)],
-            cwd=DOCS_SRC)
+        for comp in PJ_COMPONENTS:
+            sync_tree(os.path.join(tmp, 'doxygen', comp, 'xml'),
+                      os.path.join(PJ_DIR, comp, 'docs', 'xml'))
 
-        for fname in UNUSED_APIDOC_FILES:
-            try:
-                os.remove(os.path.join(out_dir, fname))
-            except FileNotFoundError:
-                pass
+        for comp in PJ_COMPONENTS:
+            api_name = comp.replace('-', '_')
+            xml_dir = os.path.join(PJ_DIR, comp, 'docs', 'xml')
+            out_dir = os.path.join(tmp, 'apidoc', api_name)
+            run([sys.executable, '-m', 'breathe.apidoc', '-f', '-g', 'group', '-m',
+                 '-p', api_name, '-o', out_dir, os.path.relpath(xml_dir, DOCS_SRC)],
+                cwd=DOCS_SRC)
 
-        set_group_titles(xml_dir, os.path.join(out_dir, 'group'))
+            for fname in UNUSED_APIDOC_FILES:
+                try:
+                    os.remove(os.path.join(out_dir, fname))
+                except FileNotFoundError:
+                    pass
+
+            set_group_titles(xml_dir, os.path.join(out_dir, 'group'))
+            sync_tree(out_dir, os.path.join(API_DIR, api_name))
 
 
 def set_group_titles(xml_dir, rst_dir):

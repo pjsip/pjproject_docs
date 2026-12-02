@@ -95,6 +95,11 @@ Most readers arrive from a search engine, so titles and URLs matter:
 - Write plain, compact, direct sentences.
 - Check every statement about PJSIP's behaviour against the pjproject source at
   the pinned commit. Cite the pull request that introduced a feature with `:pr:`.
+- A page created before it is written is a placeholder: under its title and opening
+  sentence, put the comment `.. PLACEHOLDER: to be written` (or `partly written`)
+  and a note starting "**To be written.**" with an outline of the page. `check`
+  lists these pages. Remove both when the page is written. Placeholders must not
+  reach `master`.
 
 ## Moving pages
 

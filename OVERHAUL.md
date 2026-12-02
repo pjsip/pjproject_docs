@@ -36,9 +36,9 @@ merges and deletions are agreed with the maintainer before any change.
 | Section | Status |
 |---|---|
 | Overview | kept as it was; caption shortened to "Overview" |
-| Get Started | done: "General guidelines" level removed, iOS push notifications and MinGW-w64 moved in, Zephyr RTOS added, short menu titles |
+| Get Started | done: "General guidelines" level removed, iOS push notifications and MinGW-w64 moved in, Zephyr RTOS added, PJSUA2 bindings (Python, Java, C#) moved in from the PJSUA2 Guide, short menu titles |
 | Guides | done: replaces most of "Specific Guides", nine subsections, hyphenated file names |
-| PJSUA2 Guide | to discuss |
+| PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language, Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
 | Troubleshooting | to discuss: audio, video and network troubleshooting, logging and diagnostics first |
 | Reference | to discuss: API reference (URLs unchanged), samples on one page, pjsua CLI manual |
 | Contributing | to discuss: coding style is there; the writing guide moves in |
@@ -69,6 +69,17 @@ The README was followed on Windows 10 from a fresh clone; `check` passes.
   Linux binary. Run `setup` on a Mac and on Linux x86_64 and check that it reports
   Doxygen 1.9.8.
 
+## Placeholders to write
+
+New pages created during the reorganization are placeholders: they carry the
+comment `.. PLACEHOLDER: to be written` (or `partly written`) and a "To be written"
+note with an outline. `python tools/docs.py check` lists them, as does
+`grep -rn "PLACEHOLDER:" docs/source`. Write them, checked against the source,
+before the branch is merged.
+
+Also for the content phase: instant messaging is described in both
+`pjsua2/using/call` and `pjsua2/using/presence`; keep it in the latter.
+
 ## Kept for the end
 
 - **CI for pull requests:** a GitHub Actions workflow that runs
@@ -82,3 +93,6 @@ The README was followed on Windows 10 from a fresh clone; `check` passes.
 
 - An `llms.txt` and plain-text versions of the pages, for LLMs.
 - In the content phase, a one-line description of each page on the section pages.
+- `docs.py build`: switch to a clean build when more than about six pages changed.
+  An incremental build costs 10 to 15 s per changed page (Sphinx's C++ domain),
+  a clean build about 90 s. To discuss.

@@ -1,6 +1,6 @@
 
-Working with video media
-==========================
+Working with Video Media in PJSUA2
+==================================
 
 .. contents:: Table of Contents
     :depth: 2

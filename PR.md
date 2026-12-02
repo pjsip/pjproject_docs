@@ -21,6 +21,8 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   - No `./configure`, and no unused Doxygen HTML or LaTeX output.
   - Runs without a shell, so it works on Windows.
   - Local full build: `-D pj_full_build=1` (was `READTHEDOCS=True`).
+  - Generates into a temporary directory and rewrites only the files that changed,
+    so a build after regenerating stays incremental.
 - **Cleanup:** `recommonmark` removed. Google Analytics through
   `sphinxcontrib-googleanalytics`, on RTD only.
 - **Tools:** `tools/docs.py`, one command on any OS: `setup` (`.venv` with the
@@ -59,6 +61,13 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   and Performance. `sync/upstream-docs.toml` maps each README section to its page and
   records the pjproject commit the pages reflect; `tools/docs.py sync-status` lists
   the sections changed upstream since, and `check` fails on an unmapped one.
+- **PJSUA2 Guide:** about programming with PJSUA2 only. Building the Python, Java and
+  C# bindings moves to Get Started (one page each). The guide gets a Getting started
+  subsection per language (from the old Hello World page), Concepts (classes overview,
+  programming guidelines: threading, GC, error handling), the chapters at the top of
+  its menu, Calls, Media and Network and security subsections, descriptive titles,
+  and placeholders for new pages (call control, call quality, audio devices, codecs,
+  NAT traversal, TLS and SRTP, network changes, logging).
 - **Redirects:** `sphinx-reredirects`, with old URLs listed in
   `docs/source/redirects.txt`. The build fails on a redirect from a page that
   still exists or to one that does not.
@@ -67,8 +76,8 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## To do
 
-- [ ] Move the remaining sections: PJSUA2 Guide, Troubleshooting, Reference,
-      Contributing.
+- [ ] Move the remaining sections: Troubleshooting, Reference, Contributing.
+- [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and
       fix the 71 known broken API references.
 - [ ] The sync process: triage of pjproject's merged pull requests and releases,

@@ -32,18 +32,23 @@ PJSIP Project Online Documentation
    get-started/windows/index
    Zephyr RTOS <get-started/zephyr/index>
    get-started/cmake/index
+   PJSUA2 bindings <get-started/pjsua2-bindings/index>
 
 .. toctree::
    :maxdepth: 1
    :name: pjsua2_toc
    :caption: PJSUA2 Guide
 
-   pjsua2/intro
-   pjsua2/building
-   pjsua2/general_concept
-   pjsua2/hello_world
-   pjsua2/using/index
-   pjsua2/samples
+   Introduction <pjsua2/intro>
+   Getting started <pjsua2/getting-started/index>
+   Concepts <pjsua2/concepts/index>
+   Endpoint and transports <pjsua2/using/endpoint>
+   Accounts and registration <pjsua2/using/account>
+   Calls <pjsua2/using/calls>
+   Media <pjsua2/using/media>
+   Presence and messaging <pjsua2/using/presence>
+   Network and security <pjsua2/using/network-security>
+   Logging <pjsua2/using/logging>
    
 .. toctree::
    :maxdepth: 1

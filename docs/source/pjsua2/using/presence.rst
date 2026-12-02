@@ -1,5 +1,5 @@
-Presence and Instant Messaging
-====================================
+PJSUA2 Presence and Instant Messaging
+=====================================
 .. contents:: Table of Contents
     :depth: 2
 

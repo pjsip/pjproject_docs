@@ -21,3 +21,6 @@ There are three ways to build PJSIP for Linux, macOS and other Unix-like systems
   of the first two.
 
 The first two build the same libraries and applications; pick one of them.
+
+To build the PJSUA2 bindings for Python, Java or C#, see
+:doc:`/get-started/pjsua2-bindings/index`.
