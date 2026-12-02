@@ -112,3 +112,4 @@ specific-guides/video-troubleshooting/problems/reducing_latency troubleshooting/
 specific-guides/video-troubleshooting/checklist    troubleshooting/video/checks/index
 specific-guides/video-troubleshooting/checks/check_video_streams troubleshooting/video/checks/video-stream-statistics
 specific-guides/network_nat/troubleshooting_ice    troubleshooting/network/ice-negotiation-failure
+specific-guides/other/writing-guide                contributing/writing-guide

@@ -1,5 +1,5 @@
-Writing guide
-============================
+Writing Guide for the PJSIP Documentation
+=========================================
 
 .. contents:: Table of Contents
    :depth: 2

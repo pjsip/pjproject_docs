@@ -23,6 +23,7 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   - Local full build: `-D pj_full_build=1` (was `READTHEDOCS=True`).
   - Generates into a temporary directory and rewrites only the files that changed,
     so a build after regenerating stays incremental.
+  - A change to `redirects.txt` no longer forces a full re-read of every page.
 - **Cleanup:** `recommonmark` removed. Google Analytics through
   `sphinxcontrib-googleanalytics`, on RTD only.
 - **Tools:** `tools/docs.py`, one command on any OS: `setup` (`.venv` with the
@@ -69,6 +70,8 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   negotiation failure, blocked networks). 38 pages moved, with descriptive titles
   and hyphenated file names. `move` now also renames moved pages in
   `tools/known_broken_refs.txt`.
+- **Contributing:** coding style, and the writing guide, moved in from "Specific
+  Guides".
 - **PJSUA2 Guide:** about programming with PJSUA2 only. Building the Python, Java and
   C# bindings moves to Get Started (one page each). The guide gets a Getting started
   subsection per language (from the old Hello World page), Concepts (classes overview,
@@ -84,7 +87,7 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## To do
 
-- [ ] Move the remaining sections: Reference, Contributing; then the PJSUA-LIB and
+- [ ] Reference (with its content, first in the content phase); the PJSUA-LIB and
       PJSIP Guides.
 - [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and

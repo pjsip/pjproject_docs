@@ -89,7 +89,7 @@ Most readers arrive from a search engine, so titles and URLs matter:
 
 ## Writing
 
-- Follow `docs/source/specific-guides/other/writing-guide.rst`: heading levels,
+- Follow `docs/source/contributing/writing-guide.rst`: heading levels,
   `:cpp:any:` for C and C++ symbols, `:c:macro:` for macros, `:pr:` and `:issue:`
   for pjproject pull requests and issues, `:source:` and `:sourcedir:` for links
   into the pjproject tree.

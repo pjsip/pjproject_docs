@@ -99,7 +99,8 @@ PJSIP Project Online Documentation
    :name: contributing_toc
    :caption: Contributing
 
-   contributing/coding-style
+   Coding style <contributing/coding-style>
+   Writing the docs <contributing/writing-guide>
 
 
 

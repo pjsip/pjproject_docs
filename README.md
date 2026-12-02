@@ -15,7 +15,7 @@ This repository is the source of **https://docs.pjsip.org**, the documentation o
 Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
 
 For heading levels, references to PJSIP symbols and cross-references, see the
-[writing guide](docs/source/specific-guides/other/writing-guide.rst). AI agents:
+[writing guide](docs/source/contributing/writing-guide.rst). AI agents:
 see [CLAUDE.md](CLAUDE.md).
 
 ## Contents

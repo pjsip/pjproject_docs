@@ -42,8 +42,8 @@ merges and deletions are agreed with the maintainer before any change.
 | PJSIP Guide | to discuss, after Contributing: new section for embedded targets such as Zephyr, an advanced audience. A short starting point (`pjsip-apps/src/samples/embedded_ua.c`), then the pjsip, pjmedia and pjnath API reference |
 | PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language, Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
 | Troubleshooting | done: its own section after Guides: Logging and diagnostics; Audio problems and Video problems (symptoms, then a Checks subsection); Network problems (ICE negotiation failure, Blocked networks). Descriptive titles, hyphenated file names |
-| Reference | to discuss: API reference (URLs unchanged), samples on one page, pjsua CLI manual |
-| Contributing | to discuss: coding style is there; the writing guide moves in |
+| Reference | first step of the content phase, structure and content together (other pages link to it). Starting proposal: caption "Reference"; PJSUA-LIB first; one page per library (merge the `ref` pages); samples on one page; pjsua page with the CLI manual under it (`samples/pjsua-cli-manual`); descriptive titles. The CLI manual is the last page in `specific-guides/` |
+| Contributing | done: Coding style, Writing the docs (the writing guide, moved in). How to submit changes to pjproject and run its tests belongs in pjproject, not here; it is out of scope for now. Note: pjproject's PR template asks contributors to read a CONTRIBUTING document that does not exist |
 
 When all are done, `specific-guides/` is empty and its index page is removed.
 
@@ -92,6 +92,11 @@ Also for the content phase:
 
 - `get-started/guidelines-api` (Which API to use) presents PJSUA2 as the choice for
   most applications; rewrite it to present PJSUA-LIB as the flagship API.
+- Contributing: merge the Audience, Search engines and Writing rules of `CLAUDE.md`
+  into the writing guide, the one place for human and LLM writers, and point
+  `CLAUDE.md` to it. Decide whether the site needs a page on working on the docs,
+  or a link to `README.md` is enough. Remove or regenerate the writing guide's
+  outdated list of label locations.
 - Instant messaging is described in both `pjsua2/using/call` and
   `pjsua2/using/presence`; keep it in the latter.
 - `get-started/guidelines-platform` (Target and build platforms): reorganize under

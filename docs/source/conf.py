@@ -179,6 +179,17 @@ def setup(app):
     app.add_config_value('pj_full_build', False, '', bool)
     app.connect('config-inited', on_config_inited)
 
+    # sphinx-reredirects declares "redirects" as invalidating the whole build
+    # state, so every page move (a change to redirects.txt) forced a full re-read
+    # of all pages. Redirects do not change how any page is read, and the
+    # extension writes the redirect pages on every build, so drop that. Uses
+    # Sphinx's private option table; requirements.txt pins the Sphinx version.
+    from sphinx.config import _Opt
+    opt = app.config._options.get('redirects')
+    if opt is not None and opt.rebuild:
+        app.config._options['redirects'] = _Opt(opt.default, '', opt.valid_types,
+                                                opt.description)
+
 
 is_in_rtd = os.environ.get('READTHEDOCS', None) == 'True'
 

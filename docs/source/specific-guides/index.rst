@@ -13,4 +13,3 @@ Other
    :maxdepth: 1
 
    other/cli_cmd
-   other/writing-guide
