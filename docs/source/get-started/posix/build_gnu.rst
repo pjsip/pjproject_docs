@@ -234,7 +234,10 @@ The following shows output from PJSIP version 2.13:
                               --with-ipp-samples options
       --disable-android-mediacodec
                               Exclude Android MediaCodec (default: autodetect)
-      --disable-darwin-ssl    Exclude Darwin SSL (default: autodetect)
+      --enable-darwin-ssl     Use the Darwin SSL backend (Secure Transport,
+                              deprecated by Apple) on macOS/iOS (default: no)
+      --enable-apple-ssl      Use the Apple SSL backend (Network framework) on
+                              macOS/iOS. Requires the select ioqueue (default: no)
       --disable-ssl           Exclude SSL support the build (default: autodetect)
 
       --disable-opencore-amr  Exclude OpenCORE AMR support from the build
