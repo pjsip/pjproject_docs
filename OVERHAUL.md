@@ -38,6 +38,8 @@ merges and deletions are agreed with the maintainer before any change.
 | Overview | kept as it was; caption shortened to "Overview" |
 | Get Started | done: Getting PJSIP; Target and build platforms; the targets (Android, iOS, Mac/Linux/Unix, Windows, Zephyr RTOS), each to state its build platforms; Build systems (GNU, CMake, Visual Studio); Start developing (Which API to use, PJSUA2 bindings, Development guidelines). Mac/Linux/Unix stays one target for now |
 | Guides | done: replaces most of "Specific Guides", nine subsections, hyphenated file names |
+| PJSUA-LIB Guide | to discuss, after Contributing: new section, between Get Started and the PJSUA2 Guide. PJSUA-LIB is Teluu's main API, the flagship and reference API, and needs a full guide |
+| PJSIP Guide | to discuss, after Contributing: new section for embedded targets such as Zephyr, an advanced audience. A short starting point (`pjsip-apps/src/samples/embedded_ua.c`), then the pjsip, pjmedia and pjnath API reference |
 | PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language, Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
 | Troubleshooting | to discuss: audio, video and network troubleshooting, logging and diagnostics first |
 | Reference | to discuss: API reference (URLs unchanged), samples on one page, pjsua CLI manual |
@@ -52,6 +54,9 @@ Decisions so far:
 - Every moved page gets a redirect; menu entries get short titles in the toctree,
   page titles stay descriptive.
 - The menu shows page headings too: no toctree uses `:titlesonly:`.
+- PJSUA-LIB is the flagship API. A PJSUA-LIB Guide and a PJSIP Guide (embedded,
+  advanced) go between Get Started and the PJSUA2 Guide; their order and contents
+  are to be agreed.
 - Builds stay incremental by default, with no automatic switch to a clean build;
   use `build --clean` when many pages changed. An incremental build costs 10 to
   15 s per changed page (Sphinx's C++ domain); a clean build with the API pages
@@ -85,6 +90,8 @@ before the branch is merged.
 
 Also for the content phase:
 
+- `get-started/guidelines-api` (Which API to use) presents PJSUA2 as the choice for
+  most applications; rewrite it to present PJSUA-LIB as the flagship API.
 - Instant messaging is described in both `pjsua2/using/call` and
   `pjsua2/using/presence`; keep it in the latter.
 - `get-started/guidelines-platform` (Target and build platforms): reorganize under
