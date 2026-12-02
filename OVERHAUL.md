@@ -52,6 +52,23 @@ Decisions so far:
 - Every moved page gets a redirect; menu entries get short titles in the toctree,
   page titles stay descriptive.
 
+## Windows setup (tested 2026-12-02)
+
+The README was followed on Windows 10 from a fresh clone; `check` passes.
+
+- Python 3.13+ is recommended (builds are faster); 3.12 is still accepted.
+- Doxygen is pinned to 1.9.8, as on RTD (Ubuntu 24.04), and `setup` installs it
+  in `.venv/doxygen` (official build, SHA-256 checked). Other versions resolve
+  different API references: with 1.18, `check` failed on 44 more unresolved ones.
+  **After pulling, run `python tools/docs.py setup` again.**
+- `check_site.py` now normalizes paths; it reported false broken links when the
+  path went past 260 characters in a deep directory.
+- On Windows, Sphinx builds on one core (parallel builds are POSIX only): full
+  build and `check` take about 10 minutes.
+- Not yet tested: the Doxygen install on macOS (from the `.dmg`) and running the
+  Linux binary. Run `setup` on a Mac and on Linux x86_64 and check that it reports
+  Doxygen 1.9.8.
+
 ## Kept for the end
 
 - **CI for pull requests:** a GitHub Actions workflow that runs

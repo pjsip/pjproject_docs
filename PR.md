@@ -13,7 +13,8 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 ## Changes
 
 - **Toolchain:** RTD on Ubuntu 24.04 and Python 3.13. Exact pins in
-  `requirements.txt` (Sphinx 9.1.1, Breathe 5.1.0, ...), usable with Python 3.12+.
+  `requirements.txt` (Sphinx 9.1.1, Breathe 5.1.0, ...), for Python 3.13+ (3.12
+  works, but builds are slower).
 - **API generation (`conf.py`):**
   - Uses the pinned submodule commit. `pjproject_tag` is removed: to release, pin
     the submodule to the pjproject tag, then tag this repository.
@@ -22,8 +23,9 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   - Local full build: `-D pj_full_build=1` (was `READTHEDOCS=True`).
 - **Cleanup:** `recommonmark` removed. Google Analytics through
   `sphinxcontrib-googleanalytics`, on RTD only.
-- **Tools:** `tools/docs.py`, one command on any OS: `setup` (`.venv` and the pinned
-  packages), `build`, `serve`, `check` (nitpicky full build; no new warnings, no
+- **Tools:** `tools/docs.py`, one command on any OS: `setup` (`.venv` with the
+  pinned packages and Doxygen 1.9.8, the version RTD uses, from Doxygen's official
+  builds, so that nothing is installed outside the repository), `build`, `serve`, `check` (nitpicky full build; no new warnings, no
   unlisted broken API reference, every URL published on `master` still resolves,
   no broken internal link, converted pages mapped), `move` (moves pages, rewrites
   references, adds redirects for published pages) and `sync-status`.
@@ -92,5 +94,10 @@ On Linux, Doxygen 1.9.8:
   page, except the "section N" references, which became links.
 - **Tools:** `setup`, `build`, `check` and a trial `move` in a fresh copy of the
   repository; `check` passes on this branch.
+- **Windows 10** (Python 3.13, Doxygen 1.9.8 from `setup`): the README steps from a
+  fresh clone; `setup`, `build --full` and `check` pass. Sphinx runs parallel jobs
+  only on POSIX, so builds are serial: prose build 171 s, full build 573 s, `check`
+  about 10 minutes. With Doxygen 1.18, 44 more API references are unresolved, hence
+  the pinned Doxygen in `.venv`.
 - **Other checks:** RTD's exact command passes; an incremental prose build takes
   29 s; a missing Doxygen gives a clear error.

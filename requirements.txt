@@ -1,5 +1,6 @@
 # Exact versions, so that Read the Docs and local builds use the same toolchain.
-# Needs Python 3.12 or newer (Sphinx 9.1). Read the Docs uses 3.13, which builds faster.
+# Use Python 3.13 or newer, as Read the Docs does. 3.12 also works (Sphinx 9.1 needs
+# it), but builds are slower.
 sphinx==9.1.1
 docutils==0.22.4
 breathe==5.1.0

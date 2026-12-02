@@ -8,16 +8,23 @@
     python tools/docs.py move OLD NEW ... move or rename pages, rewrite references, add redirects
     python tools/docs.py sync-status      what changed in pjproject files the docs convert
 
-Run it with any Python 3.12 or newer: after "setup", the other commands run
-inside .venv by themselves. Pages are named as Sphinx docnames: the path below
-docs/source without ".rst", e.g. guides/sip/dtmf.
+Run it with Python 3.13 or newer (3.12 works, but builds are slower): after
+"setup", the other commands run inside .venv by themselves. "setup" also puts
+Doxygen in .venv, the version Read the Docs uses. Pages are named as Sphinx
+docnames: the path below docs/source without ".rst", e.g. guides/sip/dtmf.
 """
 
 import argparse
+import hashlib
 import os
+import platform
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
+import urllib.request
+import zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(REPO, 'docs')
@@ -27,6 +34,26 @@ VENV = os.path.join(REPO, '.venv')
 VENV_PY = (os.path.join(VENV, 'Scripts', 'python.exe') if os.name == 'nt'
            else os.path.join(VENV, 'bin', 'python'))
 MIN_PYTHON = (3, 12)
+RECOMMENDED_PYTHON = (3, 13)
+
+# Doxygen as Read the Docs has it (Ubuntu 24.04), since other versions resolve
+# different API references. "setup" puts the official build in .venv/doxygen;
+# per platform: the file, its SHA-256, and the directory of the binary in it.
+DOXYGEN_VERSION = '1.9.8'
+DOXYGEN_URL = ('https://github.com/doxygen/doxygen/releases/download/'
+               'Release_1_9_8/')
+DOXYGEN_DIR = os.path.join(VENV, 'doxygen')
+DOXYGEN_BUILDS = {
+    'windows': ('doxygen-1.9.8.windows.x64.bin.zip',
+                '03f98f585acee18df0575262feffccc8a93a5aeacd4ee8c21872aeef12532244',
+                '.'),
+    'linux': ('doxygen-1.9.8.linux.bin.tar.gz',
+              'dda773bdc62384b7d796fe8b6c5029daad72483e4c8ad4abf6ee9fb98b649388',
+              'doxygen-1.9.8/bin'),
+    'macos': ('Doxygen-1.9.8.dmg',
+              '028d120e4baea55005c7ec1086bbbd56802730bcf80f99d730b56cbb5816f197',
+              'Doxygen.app/Contents/Resources'),
+}
 
 
 def in_venv():
@@ -59,12 +86,132 @@ def clear_dir(path):
         shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
 
 
+# -- Doxygen ------------------------------------------------------------------
+
+def doxygen_build():
+    """The official Doxygen build for this machine, or None."""
+    machine = platform.machine().lower()
+    if sys.platform == 'win32' and machine in ('amd64', 'x86_64', 'arm64'):
+        return DOXYGEN_BUILDS['windows']        # x64; runs emulated on Arm
+    if sys.platform.startswith('linux') and machine in ('x86_64', 'amd64'):
+        return DOXYGEN_BUILDS['linux']
+    if sys.platform == 'darwin':
+        return DOXYGEN_BUILDS['macos']
+    return None
+
+
+def venv_doxygen_dir():
+    """The directory of the Doxygen in .venv, if setup has put it there."""
+    build = doxygen_build()
+    if not build:
+        return None
+    d = os.path.normpath(os.path.join(DOXYGEN_DIR, build[2]))
+    exe = 'doxygen.exe' if os.name == 'nt' else 'doxygen'
+    return d if os.path.isfile(os.path.join(d, exe)) else None
+
+
+def doxygen_version(path=None):
+    """The version of the Doxygen found on path (default: PATH), or None."""
+    exe = shutil.which('doxygen', path=path)
+    if not exe:
+        return None
+    try:
+        out = subprocess.run([exe, '--version'], capture_output=True, text=True,
+                             timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.split()[0] if out.split() else None
+
+
+def download(url, path):
+    print(f'downloading {url}', flush=True)
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r, open(path, 'wb') as f:
+            shutil.copyfileobj(r, f)
+    except OSError as e:
+        # Python from python.org on macOS may lack CA certificates; curl has them.
+        if not shutil.which('curl'):
+            raise
+        print(f'({e}; trying curl)')
+        if run(['curl', '-fsSL', '-o', path, url]):
+            raise OSError(f'cannot download {url}')
+
+
+def install_doxygen():
+    """Put the official Doxygen build in .venv/doxygen. Returns 0 on success."""
+    build = doxygen_build()
+    if not build:
+        print(f'No official Doxygen build for this machine: install Doxygen '
+              f'{DOXYGEN_VERSION} yourself for full builds and "check".')
+        return 0
+    d = venv_doxygen_dir()
+    if d and doxygen_version(d) == DOXYGEN_VERSION:
+        print(f'Doxygen {DOXYGEN_VERSION} already in .venv.')
+        return 0
+    name, sha256, _ = build
+    shutil.rmtree(DOXYGEN_DIR, ignore_errors=True)
+    with tempfile.TemporaryDirectory(dir=VENV) as tmp:
+        archive = os.path.join(tmp, name)
+        try:
+            download(DOXYGEN_URL + name, archive)
+        except OSError as e:
+            print(f'Cannot download Doxygen: {e}')
+            return 1
+        with open(archive, 'rb') as f:
+            digest = hashlib.file_digest(f, 'sha256').hexdigest()
+        if digest != sha256:
+            print(f'Doxygen download has the wrong SHA-256: {digest}, '
+                  f'expected {sha256}')
+            return 1
+        if name.endswith('.zip'):
+            with zipfile.ZipFile(archive) as z:
+                z.extractall(DOXYGEN_DIR)
+        elif name.endswith('.tar.gz'):
+            with tarfile.open(archive) as t:
+                t.extractall(DOXYGEN_DIR, filter='data')
+        else:
+            mount = os.path.join(tmp, 'mnt')
+            # "Y" accepts a licence agreement, if the image shows one.
+            rc = run(['hdiutil', 'attach', '-nobrowse', '-readonly',
+                      '-mountpoint', mount, archive], input=b'Y\n',
+                     stdout=subprocess.DEVNULL)
+            if rc:
+                return rc
+            try:
+                shutil.copytree(os.path.join(mount, 'Doxygen.app'),
+                                os.path.join(DOXYGEN_DIR, 'Doxygen.app'),
+                                symlinks=True)
+            finally:
+                run(['hdiutil', 'detach', '-quiet', mount])
+    if not venv_doxygen_dir():
+        print('Doxygen was unpacked, but its binary is not where expected.')
+        return 1
+    print(f'Doxygen {DOXYGEN_VERSION} installed in .venv.')
+    return 0
+
+
+def check_doxygen():
+    """Warn when a full build would use another Doxygen than Read the Docs."""
+    version = doxygen_version()
+    if not version:
+        print('Doxygen not found: run "python tools/docs.py setup".')
+    elif version != DOXYGEN_VERSION:
+        print(f'Warning: Doxygen {version} is used; Read the Docs and "check" '
+              f'expect {DOXYGEN_VERSION}, and other versions resolve different '
+              f'API references. Run "python tools/docs.py setup".')
+
+
 # -- commands -----------------------------------------------------------------
 
 def cmd_setup(args):
     if sys.version_info < MIN_PYTHON:
         sys.exit(f'Python {MIN_PYTHON[0]}.{MIN_PYTHON[1]} or newer is needed; '
                  f'this is {sys.version.split()[0]}')
+    if sys.version_info < RECOMMENDED_PYTHON:
+        print(f'Note: Python {sys.version.split()[0]} works, but builds are '
+              f'faster with {RECOMMENDED_PYTHON[0]}.{RECOMMENDED_PYTHON[1]} or '
+              f'newer. To switch, delete .venv and run setup with the newer '
+              f'Python.')
     if not os.path.isfile(os.path.join(SRC, 'pjproject', 'version.mak')):
         rc = run(['git', 'submodule', 'update', '--init'], cwd=REPO)
         if rc:
@@ -79,18 +226,20 @@ def cmd_setup(args):
     if rc:
         return rc
     print('Python packages installed in .venv.')
-    if shutil.which('doxygen'):
-        print('Doxygen found: full builds work.')
-    else:
-        print('Doxygen not found: prose builds work; install Doxygen for full '
-              'builds and "check" (see README.md).')
-    return 0
+    rc = install_doxygen()
+    d = venv_doxygen_dir()
+    if d:
+        os.environ['PATH'] = d + os.pathsep + os.environ.get('PATH', '')
+    check_doxygen()
+    return rc
 
 
 def cmd_build(args):
     if args.clean:
         clear_dir(os.path.join(BUILD, 'html'))
         shutil.rmtree(os.path.join(BUILD, 'doctrees'), ignore_errors=True)
+    if args.full:
+        check_doxygen()
     rc = sphinx(os.path.join(BUILD, 'html'), os.path.join(BUILD, 'doctrees'),
                 full=args.full)
     if rc == 0:
@@ -115,6 +264,8 @@ def cmd_check(args):
     results = {}
 
     html = os.path.join(out, 'html')
+    if not args.no_api:
+        check_doxygen()
     rc = sphinx(html, os.path.join(out, 'doctrees'), '-E', '-n',
                 full=not args.no_api, warnings=warnings)
     results['build'] = rc == 0
@@ -219,6 +370,11 @@ def main():
         if not os.path.exists(VENV_PY):
             sys.exit('No .venv yet: run "python tools/docs.py setup" first.')
         sys.exit(subprocess.run([VENV_PY] + sys.argv).returncode)
+
+    # The Doxygen in .venv comes first, for conf.py's full build.
+    d = venv_doxygen_dir()
+    if d:
+        os.environ['PATH'] = d + os.pathsep + os.environ.get('PATH', '')
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     return {'setup': cmd_setup, 'build': cmd_build, 'serve': cmd_serve,

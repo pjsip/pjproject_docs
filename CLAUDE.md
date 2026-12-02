@@ -28,16 +28,25 @@ docs overhaul in progress, its plan and status, is in `OVERHAUL.md`.
 - `tools/`: the build and maintenance tools, run through `tools/docs.py`.
 - `sync/`: state for keeping the docs in step with pjproject.
 
+## Starting a session
+
+Run `python tools/docs.py setup` first (`py tools/docs.py setup` on Windows). It
+checks out the pjproject submodule at its pin, which the API reference and every
+check of PJSIP's behaviour need, and installs the pinned packages and Doxygen in
+`.venv`. It is quick when everything is already there. Then read `OVERHAUL.md` for
+where the work stands.
+
 ## Tools
 
-Use `tools/docs.py` (any Python 3.12+, on any OS) rather than calling Sphinx or
-the scripts directly:
+Use `tools/docs.py` (Python 3.13+, or 3.12 but slower, on any OS) rather than
+calling Sphinx or the scripts directly:
 
-- `python tools/docs.py setup`: create `.venv` and install the pinned packages.
-  The other commands then run inside `.venv` by themselves.
+- `python tools/docs.py setup`: check out the submodule if missing, create
+  `.venv`, and install the pinned packages and Doxygen 1.9.8 (the version Read the
+  Docs uses) in it. The other commands then run inside `.venv` by themselves.
 - `python tools/docs.py build [--full]`: build `docs/build/html`; `--full` also
-  generates the API reference (needs Doxygen). After changing pages, build so
-  that the reviewer's preview of `docs/build/html` is current.
+  generates the API reference with Doxygen. After changing pages, build so that
+  the reviewer's preview of `docs/build/html` is current.
 - `python tools/docs.py check`: full, nitpicky build and every check. Run it
   before staging; it must pass. It fails on a new warning in a hand-written page,
   on an unresolved API reference not in `tools/known_broken_refs.txt`, on a

@@ -34,8 +34,9 @@ see [CLAUDE.md](CLAUDE.md).
 - [Publishing](#publishing)
   - [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)
 
-Every command below is `python tools/docs.py ...`. Run it with any Python 3.12 or
+Every command below is `python tools/docs.py ...`. Run it with Python 3.13 or
 newer: `python3` on Linux and macOS, `py` on Windows, if `python` is not that.
+Python 3.12 also works, but builds are slower.
 
 
 ## Building the docs locally
@@ -47,10 +48,15 @@ newer: `python3` on Linux and macOS, `py` on Windows, if `python` is not that.
 | What it does | Builds the hand-written pages | Also runs Doxygen over pjproject and generates the API reference, as RTD does |
 | API reference pages | Missing | Generated |
 | Links to API symbols (`:cpp:any:`, `:c:macro:`) | Unresolved (plain text) | Resolved |
-| Needs | Git, Python | Git, Python, Doxygen |
-| Time (fresh, 4 parallel jobs) | Seconds | About 2 to 3 minutes |
+| Needs | Git, Python | Git, Python, Doxygen (`setup` installs it) |
+| Time, fresh, on Linux and macOS (4 parallel jobs) | Seconds | About 2 to 3 minutes |
+| Time, fresh, on Windows | About 3 minutes | About 10 minutes |
 
-Both work on Linux, macOS and Windows.
+Both work on Linux, macOS and Windows. On Windows, builds are slower because
+Sphinx runs parallel jobs only on Linux and macOS, so a Windows build uses one CPU
+core. For faster builds on Windows, use WSL (Windows Subsystem for Linux): follow
+the Ubuntu steps below inside WSL, and clone into the Linux file system (such as
+your WSL home directory), not under `/mnt/c`.
 
 The prose build is enough to check that a page renders. After one full build,
 later prose builds reuse the generated API pages, so API links resolve in them as
@@ -59,39 +65,72 @@ full build when the pjproject submodule has moved.
 
 ### 1. Install the prerequisites
 
-Python 3.12 or newer is needed.
+You need Git and Python 3.13 or newer (3.12 also works, but builds are slower).
+Doxygen, which full builds need, is not a prerequisite: the setup step installs
+it inside the repository, in the version RTD uses.
 
-**Linux (Debian, Ubuntu)**
+**Linux (Debian 13, Ubuntu 25.04 or newer)**
 
 ```sh
-sudo apt install git python3 python3-venv doxygen
+sudo apt install git python3 python3-venv
 ```
 
-Ubuntu 24.04 and Debian 13 have a recent enough Python. On older releases, install
-a newer Python first.
+**Linux (Ubuntu 24.04)**
+
+Ubuntu 24.04 has Python 3.12. Install Python 3.13 from the deadsnakes PPA:
+
+```sh
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt install git python3.13 python3.13-venv
+```
+
+and run the commands below with `python3.13`.
 
 **Linux (Fedora)**
 
 ```sh
-sudo dnf install git python3 doxygen
+sudo dnf install git python3
 ```
+
+The setup step installs Doxygen on x86_64 only. On other machines, such as Arm,
+install Doxygen 1.9.8 yourself: Ubuntu 24.04's `doxygen` package is that version.
 
 **macOS**
 
 ```sh
 xcode-select --install          # Git
-brew install python doxygen     # needs Homebrew: https://brew.sh
+brew install python             # needs Homebrew: https://brew.sh
 ```
 
-**Windows** (PowerShell)
+**Windows** (PowerShell, as a normal user)
 
 ```powershell
-winget install Git.Git Python.Python.3.13 DimitriVanHeesch.Doxygen
+winget install Git.Git Python.Python.3.13
 ```
 
-Open a new terminal afterwards, and check that `git --version`, `py --version` and
-`doxygen --version` all work. If `doxygen` is not found, add its `bin` directory
-(normally `C:\Program Files\doxygen\bin`) to `PATH`.
+Leave out `Git.Git` if Git is already installed. winget would upgrade it, running
+the Git installer with its default options, which replaces your settings in Git's
+system configuration (`C:\Program Files\Git\etc\gitconfig`).
+
+The Git installer asks for administrator rights (a UAC prompt), so the command
+cannot run unattended: approve the prompt when it appears. If the prompt is
+declined or not answered in time, winget reports "You cancelled the
+installation"; run the command again.
+
+Open a new terminal afterwards, and check that `git --version` works and that
+`py --version` shows 3.13 or newer. If it shows an older Python, use `py -3.13`
+instead of `py` in the commands below.
+
+Then let Git use long paths:
+
+```powershell
+git config --global core.longpaths true
+```
+
+pjproject has paths of up to 164 characters inside the clone, and Windows limits a
+path to 260 characters. Without this setting, a clone in a directory whose path is
+longer than about 95 characters fails with "Filename too long". A clone that has
+failed this way cannot be repaired: delete it and clone again.
 
 ### 2. Clone the repository
 
@@ -109,9 +148,23 @@ fetches the pjproject submodule.
 python tools/docs.py setup
 ```
 
-This creates a Python virtual environment in `.venv`, installs the exact package
-versions RTD uses (`requirements.txt`), and says whether Doxygen was found. The
-other commands run inside `.venv` by themselves; there is nothing to activate.
+This checks out the pjproject submodule if it is missing, creates a Python virtual
+environment in `.venv`, and installs in it:
+
+- the exact package versions RTD uses (`requirements.txt`)
+- Doxygen 1.9.8, the version RTD uses, in `.venv/doxygen`: the official build
+  from Doxygen's GitHub releases (a download of 40 to 80 MB), checked against its
+  SHA-256. Other Doxygen versions resolve a different set of API references, so
+  `check` gives different results with them.
+
+Nothing is installed outside the repository, and a Doxygen installed elsewhere on
+the machine is not used. The other commands run inside `.venv` and use its Doxygen
+by themselves; there is nothing to activate. Where no official Doxygen build
+exists (Linux on Arm, for example), `setup` says so and the Doxygen on `PATH` is
+used; `setup`, `build --full` and `check` warn if it is not 1.9.8.
+
+Run `setup` again after `requirements.txt` or the Doxygen version changes. To
+start from scratch, delete `.venv` first.
 
 ### 4. Build
 

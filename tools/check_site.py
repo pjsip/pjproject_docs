@@ -100,7 +100,9 @@ def check(html, pages, log=print):
                 if not path:
                     continue
                 links += 1
-                if not os.path.exists(os.path.join(html, rel_d, path)):
+                # Normalized, so that "../" does not push a path past Windows'
+                # 260-character limit.
+                if not os.path.exists(os.path.normpath(os.path.join(html, rel_d, path))):
                     log(f'broken link in {page}: {url}')
                     errors += 1
 
