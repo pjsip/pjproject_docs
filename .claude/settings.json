@@ -9,9 +9,7 @@
       "Bash(git log:*)",
       "Bash(git show:*)",
       "Bash(git add:*)",
-      "Bash(git mv:*)"
-    ],
-    "ask": [
+      "Bash(git mv:*)",
       "Bash(git commit:*)",
       "Bash(git push:*)"
     ]
