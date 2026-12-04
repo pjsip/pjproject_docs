@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference, PJLIB done |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference, PJLIB and PJLIB-UTIL done |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -94,7 +94,8 @@ after the maintainer confirms. For each library:
 | Library | Status |
 |---|---|
 | PJLIB | done: Doxygen fixes (warnings 194 to 130), `doxygen.h` removed; `api/pjlib/` split into index, features (key concepts), using and API groups; the porting page, written from the Zephyr port, moved to `guides/porting/porting-pjlib`; 7 known broken references fixed |
-| PJLIB-UTIL, PJNATH, PJMEDIA, PJSIP, PJSUA-LIB, PJSUA2 | not started |
+| PJLIB-UTIL | done: Doxygen fixes (warnings 92 to 0; the CLI front ends and the simple STUN helper's types back in the reference, getopt documented), main page removed; `api/pjlib-util/` split into index, features, using (JSON example) and API groups |
+| PJNATH, PJMEDIA, PJSIP, PJSUA-LIB, PJSUA2 | not started |
 
 ## Windows setup (tested 2026-12-02)
 
