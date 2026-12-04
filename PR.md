@@ -86,15 +86,22 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 - **Redirects:** `sphinx-reredirects`, with old URLs listed in
   `docs/source/redirects.txt`. The build fails on a redirect from a page that
   still exists or to one that does not.
+- **PJLIB reference:** a short index page and three pages: Key concepts and
+  features, Using PJLIB (with a complete example and guidelines) and API groups (every
+  group linked). They carry the text of pjproject's `doxygen.h` that is still accurate.
+- **Porting** (`guides/porting/`), a new Guides section, written from the Zephyr port:
+  Porting PJLIB (the platform layer, build systems, sizing, testing) and Porting beyond
+  PJLIB (the sound device, video, codecs). Linked from Target and build platforms.
 - **Submodule** moved to `1a9e3634d` (2.18 plus 30 commits), which has the Zephyr
   port. `tmp/` ignored.
 
 ## To do
 
-- [ ] Reference (with its content, first in the content phase).
+- [ ] Reference (with its content, first in the content phase): PJLIB done,
+      with pjproject's Doxygen fixes in a separate pjproject pull request.
 - [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and
-      fix the 71 known broken API references.
+      fix the 64 known broken API references.
 - [ ] The sync process: triage of pjproject's merged pull requests and releases,
       its state in `sync/`, and an agent skill that runs it.
 - [ ] Build the branch on RTD; test on Windows and macOS.

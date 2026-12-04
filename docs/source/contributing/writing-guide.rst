@@ -166,8 +166,8 @@ Currenty available cross-references:
 
 
    $ egrep -r '^.. _' * | grep rst
-   api/pjlib/index.rst:.. _pjlib_pool:
-   api/pjlib/index.rst:.. _pjlib_string:
+   api/pjlib/api-groups.rst:.. _pjlib_pool:
+   api/pjlib/api-groups.rst:.. _pjlib_string:
    api/pjnath/ref.rst:.. _ice:
    api/pjnath/ref.rst:.. _stun:
    api/pjnath/ref.rst:.. _turn:

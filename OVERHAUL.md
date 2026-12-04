@@ -24,8 +24,8 @@ that pjproject #5293 had removed.
 | Phase | Status |
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
-| 2. Structure: sections, page locations, menu, redirects | in progress |
-| 3. Content: rewrite and update pages, fix the known broken references | not started |
+| 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference, PJLIB done |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -37,7 +37,7 @@ merges and deletions are agreed with the maintainer before any change.
 |---|---|
 | Overview | kept as it was; caption shortened to "Overview" |
 | Get Started | done: Getting PJSIP; Target and build platforms; the targets (Android, iOS, Mac/Linux/Unix, Windows, Zephyr RTOS), each to state its build platforms; Build systems (GNU, CMake, Visual Studio); Start developing (Which API to use, PJSUA2 bindings, Development guidelines). Mac/Linux/Unix stays one target for now |
-| Guides | done: replaces most of "Specific Guides", nine subsections, hyphenated file names |
+| Guides | done: replaces most of "Specific Guides", nine subsections, hyphenated file names; Porting (`guides/porting/`: Porting PJLIB, and Audio, video and codecs) added in the content phase, after Performance |
 | PJSUA-LIB Guide | done (placeholders): after Get Started. PJSUA-LIB is Teluu's main API, the flagship and reference API. Chapters mirror the PJSUA2 Guide: Introduction, Getting started (simple_pjsua.c), Concepts, Initialization and transports, Accounts, Calls, Media (incl. video), Presence and messaging, Network and security, Logging |
 | PJSIP Guide | done (placeholders): after the PJSUA2 Guide; for embedded targets such as Zephyr, an advanced audience. Introduction, and Getting started with `embedded_ua.c`; then pointers to the API reference |
 | PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language, Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
@@ -63,7 +63,38 @@ Decisions so far:
   use `build --clean` when many pages changed. An incremental build costs 10 to
   15 s per changed page (Sphinx's C++ domain); a clean build with the API pages
   takes about 80 s on a many-core Linux machine and about 10 minutes on Windows,
-  where Sphinx builds on one core. `check` always re-reads every page.
+  where Sphinx builds on one core. `check` always re-reads every page. For a page with
+  many API references, use `build --clean`: an incremental build of the PJLIB porting
+  page (about 150 C++ references) ran over 17 minutes without finishing, against 79 s
+  for a clean build.
+
+## Phase 3: content
+
+Starts with the Reference, one library at a time from the bottom up: PJLIB,
+PJLIB-UTIL, PJNATH, PJMEDIA, PJSIP, PJSUA-LIB, PJSUA2. Each library starts only
+after the maintainer confirms. For each library:
+
+- Fix pjproject's Doxygen comments (errors, API hidden by `#if` or in no group,
+  undocumented public API, spelling) on the submodule's local branch
+  `docs-overhaul`, described in the submodule's `PR.md` and submitted to pjproject
+  as one pull request. The pin moves only after it is merged: never stage the
+  submodule pointer while it points to a local commit.
+- API hidden by a feature `#if` is shown with `|| defined(DOXYGEN)` (`doxygen.cfg`
+  predefines `DOXYGEN`). Do not predefine the feature macro itself: that hides the
+  macro's own documentation.
+- Replace the `# Doxyfile 1.3-rc3` first line of the library's `doxygen.cfg` with
+  `# Doxygen configuration for <LIB>, checked with Doxygen 1.9.8 (the version
+  docs.pjsip.org uses)`, and remove obsolete settings with their comments.
+- Move what the Doxygen pages (`doxygen.h` and the like) still say correctly to the
+  library's page in `api/`, then remove them from pjproject.
+- Rewrite the library's pages in `api/`: a short index page (what the library is),
+  then one page each for Features (the key concepts), Using and API groups (every
+  group linked), as for PJLIB. Porting is in Guides, `guides/porting/`.
+
+| Library | Status |
+|---|---|
+| PJLIB | done: Doxygen fixes (warnings 194 to 130), `doxygen.h` removed; `api/pjlib/` split into index, features (key concepts), using and API groups; the porting page, written from the Zephyr port, moved to `guides/porting/porting-pjlib`; 7 known broken references fixed |
+| PJLIB-UTIL, PJNATH, PJMEDIA, PJSIP, PJSUA-LIB, PJSUA2 | not started |
 
 ## Windows setup (tested 2026-12-02)
 

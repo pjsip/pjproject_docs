@@ -115,7 +115,8 @@ It is possible to port PJSIP to other embedded OS or even directly to device wit
 have done so. In general, the closer resemblance the new OS to existing supported OS, the easier 
 the porting job will be. The good thing is, PJSIP has been made to be very very portable, and system 
 dependent features are localized in PJLIB and PJMEDIA audio device, so the effort is more quantifiable. 
-Once you are able to successfully run *pjlib-test*, you are more or less done with your porting effort. 
+Once you are able to successfully run *pjlib-test*, you are more or less done with your porting effort.
+The steps are in :doc:`/guides/porting/index`.
 Other than that, if you really want to port PJSIP to new platform, you probably already know what 
 you're doing. 
 

@@ -85,6 +85,7 @@ PJSIP Project Online Documentation
    guides/media/index
    /guides/third-party/index
    guides/performance/index
+   Porting <guides/porting/index>
    guides/internals/index
 
 .. toctree::
