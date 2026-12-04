@@ -82,8 +82,8 @@ Symmetric behavior
 NAT devices don’t behave uniformly and people have been trying to classify their 
 behavior into different classes. Traditionally NAT devices are classified into 
 Full Cone, Restricted Cone, Port Restricted Cone, and Symmetric types, according 
-to `RFC 3489 <http://www.ietf.org/rfc/rfc3489.txt>_` section 5. A more recent 
-method of classification, as explained by `RFC 4787 <http://www.ietf.org/rfc/rfc4787.txt>_`, 
+to :rfc:`3489` section 5. A more recent 
+method of classification, as explained by :rfc:`4787`, 
 divides the NAT behavioral types into two attributes: the mapping behavior 
 attribute and the filtering behavior attribute. Each attribute can be one of 
 three types: Endpoint-Independent, Address-Dependent, or Address and 
@@ -119,7 +119,7 @@ When a NAT device creates a binding (a public-private IP address mapping), it wi
 associate a timer with it. The timer is used to destroy the binding once there is 
 no activity/traffic associated with the binding. Because of this, a NAT aware 
 application that wishes to keep the binding open must periodically send outbound 
-packets, a mechanism known as keep-alive, or otherwise it will ultimately loose 
+packets, a mechanism known as keep-alive, or otherwise it will ultimately lose 
 the binding and unable to receive incoming packets from Internet.
 
 
@@ -129,10 +129,10 @@ The NAT traversal solutions
 Old STUN (RFC 3489)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 The original STUN (Simple Traversal of User Datagram Protocol (UDP) Through Network 
-Address Translators (NATs)) as defined by `RFC 3489 <http://www.ietf.org/rfc/rfc3489.txt>_` 
+Address Translators (NATs)) as defined by :rfc:`3489` 
 (published in 2003, but the work was started as early as 2001) was meant to be a 
 standalone, standard-based solution for the NAT connectivity problems above. 
-It is equipped with NAT type detection algoritm and methods to hole-punch the 
+It is equipped with NAT type detection algorithm and methods to hole-punch the 
 NAT in order to let traffic to get through and has been proven to be quite 
 successful in traversing many types of NATs, hence it has gained a lot of popularity 
 as a simple and effective NAT traversal solution.
@@ -148,10 +148,10 @@ Because of this, STUN has since moved its efforts to different strategy. Instead
 attempting to provide a standalone solution, it’s now providing a part solution and 
 framework to build other (STUN based) protocols on top of it, such as TURN and ICE.
 
-STUN/STUNbis (RFC 5389)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The Session Traversal Utilities for NAT (STUN) is the further development of the 
-old STUN. While it still provides a mechanism for a client to query its public/mapped 
+STUN (RFC 5389 and RFC 8489)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The Session Traversal Utilities for NAT (STUN), :rfc:`5389`, since replaced by
+:rfc:`8489`, is the further development of the old STUN. While it still provides a mechanism for a client to query its public/mapped 
 address to a STUN server, it has deprecated the use of NAT type detection, and now it 
 serves as a framework to build other protocols on top of it (such as TURN and ICE).
 
@@ -162,14 +162,14 @@ November 2001, was meant to be the complementary method for the (old) STUN to co
 the solution. The original idea was the host to use STUN to detect the NAT type, 
 and when it has found that the NAT type is symmetric it would use TURN to relay the 
 traffic. But as stated above, this approach was deemed to be unreliable, and now 
-the prefered way to use TURN (and it’s a new TURN specification as well) is to 
+the preferred way to use TURN (and it’s a new TURN specification as well) is to 
 combine it with ICE.
 
-TURN (draft-ietf-behave-turn)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Traversal Using Relays around NAT (TURN) is the latest development of TURN. While the 
-protocol details have changed a lot, the objective is still the same, that is to 
-provide relaying control for the application. As mentioned above, preferably TURN 
+TURN (RFC 5766 and RFC 8656)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Traversal Using Relays around NAT (TURN), :rfc:`5766`, since replaced by :rfc:`8656`, is
+the successor of the old TURN. While the protocol details have changed a lot, the objective
+is still the same, that is to provide relaying control for the application. As mentioned above, preferably TURN 
 should be used with ICE since relaying is costly in terms of both bandwidth and 
 latency, hence it should be used as the last resort.
 
@@ -195,7 +195,7 @@ on the other leg), it may also introduce some issues with end-to-end SIP signali
 
 ALG approach
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Nowdays many NAT devices (such as consumer ADSL routers) are equipped with intelligence 
+Nowadays many NAT devices (such as consumer ADSL routers) are equipped with intelligence 
 to inspect and "fix" VoIP traffic in its effort to help it with the NAT traversal. 
 This feature is called Application Layer Gateway (ALG) intelligence. The idea is 
 since the NAT device knows about the mapping, it might as well try to fix the application 
@@ -239,7 +239,7 @@ allow client to control one NAT device that is in the same multicast domain. Whi
 normally is not a problem in household installations (where people normally only have 
 one NAT router), it will not work if the client is behind cascaded routers installation. 
 More over uPnP has serious issues with security due to its lack of authentication, it’s 
-probably not the prefered solution for organizations.
+probably not the preferred solution for organizations.
 
 uPnP is supported by PJNATH since version 2.13.
 
@@ -254,9 +254,8 @@ Other solutions to NAT traversal includes:
 ICE Solution - The Protocol that Works Harder
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A new protocol is being standardized (it’s in Work Group Last Call/WGLC stage at the time 
-this article was written) by the IETF, called Interactive Connectivity Establishment (ICE). 
-ICE is the ultimate weapon a client can have in its NAT traversal solution arsenals, as it 
+Interactive Connectivity Establishment (ICE) was standardized by the IETF as :rfc:`5245`,
+and revised as :rfc:`8445`. ICE is the ultimate weapon a client can have in its NAT traversal solution arsenals, as it 
 promises that if there is indeed one path for two clients to communicate, then ICE will 
 find this path. And if there are more than one paths which the clients can communicate, 
 ICE will use the best/most efficient one.
@@ -281,7 +280,7 @@ ICE negotiation process involves several stages:
 * concluding the result. Since every possible path combinations are checked, if there is a 
   path to communicate ICE will find it.
 
-There are many benetifs of ICE:
+There are many benefits of ICE:
 
 * it’s standard based.
 * it works where STUN works (and more)
@@ -298,11 +297,9 @@ There are many benetifs of ICE:
 * it also adds some kind of security particularly against DoS attacks, since media address 
   must be acknowledged before it can be used.
 
-Having said that, ICE is a complex protocol to implement, making interoperability an issue, 
-and at this time of writing we don’t see many implementations of it yet. Fortunately, 
-PJNATH has been one of the first hence more mature ICE implementation, being first released 
-on mid-2007, and we have been testing our implementation at SIP Interoperability Test (SIPit) 
-events regularly, so hopefully we are one of the most stable as well.
+Having said that, ICE is a complex protocol to implement, which makes interoperability
+harder. PJNATH's ICE implementation was one of the first, released in mid-2007, and has
+been tested at SIP Interoperability Test (SIPit) events.
 
 
 PJNATH - The building blocks for effective NAT traversal solution
@@ -320,4 +317,7 @@ PJNATH has the following features:
 * TURN implementation (including TCP)
 * ICE implementation (including Trickle ICE)
 * uPnP implementation
+
+See :doc:`/api/pjnath/features` for what PJNATH implements, and the
+:doc:`/api/pjnath/index` for its API.
 

@@ -92,6 +92,11 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 - **PJLIB-UTIL reference:** the same layout as PJLIB: index, key concepts and features
   (where PJSIP uses each utility), using PJLIB-UTIL (a complete JSON example), and API
   groups, now with the WebSocket client and the CLI front ends.
+- **PJNATH reference:** the same layout: index, key concepts and features (sessions and
+  transports, the RFCs implemented, where PJSUA-LIB uses each part), using PJNATH (a
+  STUN encode and decode example), API groups (was `ref`, redirected) and samples (now
+  with the TURN client and server). The NAT introduction cites the current STUN, TURN
+  and ICE RFCs.
 - **Porting** (`guides/porting/`), a new Guides section, written from the Zephyr port:
   Porting PJLIB (the platform layer, build systems, sizing, testing) and Porting beyond
   PJLIB (the sound device, video, codecs). Linked from Target and build platforms.
@@ -100,7 +105,7 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## To do
 
-- [ ] Reference (with its content, first in the content phase): PJLIB and PJLIB-UTIL done,
+- [ ] Reference (with its content, first in the content phase): PJLIB, PJLIB-UTIL and PJNATH done,
       with pjproject's Doxygen fixes in a separate pjproject pull request.
 - [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and

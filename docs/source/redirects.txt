@@ -113,3 +113,8 @@ specific-guides/video-troubleshooting/checklist    troubleshooting/video/checks/
 specific-guides/video-troubleshooting/checks/check_video_streams troubleshooting/video/checks/video-stream-statistics
 specific-guides/network_nat/troubleshooting_ice    troubleshooting/network/ice-negotiation-failure
 specific-guides/other/writing-guide                contributing/writing-guide
+api/pjnath/ref                                     api/pjnath/api-groups
+
+# 2026-12: PJNATH Doxygen pages removed from pjproject; their content is on these pages
+api/generated/pjnath/group/group__nat__intro       guides/network/nat-traversal-introduction
+api/generated/pjnath/group/group__samples__page    api/pjnath/samples

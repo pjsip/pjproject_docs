@@ -147,7 +147,7 @@ Linking to doxygen group/topic
 
 To link to specific doxygen group/topic:
 
-- Open the relevant API reference page (e.g. :doc:`/api/pjnath/ref`)
+- Open the relevant API reference page (e.g. :doc:`/api/pjnath/api-groups`)
 - View the source to get the link, e.g. 
   
   ::
@@ -168,11 +168,11 @@ Currenty available cross-references:
    $ egrep -r '^.. _' * | grep rst
    api/pjlib/api-groups.rst:.. _pjlib_pool:
    api/pjlib/api-groups.rst:.. _pjlib_string:
-   api/pjnath/ref.rst:.. _ice:
-   api/pjnath/ref.rst:.. _stun:
-   api/pjnath/ref.rst:.. _turn:
-   api/pjnath/ref.rst:.. _upnp:
-   api/pjnath/ref.rst:.. _nat_detect:
+   api/pjnath/api-groups.rst:.. _ice:
+   api/pjnath/api-groups.rst:.. _stun:
+   api/pjnath/api-groups.rst:.. _turn:
+   api/pjnath/api-groups.rst:.. _upnp:
+   api/pjnath/api-groups.rst:.. _nat_detect:
    api/pjmedia/pjmedia-audiodev.rst:.. _audiodev_supported_devs:
    api/pjmedia/pjmedia-audiodev.rst:.. _alsa:
    api/pjmedia/pjmedia-audiodev.rst:.. _opensl:
