@@ -819,7 +819,7 @@ For an issue report that can be acted on, attach:
     :doc:`/guides/audio/custom-audio-stream-port` and
     :ref:`custom_port_lifecycle` for the contract.
   - **Custom transport adapter**
-    (:cpp:any:`pjmedia_transport_adapter_create`) — wraps the
+    (:cpp:any:`pjmedia_tp_adapter_create()`) — wraps the
     underlying media transport; see
     :doc:`/guides/media/media-transport-adapter`.
   - **Third-party media** — custom codecs, custom audio / video

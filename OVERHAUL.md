@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference, PJLIB, PJLIB-UTIL and PJNATH done |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference, PJLIB, PJLIB-UTIL, PJNATH and PJMEDIA done |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -96,7 +96,8 @@ after the maintainer confirms. For each library:
 | PJLIB | done: Doxygen fixes (warnings 194 to 130), `doxygen.h` removed; `api/pjlib/` split into index, features (key concepts), using and API groups; the porting page, written from the Zephyr port, moved to `guides/porting/porting-pjlib`; 7 known broken references fixed |
 | PJLIB-UTIL | done: Doxygen fixes (warnings 92 to 0; the CLI front ends and the simple STUN helper's types back in the reference, getopt documented), main page removed; `api/pjlib-util/` split into index, features, using (JSON example) and API groups |
 | PJNATH | done: Doxygen fixes (warnings 38 to 0), `doc_mainpage.h`, `doc_samples.h`, `doc_nat.h` and unused images removed; `api/pjnath/` split into index, features, using (STUN example), API groups (was `ref`, redirected) and samples; NAT introduction updated (STUN, TURN and ICE RFCs). When the pin moves past this, remove `('pjnath', 'group__nat__intro.xml')` from `SANITIZE_XML_FILES` in `conf.py` |
-| PJMEDIA, PJSIP, PJSUA-LIB, PJSUA2 | not started |
+| PJMEDIA | done: Doxygen fixes (warnings 39 to 0): API hidden by feature `#if` blocks and 39 functions in no group now shown, the stream info members expanded (`INCLUDE_PATH`), about 130 public items documented, `doxygen.h`, the samples input and unused images removed; `api/pjmedia/` split into index, features, using (tone generator and G.711 example), API groups (was `pjmedia`, redirected), and the codec, audio device and video device pages, fact-checked against the source; samples completed. When the pin moves past this, remove `('pjmedia', 'group__PJMED__G7221__CODEC.xml')` from `SANITIZE_XML_FILES` in `conf.py` (the broken character in `g7221.h` is fixed) |
+| PJSIP, PJSUA-LIB, PJSUA2 | not started |
 
 ## Windows setup (tested 2026-12-02)
 

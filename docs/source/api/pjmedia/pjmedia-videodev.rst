@@ -1,19 +1,42 @@
-PJMEDIA-VideoDev
----------------------------------------------
+PJSIP Video Capture and Rendering Devices (PJMEDIA-Videodev)
+============================================================
 
-PJMEDIA Video Device API is PJMEDIA framework for cross-platform video
-device abstraction, with focus to video streaming applications.
+PJMEDIA-Videodev is the library of PJMEDIA's video device backends: cameras and other
+capture devices, and renderers that display video. They are used through the :doc:`video
+device API </api/generated/pjmedia/group/group__video__device__reference>`, which gives
+one interface to the devices of every platform. This page lists the backends, what each
+does and how to enable it. It applies to every API layer: PJSUA-LIB and PJSUA2 use these
+devices for video calls. For the API, see the video device groups in :doc:`api-groups`;
+for video in general, see :doc:`/guides/video/index`.
+
+.. contents:: Table of Contents
+    :depth: 3
 
 
-API Reference
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-- :doc:`Portable Video Device API </api/generated/pjmedia/group/group__video__device__reference>`
-- :doc:`Implementor's API </api/generated/pjmedia/group/group__s8__video__device__implementors__api>`
-- :doc:`Error Codes </api/generated/pjmedia/group/group__error__codes>`
+Enabling video
+--------------
+
+No video device is built unless video is enabled with ``PJMEDIA_HAS_VIDEO``:
+
+- **GNU build (configure):** the default is 0. Declare ``#define PJMEDIA_HAS_VIDEO 1`` in
+  :ref:`config_site.h`. With MinGW, ``./configure --enable-video`` enables video and
+  DirectShow (:pr:`2589`). ``--disable-video`` also disables the detection of SDL,
+  FFmpeg, Video4Linux, OpenH264, libyuv and libvpx.
+- **CMake:** the option ``PJMEDIA_WITH_VIDEO`` is on by default, see
+  :doc:`/get-started/cmake/build_instructions`.
+- **Visual Studio, Android, iOS:** see the build instructions of the platform in Get
+  Started.
+
+Each backend then has its own ``PJMEDIA_VIDEO_DEV_HAS_*`` macro, listed below with its
+default and how ``configure`` and CMake set it. The video device subsystem
+(:cpp:any:`pjmedia_vid_dev_subsys_init()`, called by PJSUA-LIB) registers the enabled
+backends in this order: Video4Linux, QuickTime, Metal, OpenGL, AVFoundation, DirectShow,
+FFmpeg, SDL, Android, colorbar, null. The colorbar and null devices come last, so that a
+real device becomes the default.
 
 
 Supported devices
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-----------------
 
 .. include:: ../../common/common_videodev.rst
 
@@ -21,241 +44,257 @@ Supported devices
 .. _android_cam:
 
 Android Camera2
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
 
-This is a capture device based on `Android Camera2 framework <https://developer.android.com/training/camera2>`__. 
-Support for this device is enabled automatically for Android build (reference: 
-``PJMEDIA_VIDEO_DEV_HAS_ANDROID=1`` macro).
+A capture device for Android, on the `Camera2 framework
+<https://developer.android.com/training/camera2>`__ (:pr:`2797`; the first Android
+capturer was :issue:`1822`).
 
-References:
-
-- https://github.com/pjsip/pjproject/pull/2797
-- https://github.com/pjsip/pjproject/issues/1822
+- Macro: ``PJMEDIA_VIDEO_DEV_HAS_ANDROID``, default 0. ``configure`` sets it to 1 for
+  Android targets unless video is disabled; with CMake, ``PJMEDIA_WITH_VIDEODEV_ANDROID``
+  is on for Android.
+- The device calls Java helper classes, in :sourcedir:`pjmedia/src/pjmedia-videodev/android`,
+  which must be in the application in the package ``org.pjsip``. The Java SWIG build and
+  the CMake build copy them.
 
 
 .. _avi_device:
 
 AVI virtual device
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Virtual camera device that reads video from AVI file, enabling streaming of AVI files.
+~~~~~~~~~~~~~~~~~~
 
-- Code documentation: :doc:`AVI Player Virtual Device </api/generated/pjmedia/group/group__avi__dev>`
+A virtual capture device that plays an AVI file, so that a file can be streamed as if it
+came from a camera. See :doc:`AVI Player Virtual Device
+</api/generated/pjmedia/group/group__avi__dev>`.
+
+- Macro: ``PJMEDIA_VIDEO_DEV_HAS_AVI``, default 1; CMake option
+  ``PJMEDIA_WITH_VIDEODEV_AVI``, on by default.
+- It is not registered by the subsystem: the application creates its factory with
+  :cpp:any:`pjmedia_avi_dev_create_factory()` and a device for a file with
+  :cpp:any:`pjmedia_avi_dev_alloc()`. PJSUA-LIB does this in
+  :cpp:any:`pjsua_avi_player_create()`.
+
 
 .. _avfoundation:
 
-AVFoundation (Mac and iOS) and UIView (iOS)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-AVFoundation capture device is available on Mac OS X and iOS. UIView renderer is
-available on iOS. These devices are enabled automatically if ``PJMEDIA_HAS_VIDEO``
-is set to ``1`` for Mac OS and iOS build.
+AVFoundation (macOS and iOS) and UIView (iOS)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A capture device on AVFoundation for macOS and iOS (driver "AVF"), and on iOS a renderer
+that draws into a UIView (driver "iOS").
+
+- Macro: ``PJMEDIA_VIDEO_DEV_HAS_DARWIN``. ``configure`` sets it when the AVFoundation
+  framework is found; with CMake, ``PJMEDIA_WITH_VIDEODEV_DARWIN`` is on for Apple
+  targets when AVFoundation is found. A build without either must define it.
 
 
 .. _colorbar:
 
 Colorbar
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-A very basic virtual camera that outputs colorbar. Useful for initial porting to new
-platform.
+~~~~~~~~
+
+A virtual camera that generates color bars, useful for testing and for a first port to a
+new platform. It provides two capture devices: "Colorbar generator", which produces a
+frame when asked, and "Colorbar-active", which runs its own clock.
+
+- Macro: ``PJMEDIA_VIDEO_DEV_HAS_CBAR_SRC``, default 1.
 
 
 .. _dshow:
 
 DirectShow (Windows)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-On Visual Studio, add this in ``config_site.h`` to enable it:
+~~~~~~~~~~~~~~~~~~~~
 
-.. code-block:: c
+A capture device for Windows, on DirectShow (driver "dshow").
 
-   #define PJMEDIA_VIDEO_DEV_HAS_DSHOW  1
-
-Experimental: with Mingw64, enable it with ``./configure --enable-video=yes`` 
-(see https://github.com/pjsip/pjproject/pull/2589).
+- Macro: ``PJMEDIA_VIDEO_DEV_HAS_DSHOW``, default 0. With Visual Studio, declare
+  ``#define PJMEDIA_VIDEO_DEV_HAS_DSHOW 1`` in :ref:`config_site.h`, with
+  ``PJMEDIA_HAS_VIDEO``.
+- With MinGW, ``./configure --enable-video`` enables it (:pr:`2589`).
+- With CMake, ``PJMEDIA_WITH_VIDEODEV_DSHOW`` is on for Windows; it needs C++
+  (``PJ_WITH_CXX``).
 
 
 .. _ffmpeg_capture:
 
-FFMPEG
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-PJMEDIA uses FFMPEG to provide codecs and video capture device.
+FFmpeg
+~~~~~~
 
-See :ref:`guide_ffmpeg`.
+A capture device on FFmpeg's libavdevice (driver "ffmpeg"); FFmpeg also provides video
+codecs and format conversion, see :ref:`guide_ffmpeg`.
+
+- Macro: ``PJMEDIA_VIDEO_DEV_HAS_FFMPEG``, default 0. ``configure`` does not set it:
+  declare it in :ref:`config_site.h`. With CMake, ``PJMEDIA_WITH_VIDEODEV_FFMPEG`` is on
+  when libavdevice is found.
 
 
 .. _metal:
 
-Metal (Mac and iOS)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Metal-based renderer for Mac OS X and iOS, using Apple's Metal and MetalKit
-frameworks. Enabled automatically when the Metal framework is detected by the
-``configure`` script (reference: ``PJMEDIA_VIDEO_DEV_HAS_METAL=1`` macro).
+Metal (macOS and iOS)
+~~~~~~~~~~~~~~~~~~~~~
+
+A renderer for macOS and iOS on Apple's Metal and MetalKit frameworks (:pr:`3841`). The
+device ("Metal") is listed on macOS 10.14 and iOS 12 or later, when the system has a
+Metal device.
+
+- Macro: ``PJMEDIA_VIDEO_DEV_HAS_METAL``. ``configure`` sets it when the Metal framework
+  is found; with CMake, ``PJMEDIA_WITH_VIDEODEV_METAL`` is on for Apple targets when Metal
+  is found.
+
+
+.. _null_video:
+
+Null device
+~~~~~~~~~~~
+
+A capture device ("Null capture") and a renderer ("Null renderer") that do nothing
+(:pr:`4994`), for tests and for video calls that are signaled but not displayed. Unlike
+the real renderers, it never blocks on initialization in headless runs.
+
+- Macro: ``PJMEDIA_VIDEO_DEV_HAS_NULL``, default 1.
 
 
 .. _opengl:
 
-OpenGL (desktops)/OpenGL ES 2 (Android, iOS)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The OpenGL renderer can be used wheverer OpenGL SDK is available (Windows, Mac OS X,
-Linux, and so on). The OpenGL ES is available on iOS and Android.
+OpenGL ES (Android and iOS)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To enable OpenGL in the build, declare this in ``config_site.h``:
+A renderer on OpenGL ES 2 (device "OpenGL renderer"), for Android (:issue:`1790`) and iOS
+(:issue:`1757`). Only OpenGL ES is supported: there is no desktop OpenGL renderer of its
+own; on desktops, use SDL with OpenGL (see :ref:`sdl_opengl`).
 
-.. code-block:: c
-
-   #define PJMEDIA_VIDEO_DEV_HAS_OPENGL     1
-
-In addition to above, declare these to use OpenGL ES:
-
-.. code-block:: c
-
-   #define PJMEDIA_VIDEO_DEV_HAS_OPENGL_ES  1
-
-And add this for iOS:
-
-.. code-block:: c
-
-   #define PJMEDIA_VIDEO_DEV_HAS_IOS_OPENGL 1
-
-
-References: 
-
-- https://github.com/pjsip/pjproject/issues/1757
-- https://github.com/pjsip/pjproject/issues/1790
-
-.. _qtdev:
-
-QuickTime
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-.. note::
-
-   Note that QuickTime has been deprecated in favor of AVFoundation framework.
-   See :ref:`avfoundation`
-
-This device implement QT capture for Mac and capture and render devices
-for iOS.
-
-References:
-
-- https://github.com/pjsip/pjproject/issues/1183
+- Macros: ``PJMEDIA_VIDEO_DEV_HAS_ANDROID_OPENGL`` or ``PJMEDIA_VIDEO_DEV_HAS_IOS_OPENGL``,
+  default 0. Setting either to 1 enables ``PJMEDIA_VIDEO_DEV_HAS_OPENGL_ES`` and
+  ``PJMEDIA_VIDEO_DEV_HAS_OPENGL``.
+- ``configure`` sets the Android macro when the GLESv2 and EGL libraries are found, and
+  the iOS macro when the OpenGLES framework is found. With CMake,
+  ``PJMEDIA_WITH_VIDEODEV_OPENGL`` is on for Android and iOS.
 
 
 .. _sdl:
 
 SDL
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Quoting http://www.libsdl.org/ website:
+~~~
 
-   *Simple DirectMedia Layer is a cross-platform development library designed to 
-   provide low level access to audio, keyboard, mouse, joystick, and graphics 
-   hardware via OpenGL and Direct3D*
-
-In PJMEDIA, currently we use SDL as renderer device.
+A renderer on `SDL <https://www.libsdl.org/>`__ (Simple DirectMedia Layer), version 2 or
+1.3, for desktops (driver "SDL").
 
 .. _guide_sdl:
 
 Adding SDL support
-^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
+
 On Debian based distributions:
 
 .. code-block:: shell
 
    sudo apt-get install libsdl2-dev
 
-For other systems, follow the instructions in http://www.libsdl.org/. Make sure
-headers and libraries are accessible in build search paths after installation.
+For other systems, follow the instructions on https://www.libsdl.org/, and make sure the
+headers and libraries are in the build's search paths.
 
-Building PJPROJECT with SDL support
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Building PJSIP with SDL support
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**autoconf build system**
+**GNU build:** ``configure`` detects SDL with ``sdl2-config`` (or ``sdl-config``) and
+enables it (macro ``PJMEDIA_VIDEO_DEV_HAS_SDL``):
 
-With the ``configure`` script, SDL support can be detected and enabled automatically,
-or explicitly with ``--with-sdl=DIR`` option.
-
-Notice the following output:
-
-.. code-block::
+.. code-block:: text
 
    checking for sdl2-config... /usr/bin/sdl2-config
    checking SDL availability... 2.0.10
 
-Note that support can be explicitly disabled with ``--disable-sdl`` option.
+``--with-sdl=DIR`` looks for ``sdl2-config`` in ``DIR/bin``. When cross-compiling, SDL is
+used only if ``--with-sdl`` is given. ``--disable-sdl`` disables it.
 
-**Visual Studio**
+**CMake:** ``PJMEDIA_WITH_VIDEODEV_SDL`` is on when the SDL2 package is found.
 
-Declare this in  ``config_site.h`` and rebuild:
+**Visual Studio:** declare this in :ref:`config_site.h`, with ``PJMEDIA_HAS_VIDEO``, and
+rebuild:
 
-.. code-block:: cpp
+.. code-block:: c
 
    #define PJMEDIA_VIDEO_DEV_HAS_SDL     1
 
+The SDL library (``sdl2.lib``) is linked automatically; set ``PJMEDIA_SDL_LIB`` to use
+another name, or ``PJMEDIA_AUTO_LINK_SDL_LIBS`` to 0 to link it yourself.
+
+.. _sdl_opengl:
 
 Using OpenGL with SDL
 ^^^^^^^^^^^^^^^^^^^^^
 
-PJSIP also supports an OpenGL-backed renderer on top of SDL. To enable
-it:
+SDL can also render with OpenGL, as a second device, "SDL openGL renderer". To enable it:
 
-1. Install the OpenGL development headers and the SDL2 development
-   package for your system. On Debian/Ubuntu (recent enough to ship
-   ``libsdl2-dev``):
+#. Install the OpenGL development headers and SDL2. On Debian and Ubuntu:
 
    .. code-block:: shell
 
       sudo apt-get install libgl-dev libsdl2-dev
 
-   ``libsdl2-dev`` already pulls in OpenGL on most distributions, so
-   the ``libgl-dev`` line is usually optional. Other platforms
-   typically install OpenGL via the system SDK and SDL2 from
-   `libsdl.org <https://www.libsdl.org/>`__.
-
-2. Enable SDL OpenGL support in PJSIP by declaring this in your
-   :ref:`config_site.h`:
+#. Declare this in :ref:`config_site.h`:
 
    .. code-block:: c
 
       #define PJMEDIA_VIDEO_DEV_SDL_HAS_OPENGL    1
 
-3. Link the OpenGL library into your application. With the GNU build
-   system, add to ``user.mak`` in the root PJSIP directory:
+#. Link the OpenGL library into the application. With the GNU build, add this to
+   ``user.mak`` in the root PJSIP directory (Visual Studio links ``OpenGL32.lib``
+   automatically):
 
-   .. code-block::
+   .. code-block:: make
 
       export LDFLAGS += -lGL
 
-4. Rebuild PJSIP. The **"SDL OpenGL renderer"** device will then show
-   up in the video device list — just use it as the renderer.
+#. Rebuild PJSIP, and choose the "SDL openGL renderer" device as the renderer.
 
 
 .. _video4linux:
 
 Video4Linux
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~
+
+A capture device for Linux on Video4Linux2, through libv4l2.
 
 .. _guide_video4linux:
 
 Adding Video4Linux support
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 On Debian based systems:
 
 .. code-block:: shell
 
    sudo apt-get install libv4l-dev
 
-For other systems, find the appropriate instructions. Make sure
-headers and libraries are accessible in build search paths after installation.
+For other systems, install libv4l2 and make sure the headers and libraries are in the
+build's search paths.
 
-Building PJPROJECT with V4L support
+Building PJSIP with Video4Linux support
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**autoconf build system**
+**GNU build:** ``configure`` detects libv4l2 and enables it (macro
+``PJMEDIA_VIDEO_DEV_HAS_V4L2``):
 
-With the ``configure`` script, support is detected and enabled automatically.
-Notice the following output:
-
-.. code-block::
+.. code-block:: text
 
    checking for v4l2_open in -lv4l2... yes
 
-Support for V4L can be disabled by explicitly specifying ``--disable-v4l2``.
+``--disable-v4l2`` disables it.
 
+**CMake:** ``PJMEDIA_WITH_VIDEODEV_V4L2`` is on for Unix targets other than Apple and
+Android when libv4l2 is found.
+
+
+No longer supported
+-------------------
+
+.. _qtdev:
+
+QuickTime
+~~~~~~~~~
+
+A capture device for macOS on QuickTime's QTKit, which Apple deprecated; use
+:ref:`avfoundation` instead. The source is still in the tree, but ``configure`` no
+longer detects it (:issue:`1931`). Macro: ``PJMEDIA_VIDEO_DEV_HAS_QT``, default 0; CMake
+option ``PJMEDIA_WITH_VIDEODEV_QT``, off by default.

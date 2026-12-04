@@ -151,14 +151,14 @@ The behaviour depends on whether the account is the offerer or the
 answerer (summary from
 :sourcedir:`pjmedia/src/pjmedia/transport_srtp.c`):
 
-:c:macro:`PJMEDIA_SRTP_DISABLED`
+:cpp:any:`PJMEDIA_SRTP_DISABLED`
    - **Offerer**: SRTP is skipped entirely; the offer is plain
      ``RTP/AVP`` with no SRTP attributes.
    - **Answerer**: accepts only non-secure offers. A remote offer
      that *requires* SRTP (``RTP/SAVP``, or ``UDP/TLS/RTP/SAVP``
      for DTLS-SRTP) is rejected with 488 / Not Acceptable Here.
 
-:c:macro:`PJMEDIA_SRTP_OPTIONAL`
+:cpp:any:`PJMEDIA_SRTP_OPTIONAL`
    - **Offerer**: SRTP is offered. For SDES the m-line is
      ``RTP/AVP`` with ``a=crypto``, which the peer may answer either
      securely (echo back a chosen crypto) or non-securely (omit
@@ -172,7 +172,7 @@ answerer (summary from
      local side join non-secure calls when the remote initiated
      them.
 
-:c:macro:`PJMEDIA_SRTP_MANDATORY`
+:cpp:any:`PJMEDIA_SRTP_MANDATORY`
    - **Offerer**: the offer requires SRTP — ``RTP/SAVP`` for SDES
      or ``UDP/TLS/RTP/SAVP`` for DTLS-SRTP. No non-secure fallback.
    - **Answerer**: per :rfc:`3711` / :rfc:`4568`, SRTP requires the

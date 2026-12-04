@@ -175,26 +175,30 @@ Currenty available cross-references:
    api/pjnath/api-groups.rst:.. _nat_detect:
    api/pjmedia/pjmedia-audiodev.rst:.. _audiodev_supported_devs:
    api/pjmedia/pjmedia-audiodev.rst:.. _alsa:
-   api/pjmedia/pjmedia-audiodev.rst:.. _opensl:
    api/pjmedia/pjmedia-audiodev.rst:.. _jnisound:
    api/pjmedia/pjmedia-audiodev.rst:.. _oboe:
-   api/pjmedia/pjmedia-audiodev.rst:.. _bdsound:
+   api/pjmedia/pjmedia-audiodev.rst:.. _opensl:
    api/pjmedia/pjmedia-audiodev.rst:.. _coreaudio:
    api/pjmedia/pjmedia-audiodev.rst:.. _wmme:
    api/pjmedia/pjmedia-audiodev.rst:.. _wasapi:
    api/pjmedia/pjmedia-audiodev.rst:.. _portaudio:
+   api/pjmedia/pjmedia-audiodev.rst:.. _bdsound:
+   api/pjmedia/pjmedia-audiodev.rst:.. _null_audio:
    api/pjmedia/pjmedia-videodev.rst:.. _android_cam:
    api/pjmedia/pjmedia-videodev.rst:.. _avi_device:
    api/pjmedia/pjmedia-videodev.rst:.. _avfoundation:
    api/pjmedia/pjmedia-videodev.rst:.. _colorbar:
    api/pjmedia/pjmedia-videodev.rst:.. _dshow:
    api/pjmedia/pjmedia-videodev.rst:.. _ffmpeg_capture:
+   api/pjmedia/pjmedia-videodev.rst:.. _metal:
+   api/pjmedia/pjmedia-videodev.rst:.. _null_video:
    api/pjmedia/pjmedia-videodev.rst:.. _opengl:
-   api/pjmedia/pjmedia-videodev.rst:.. _qtdev:
    api/pjmedia/pjmedia-videodev.rst:.. _sdl:
    api/pjmedia/pjmedia-videodev.rst:.. _guide_sdl:
+   api/pjmedia/pjmedia-videodev.rst:.. _sdl_opengl:
    api/pjmedia/pjmedia-videodev.rst:.. _video4linux:
    api/pjmedia/pjmedia-videodev.rst:.. _guide_video4linux:
+   api/pjmedia/pjmedia-videodev.rst:.. _qtdev:
    api/pjmedia/pjmedia-codec.rst:.. _pjmedia-codec:
    api/pjmedia/pjmedia-codec.rst:.. _amediacodec:
    api/pjmedia/pjmedia-codec.rst:.. _bcg729:
@@ -206,12 +210,14 @@ Currenty available cross-references:
    api/pjmedia/pjmedia-codec.rst:.. _ilbc:
    api/pjmedia/pjmedia-codec.rst:.. _ipp:
    api/pjmedia/pjmedia-codec.rst:.. _l16:
+   api/pjmedia/pjmedia-codec.rst:.. _lyra:
    api/pjmedia/pjmedia-codec.rst:.. _opencore_amr:
    api/pjmedia/pjmedia-codec.rst:.. _openh264:
    api/pjmedia/pjmedia-codec.rst:.. _opus:
    api/pjmedia/pjmedia-codec.rst:.. _passthrough:
    api/pjmedia/pjmedia-codec.rst:.. _silk:
    api/pjmedia/pjmedia-codec.rst:.. _speex:
+   api/pjmedia/pjmedia-codec.rst:.. _vid_toolbox_codec:
    api/pjmedia/pjmedia-codec.rst:.. _libvpx:
    get-started/android/build_instructions.rst:.. _android_create_app:
    get-started/ios/issues.rst:.. _ios_bg:

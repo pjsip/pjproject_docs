@@ -1,93 +1,91 @@
-PJMEDIA-AudioDev
----------------------------------------------
+PJSIP Audio Devices and Backends (PJMEDIA-Audiodev)
+===================================================
 
-Overview
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+PJMEDIA-Audiodev is the library of PJMEDIA's audio device backends, one for each platform
+audio API. They are used through the :doc:`audio device API
+</api/generated/pjmedia/group/group__PJMEDIA__AUDIODEV__API>`, which gives one interface
+to the sound devices of every platform. This page explains the API's design, and lists
+the backends, what each does and how to enable it. It applies to every API layer:
+PJSUA-LIB and PJSUA2 use these devices for calls. For the API, see the audio device groups
+in :doc:`api-groups`; for audio in general, see :doc:`/guides/audio/index`.
 
-PJMEDIA Audio Device API is a cross-platform audio API appropriate for use with VoIP applications 
-and other types of audio streaming applications.
+.. contents:: Table of Contents
+    :depth: 3
+
+
+The audio device API
+--------------------
+
+The audio device API is a cross-platform API for VoIP and other audio streaming
+applications. It replaced PJMEDIA's original :doc:`sound device API
+</api/generated/pjmedia/group/group__PJMED__SND>` in PJSIP 1.1.
+
+- **Backends:** each platform audio API is a backend (a factory, or driver, in the code).
+  Several backends can be active at once, and backends can be added and removed at run
+  time with :cpp:any:`pjmedia_aud_register_factory()` and
+  :cpp:any:`pjmedia_aud_unregister_factory()`, up to 16
+  (``PJMEDIA_AUD_MAX_DRIVERS``). :cpp:any:`pjmedia_aud_dev_refresh()` lists the devices
+  again, after one is plugged in or removed; see :doc:`/guides/audio/audio-device-changes`.
+- **Capabilities:** a device reports what it can do as capabilities
+  (:cpp:any:`pjmedia_aud_dev_cap`), which the application sets when it opens a stream or
+  while the stream runs: input and output latency and volume, the input source and output
+  route (such as the earpiece or the loudspeaker), the device's own echo cancellation,
+  and an encoded format.
+- **Encoded audio:** a device that takes and delivers encoded audio can be used in
+  encoded mode (:cpp:any:`PJMEDIA_AUD_DEV_CAP_EXT_FORMAT`), with the passthrough codecs
+  (see :doc:`pjmedia-codec`), so that the device does the encoding. WMME and the UWP
+  WASAPI backend support it for G.711.
+- **Custom backends:** an application can add its own backend by implementing the
+  :doc:`implementor's API
+  </api/generated/pjmedia/group/group__s8__audio__device__implementors__api>` and
+  registering it; see :doc:`/guides/porting/porting-audio-video-codecs`.
+
+The audio subsystem (:cpp:any:`pjmedia_aud_subsys_init()`, called by
+:cpp:any:`pjmedia_endpt_create()` and by PJSUA-LIB) registers the enabled backends in
+this order: Oboe, OpenSL ES, Android JNI, ALSA, CoreAudio, PortAudio, WMME, bdIMAD,
+WASAPI, null. The default capture and playback devices are those of the first backend
+that has them.
+
+
+.. _audiodev_supported_devs:
+
+Supported devices
+-----------------
 
 .. include:: ../../common/common_audiodev.rst
 
-Core features supported by PJMEDIA Audio Device API:
+Each backend is controlled by a ``PJMEDIA_AUDIO_DEV_HAS_*`` macro, given below with its
+default and how ``configure`` and CMake set it. Two build options control all of them:
+``./configure --disable-sound`` builds no backend, and ``--enable-ext-sound`` builds none
+either, for an application that registers its own; with CMake, ``PJMEDIA_WITH_AUDIODEV``
+(on by default) does the same as the first.
 
-- Forward compatibility:
-
-  The new API has been designed to be extensible, it will support new API’s as well as new features 
-  that may be introduced in the future without breaking compatibility with applications that use 
-  this API as well as compatibility with existing device implementations.
-
-- Device capabilities:
-
-  At the heart of the API is device capabilities management, where all possible audio capabilities 
-  of audio devices should be able to be handled in a generic manner. With this framework, new 
-  capabilities that may be discovered in the future can be handled in manner without breaking 
-  existing applications.
-
-- Built-in features:
-
-  The device capabilities framework enables applications to use and control audio features built-in 
-  in the device, such as:
-
-    - audio format,
-    - echo cancellation,
-    - built-in codecs,
-    - audio routing (e.g. to earpiece or loudspeaker),
-    - volume control,
-    - latency control,
-    - volume meter,
-    - voice activity detector,
-    - comfort noise
-
-- Codec support:
-
-  Some audio devices such as Nokia/Symbian Audio Proxy Server (APS) and Nokia VoIP Audio Services (VAS) 
-  support built-in hardware audio codecs (e.g. G.729, iLBC, and AMR), and application can use the sound 
-  device in encoded mode to make use of these hardware codecs.
-
-- Multiple backends:
-
-  The new API supports multiple audio backends (called factories or drivers in the code) to be active 
-  simultaneously, and audio backends may be added or removed during run-time.
-
-
-Using the Audio Device API
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-See :doc:`Using Audio Device API </api/generated/pjmedia/group/group__audio__device__api>`
-
-
-API Reference
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-- :doc:`Audio Device API </api/generated/pjmedia/group/group__PJMEDIA__AUDIODEV__API>`
-- :doc:`Implementor's API </api/generated/pjmedia/group/group__PJMEDIA__AUDIODEV__SUBSYSTEM__API>`: this
-  is the API for developers that are implementing new sound device abstraction for the AudioDev framework.
-- :doc:`Error Codes </api/generated/pjmedia/group/group__error__codes>`
-- :doc:`Audio Test/Benchmark Utility </api/generated/pjmedia/group/group__s30__audio__test__utility>`
-
-
-Supported devices:
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.. _audiodev_supported_devs:
-
-Follow the instructions below to enable the device. TBD.
 
 .. _alsa:
 
-ALSA
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ALSA (Linux)
+~~~~~~~~~~~~
 
-ALSA support is detected and enabled automatically by the ``configure`` script. Check the 
-``configure`` output for ALSA detection::
+The backend for Linux, on ALSA.
 
-  checking for alsa/version.h... yes
-  Checking sound device backend... alsa
+- Macro: ``PJMEDIA_AUDIO_DEV_HAS_ALSA``, default 0. ``configure`` enables it when it finds
+  ``alsa/version.h`` (unless ``--with-external-pa`` is given). With CMake,
+  ``PJMEDIA_WITH_AUDIODEV_ALSA`` is on for Unix targets other than Apple, Android and
+  Cygwin, when ALSA is found.
+- If ALSA is not detected, install its development package (on Debian:
+  ``libasound2-dev``). Without it, ``configure`` builds no sound device backend:
 
-If ALSA is not detected, make sure ALSA development package is installed (e.g. on Debian 
-it's ``libasound2-dev``).
+  .. code-block:: text
 
-Once ALSA is built, you should see ALSA device detection results on pjsua log level 5 
-like this::
+     checking for alsa/version.h... yes
+     Checking sound device backend... alsa
+
+- :cpp:any:`pjmedia_aud_alsa_set_devices()` selects the ALSA devices to use, see
+  :doc:`ALSA Audio Device </api/generated/pjmedia/group/group__PJMED__AUDDEV__ALSA>`.
+
+With ALSA, PJSIP logs the devices it found at log level 4:
+
+.. code-block:: text
 
   $ pjsip-apps/bin/pjsua-x86_64-unknown-linux-gnu --log-level 5
   ..
@@ -96,142 +94,185 @@ like this::
   ..
 
 
-.. _opensl:
-
-Android OpenSL (deprecated)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Note that Android OpenSL ES has been deprecated in favor of :ref:`oboe`.
-
-
 .. _jnisound:
 
 Android JNI
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The JNI sound device implementation is the default audio device for Android. It is accessing
-Android Java API `AudioTrack <https://developer.android.com/reference/android/media/AudioTrack>`__ and
-`AudioRecord <https://developer.android.com/reference/android/media/AudioRecord>`__ via JNI.
+~~~~~~~~~~~
 
-The JNI sound device device implementation was kindly donated by `Regis Montoya <https://www.r3gis.fr>`__
-from his `CSIPSimple <https://code.google.com/p/csipsimple/>`__ project.
+The default backend for Android, on Android's Java `AudioTrack
+<https://developer.android.com/reference/android/media/AudioTrack>`__ and `AudioRecord
+<https://developer.android.com/reference/android/media/AudioRecord>`__ through JNI. It
+records with the VOICE_COMMUNICATION input source by default, which the application can
+change with :cpp:any:`PJMEDIA_AUD_DEV_CAP_INPUT_SOURCE`. It was donated by Regis Montoya
+from his CSIPSimple project.
+
+- Macro: ``PJMEDIA_AUDIO_DEV_HAS_ANDROID_JNI``, on by default on Android. With CMake,
+  ``PJMEDIA_WITH_AUDIODEV_JNI`` is on for Android.
+- When Oboe is enabled, its devices come first, so they become the default.
 
 
 .. _oboe:
 
 Android Oboe
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-From `Oboe GitHub page <https://github.com/google/oboe>`__: *"Oboe is a 
-C++ library which makes it easy to build high-performance audio apps on 
-Android"*. PJMEDIA support Oboe audio capture and playback device.
+~~~~~~~~~~~~
 
-- Integration instructions: see https://github.com/pjsip/pjproject/pull/2707
+A backend for Android on Google's `Oboe <https://github.com/google/oboe>`__ library,
+which uses AAudio or OpenSL ES, for low latency (:pr:`2707`).
+
+- Macro: ``PJMEDIA_AUDIO_DEV_HAS_OBOE``, default 0. With the GNU build, give the Oboe
+  directory to ``./configure-android --with-oboe=DIR``; see
+  :doc:`/get-started/android/build_gnu`. With CMake, ``PJMEDIA_WITH_AUDIODEV_OBOE`` is on
+  for Android when C++ is enabled and Oboe is found.
+- ``PJMEDIA_OBOE_USE_LOWLATENCY`` (default 1) requests Oboe's low latency mode.
+- The device list needs the Java class ``org.pjsip.PjAudioDevInfo``, in
+  :sourcedir:`pjmedia/src/pjmedia-audiodev/android`, in the application.
 
 
-.. _bdsound:
+.. _opensl:
 
-bdIMAD by BdSound
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Android OpenSL ES
+~~~~~~~~~~~~~~~~~
 
-bdIMAD (BdSound IMproved Audio Device) is bdSound advanced audio device for 
-PJSIP, supporting advanced speech processing features such as Full Duplex Acoustic Echo 
-Cancellation, Noise Reduction, Automatic Level Control, Loudness Manager, 
-Adaptive Comfort Noise)
+A backend for Android on OpenSL ES.
 
-This driver supports Windows, Mac OS X, Linux, Embedded Linux, Windows Embedded,
-iOS, and Android. Please see http://www.bdsound.com/support/category/bdimad/ for most 
-up to to date information and instructions on how to use it.
+- Macro: ``PJMEDIA_AUDIO_DEV_HAS_OPENSL``, default 0: declare it in
+  :ref:`config_site.h` to enable it. With CMake, set ``PJMEDIA_WITH_AUDIODEV_OPENSL`` (off
+  by default).
+- :ref:`oboe` and :ref:`jnisound` are the usual choices on Android.
+
 
 .. _coreaudio:
 
-CoreAudio (Mac OS X and iPhone)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+CoreAudio (macOS and iOS)
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
-TBD.
+The backend for macOS and iOS, on CoreAudio.
+
+- Macro: ``PJMEDIA_AUDIO_DEV_HAS_COREAUDIO``. ``configure`` enables it on macOS, and
+  ``configure-iphone`` builds it for iOS, where the macro comes from the iOS settings of
+  ``config_site_sample.h``. With CMake, ``PJMEDIA_WITH_AUDIODEV_COREAUDIO`` is on for
+  Apple targets.
+- On macOS, it lists every CoreAudio device. On iOS, it has one device, "iPhone IO
+  device", and supports the output route: loudspeaker, earpiece or Bluetooth.
+- It supports the system's echo cancellation (:cpp:any:`PJMEDIA_AUD_DEV_CAP_EC`), with
+  the voice processing unit; on macOS only with the default devices.
+- On iOS, the application sets up the audio session itself (as for CallKit).
+- From PJSIP 2.18, on macOS 14 and iOS 17 or later, ``PJMEDIA_AUDIO_DEV_COREAUDIO_ADVANCED_DUCKING``
+  and ``PJMEDIA_AUDIO_DEV_COREAUDIO_DUCKING_LEVEL`` control how other audio is ducked
+  during a call.
+
 
 .. _wmme:
 
-WMME (Windows and Windows Mobile devices)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+WMME (Windows)
+~~~~~~~~~~~~~~
 
-WMME is Windows Multimedia API that is available in every Windows operating systems.
-PJMEDIA has native support for WMME audio device.
+The default backend for Windows desktop, on the Windows Multimedia API (waveIn and
+waveOut). Its first device, "Wave mapper", follows the system's default device.
 
-To enable WMME suport, add this to your ``config_site.h``:
-
-.. code-block:: c
-
-   #define PJMEDIA_AUDIO_DEV_HAS_WMME  1
-
-
-And rebuild the Visual Studio project.
+- Macro: ``PJMEDIA_AUDIO_DEV_HAS_WMME``, on by default on Windows, except UWP and Windows
+  Phone. With CMake, ``PJMEDIA_WITH_AUDIODEV_WMME`` is on for Windows.
+- It supports encoded G.711 (:cpp:any:`PJMEDIA_AUD_DEV_CAP_EXT_FORMAT`).
 
 
 .. _wasapi:
 
-WASAPI (Windows Audio Session API)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-WASAPI is the Windows Audio Session API. To enable WASAPI support, add this to your
-``config_site.h``:
+WASAPI (Windows)
+~~~~~~~~~~~~~~~~
+
+Backends on the Windows Audio Session API, in two implementations:
+
+- **UWP and Windows Phone 8:** the only backend there, on by default, built from the
+  Visual Studio projects.
+- **Windows desktop:** an experimental backend with a lower latency than WMME, off by
+  default (PJSIP 2.18). Its devices come after the WMME ones, the first named "Wave
+  mapper" with the driver name "WASAPI". It stays on the endpoints it opened: when an
+  endpoint disappears, or a direction moves no data for 3 seconds, it stops the stream
+  and publishes ``PJMEDIA_EVENT_AUD_DEV_ERROR``. ``PJMEDIA_WASAPI_DEV_USE_RAW_MODE``
+  (default 0, Windows 8.1 or later) bypasses the endpoint's audio effects.
+  :cpp:any:`pjmedia_wasapi_get_endpoint()` gives a device's endpoint ID, see
+  :doc:`WASAPI Audio Device </api/generated/pjmedia/group/group__PJMED__AUDDEV__WASAPI>`.
+
+To enable the desktop backend, declare this in :ref:`config_site.h` and rebuild:
 
 .. code-block:: c
 
    #define PJMEDIA_AUDIO_DEV_HAS_WASAPI  1
 
-And rebuild the Visual Studio project. With CMake, configure with
-``-DPJMEDIA_WITH_AUDIODEV_WASAPI=ON`` instead, see :doc:`/get-started/windows/build_cmake`.
+With CMake, configure with ``-DPJMEDIA_WITH_AUDIODEV_WASAPI=ON`` instead (it needs C++),
+see :doc:`/get-started/windows/build_cmake`.
 
-
-No longer supported devices:
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. _portaudio:
 
-
 PortAudio
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~
 
-PortAudio (PA) is a open source portable audio device abstraction by http://portaudio.com/.  
-It supports Windows, Macintosh OS X, and Unix (OSS/ALSA). Since PJMEDIA already supports
-native many audio devices in platforms that PA supports, we no longer actively
-maintain PortAudio support.
+A backend on `PortAudio <http://portaudio.com/>`__, the portable audio library, for
+Windows, macOS and Unix. PJSIP has native backends on these platforms, so PortAudio is
+optional and off by default (``PJMEDIA_AUDIO_DEV_HAS_PORTAUDIO``, default 0).
 
-Follow these guides below to enable PA support in PJMEDIA:
-
-#. Download and build PortAudio for your platform
-#. For Mac OS/Linux/Unix, run ``configure`` with ``--with-external-pa`` option. This should
-   pick up PortAudio headers and libs in standard locations. If PA is not in
-   standard locations, you need to set ``CFLAGS`` and ``LDFLAGS`` accordingly:
+#. Download and build PortAudio for your platform.
+#. **GNU build:** run ``configure`` with ``--with-external-pa``. It finds the PortAudio
+   headers and libraries in the standard locations; otherwise set ``CFLAGS`` and
+   ``LDFLAGS``. It replaces ALSA on Linux, and WMME on Windows.
 
    .. code-block:: shell
 
      $ ./configure --with-external-pa
      $ make
 
-#. For Windows:
+#. **CMake:** configure with ``-DPJMEDIA_WITH_AUDIODEV_PORTAUDIO=ON``.
+#. **Visual Studio:**
 
-   #. Make sure PA headers and libs are in standard location. If not, modify 
-      ``pjmedia-audiodev`` Visual Studio project and set header and library directories
-      as appropriate.
-   #. Add this to your ``config_site.h``:
+   #. Add the PortAudio include and library directories to the ``pjmedia_audiodev``
+      project, if they are not in the standard locations, and add the PortAudio library
+      to the application.
+   #. Add this to your :ref:`config_site.h`, and rebuild:
 
       .. code-block:: c
 
          #define PJMEDIA_AUDIO_DEV_HAS_PORTAUDIO 1
 
 
-   #. Rebuild the workspace
+.. _bdsound:
 
-Blackberry BB10
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-See https://trac.pjsip.org/repos/wiki/Getting-Started/BB10
+bdIMAD by bdSound
+~~~~~~~~~~~~~~~~~
+
+bdIMAD (bdSound IMproved Audio Device) is bdSound's audio device for PJSIP, with its own
+speech processing: full duplex acoustic echo cancellation, noise reduction, automatic
+level control, loudness management and adaptive comfort noise. It supports the device's
+echo cancellation, volume and output route capabilities. See https://www.bdsound.com/ for
+the library and its platforms.
+
+- Macro: ``PJMEDIA_AUDIO_DEV_HAS_BDIMAD``, default 0: declare it in :ref:`config_site.h`.
+  There is no ``configure`` or CMake option.
+- PJSIP includes the bdIMAD header (:sourcedir:`third_party/bdsound`); the library comes
+  from bdSound and is linked by the application.
 
 
-Nokia APS/VAS
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-See https://trac.pjsip.org/repos/wiki/APS
+.. _null_audio:
+
+Null audio device
+~~~~~~~~~~~~~~~~~
+
+A device ("null device") that does nothing: it opens and starts, but never captures or
+plays, and provides no clock. It is for builds without a sound device, such as the Zephyr
+port.
+
+- Macro: ``PJMEDIA_AUDIO_DEV_HAS_NULL_AUDIO``, default 0. With CMake, set
+  ``PJMEDIA_WITH_AUDIODEV_NULL`` (off by default).
+- It is not the same as PJSUA-LIB's null sound device
+  (:cpp:any:`pjsua_set_null_snd_dev()`, pjsua's ``--null-audio``), which runs the
+  conference bridge from a master port instead of a sound device.
 
 
-Symbian MMF
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-See https://trac.pjsip.org/repos/wiki/Getting-Started/Symbian
+No longer supported
+-------------------
 
+The source still has backends for platforms that PJSIP no longer supports, off by
+default: BlackBerry BB10 (``PJMEDIA_AUDIO_DEV_HAS_BB10``), and for Symbian, the Nokia
+Audio Proxy Server (APS), Nokia VoIP Audio Services (VAS) and the multimedia framework
+(MMF). An adapter for implementations of the old sound device API
+(``PJMEDIA_AUDIO_DEV_HAS_LEGACY_DEVICE``) is also kept.

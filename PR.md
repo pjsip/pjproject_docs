@@ -97,6 +97,14 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   STUN encode and decode example), API groups (was `ref`, redirected) and samples (now
   with the TURN client and server). The NAT introduction cites the current STUN, TURN
   and ICE RFCs.
+- **PJMEDIA reference:** the same layout: index, key concepts and features (ports and
+  the clock, the conference bridge, streams and SDP, transports, codecs, devices, audio
+  processing, where PJSUA-LIB uses each part), using PJMEDIA (a tone generator and G.711
+  example), API groups (was `pjmedia`, redirected) for all four libraries, and samples
+  (now every PJMEDIA sample). The codec, audio device and video device pages are checked
+  against the source: what is built by default, the macros, `configure` and CMake
+  options, and the backends that were missing (null devices, desktop WASAPI,
+  VideoToolbox).
 - **Porting** (`guides/porting/`), a new Guides section, written from the Zephyr port:
   Porting PJLIB (the platform layer, build systems, sizing, testing) and Porting beyond
   PJLIB (the sound device, video, codecs). Linked from Target and build platforms.
@@ -105,11 +113,11 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## To do
 
-- [ ] Reference (with its content, first in the content phase): PJLIB, PJLIB-UTIL and PJNATH done,
+- [ ] Reference (with its content, first in the content phase): PJLIB, PJLIB-UTIL, PJNATH and PJMEDIA done,
       with pjproject's Doxygen fixes in a separate pjproject pull request.
 - [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and
-      fix the 64 known broken API references.
+      fix the 49 known broken API references.
 - [ ] The sync process: triage of pjproject's merged pull requests and releases,
       its state in `sync/`, and an agent skill that runs it.
 - [ ] Build the branch on RTD; test on Windows and macOS.

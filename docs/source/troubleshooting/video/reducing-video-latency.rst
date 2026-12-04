@@ -11,7 +11,7 @@ network RTT, jitter buffer fill, decoder processing, and renderer
 present. Each can be tuned, with diminishing returns and trade-offs.
 
 #. **Lower the jitter buffer floor.** The compile-time tunable
-   :cpp:any:`PJMEDIA_VID_STREAM_DECODE_MIN_DELAY_MSEC` (default
+   :c:macro:`PJMEDIA_VID_STREAM_DECODE_MIN_DELAY_MSEC` (default
    ``100`` ms in ``pjmedia/config.h``) sets the minimum wait the
    decoder applies before declaring frames present. Reducing it
    lowers latency at the cost of being less tolerant of network

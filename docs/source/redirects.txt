@@ -118,3 +118,4 @@ api/pjnath/ref                                     api/pjnath/api-groups
 # 2026-12: PJNATH Doxygen pages removed from pjproject; their content is on these pages
 api/generated/pjnath/group/group__nat__intro       guides/network/nat-traversal-introduction
 api/generated/pjnath/group/group__samples__page    api/pjnath/samples
+api/pjmedia/pjmedia                                api/pjmedia/api-groups

@@ -1,8 +1,9 @@
 
 .. comment: 
 
-   This file is shared by both the Features (Datasheet) page and PJMEDIA API
-   reference page.
+   This file is included by the Supported Codecs overview page
+   (overview/features_codec.rst). The PJMEDIA-Codec reference page does not
+   include it: its headings would nest the codec sections under "Video Codecs".
 
 
 Audio Codecs
@@ -19,7 +20,7 @@ Audio Codecs
 - :ref:`ipp` (G.722.1, G.723.1, G.726, G.728, G.729, AMR, and AMR-WB)
 - :ref:`l16`
 - :ref:`lyra`
-- :any:`/guides/third-party/opencore-amr`
+- :ref:`opencore_amr`
 - :ref:`opus`
 - :ref:`passthrough`
 - :ref:`silk`

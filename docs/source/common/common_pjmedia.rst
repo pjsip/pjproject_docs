@@ -1,8 +1,8 @@
 
 .. comment: 
 
-   This file is shared by both the Features (Datasheet) page and PJMEDIA API
-   reference page.
+   This file is included by the Features (Datasheet) page,
+   overview/features_media.rst.
 
 
 Core

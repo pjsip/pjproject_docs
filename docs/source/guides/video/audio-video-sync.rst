@@ -123,9 +123,9 @@ presented frames. The lag is computed from two inputs:
 When media drift, the synchronizer prefers to **speed up the lagging
 media** rather than slow down the leading one (no extra buffering is
 added). It tries this for up to
-:cpp:any:`PJMEDIA_AVSYNC_MAX_SPEEDUP_REQ_CNT` requests
+:c:macro:`PJMEDIA_AVSYNC_MAX_SPEEDUP_REQ_CNT` requests
 (default **10**). If after that the lag still exceeds
-:cpp:any:`PJMEDIA_AVSYNC_MAX_TOLERABLE_LAG_MSEC` (default **45 ms**),
+:c:macro:`PJMEDIA_AVSYNC_MAX_TOLERABLE_LAG_MSEC` (default **45 ms**),
 it switches to **slowing down the leading media** to let the laggard
 catch up.
 

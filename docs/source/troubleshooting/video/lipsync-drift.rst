@@ -30,13 +30,13 @@ do its job. Things to check:
    compile-time tunables in ``pjmedia/config.h`` shape the
    synchronizer:
 
-   - :cpp:any:`PJMEDIA_AVSYNC_MAX_TOLERABLE_LAG_MSEC` (default
+   - :c:macro:`PJMEDIA_AVSYNC_MAX_TOLERABLE_LAG_MSEC` (default
      ``45`` ms) — once lag exceeds this and speed-up requests have
      not closed the gap, the synchronizer slows down the leading
      media. Raise this if your deployment legitimately runs with
      larger jitter (e.g. a flaky mobile link with a generous
      jitter buffer) and the synchronizer is fighting it.
-   - :cpp:any:`PJMEDIA_AVSYNC_MAX_SPEEDUP_REQ_CNT` (default ``10``)
+   - :c:macro:`PJMEDIA_AVSYNC_MAX_SPEEDUP_REQ_CNT` (default ``10``)
      — number of speed-up requests tried before switching to
      slow-down on the leading media. Lower if you want it to fall
      back to slow-down faster.
