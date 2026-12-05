@@ -62,7 +62,7 @@ TCP / TLS
 
 The pin is a reference to a specific
 :cpp:any:`pjsip_transport` instance held in the account's transport
-selector (:c:macro:`PJSIP_TPSELECTOR_TRANSPORT`). All subsequent
+selector (:cpp:any:`PJSIP_TPSELECTOR_TRANSPORT`). All subsequent
 account-originated requests — REGISTER refresh, outgoing INVITE,
 SUBSCRIBE, etc. — route through that exact transport. Because TLS
 trust is asserted at handshake, this also skips the per-request

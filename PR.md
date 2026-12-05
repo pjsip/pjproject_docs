@@ -105,6 +105,12 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   against the source: what is built by default, the macros, `configure` and CMake
   options, and the backends that were missing (null devices, desktop WASAPI,
   VideoToolbox).
+- **PJSIP reference:** the same layout: index, key concepts and features (the endpoint,
+  modules, messages, transports and server resolution, transactions, dialogs,
+  authentication, the INVITE session, events and presence, where PJSUA-LIB uses each),
+  using PJSIP (an OPTIONS request sent to itself through the transaction layer), API
+  groups (was `ref`, redirected) for the three libraries, and samples (`embedded_ua.c`
+  added).
 - **Porting** (`guides/porting/`), a new Guides section, written from the Zephyr port:
   Porting PJLIB (the platform layer, build systems, sizing, testing) and Porting beyond
   PJLIB (the sound device, video, codecs). Linked from Target and build platforms.
@@ -113,11 +119,11 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## To do
 
-- [ ] Reference (with its content, first in the content phase): PJLIB, PJLIB-UTIL, PJNATH and PJMEDIA done,
+- [ ] Reference (with its content, first in the content phase): PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA and PJSIP done,
       with pjproject's Doxygen fixes in a separate pjproject pull request.
 - [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and
-      fix the 49 known broken API references.
+      fix the 47 known broken API references.
 - [ ] The sync process: triage of pjproject's merged pull requests and releases,
       its state in `sync/`, and an agent skill that runs it.
 - [ ] Build the branch on RTD; test on Windows and macOS.

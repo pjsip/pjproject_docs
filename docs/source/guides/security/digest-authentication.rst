@@ -75,7 +75,7 @@ current build, use:
 
 .. code-block:: c
 
-   if (pjsip_auth_is_digest_algorithm_supported(PJSIP_AUTH_ALGORITHM_SHA256)) {
+   if (pjsip_auth_is_algorithm_supported(PJSIP_AUTH_ALGORITHM_SHA256)) {
        /* SHA-256 is available */
    }
 
@@ -225,7 +225,7 @@ Helper APIs
   name, OpenSSL name, digest length, hex length).
 - :cpp:any:`pjsip_auth_get_algorithm_by_iana_name()` — same lookup
   by header value (e.g. ``"SHA-256"``).
-- :cpp:any:`pjsip_auth_is_digest_algorithm_supported()` —
+- :cpp:any:`pjsip_auth_is_algorithm_supported()` —
   runtime check; returns ``PJ_FALSE`` for SHA-256 / SHA-512-256
   if the build has no OpenSSL.
 

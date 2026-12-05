@@ -119,3 +119,4 @@ api/pjnath/ref                                     api/pjnath/api-groups
 api/generated/pjnath/group/group__nat__intro       guides/network/nat-traversal-introduction
 api/generated/pjnath/group/group__samples__page    api/pjnath/samples
 api/pjmedia/pjmedia                                api/pjmedia/api-groups
+api/pjsip/ref                                      api/pjsip/api-groups
