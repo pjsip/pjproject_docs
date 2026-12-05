@@ -1,32 +1,44 @@
 PJSUA-LIB Samples
-------------------
+-----------------
+
+The applications built on PJSUA-LIB, in :sourcedir:`pjsip-apps/src`. For the samples on
+the lower layers, see :doc:`/api/pjsip/samples` and :doc:`/api/pjmedia/samples`.
+
 .. list-table::
    :header-rows: 1
 
    * - Sample
      - Library(s)
      - Description
-   * - `simple_pjsua.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/simple_pjsua.c>`_
+   * - :source:`simple_pjsua.c <pjsip-apps/src/samples/simple_pjsua.c>`
      - PJSUA-LIB
-     - This small app (~200 LoC) is a fully functional SIP user agent, supporting 
-       registration and audio call (P.S. you need to modify credentials in the source code to
-       register). Use this sample to study the general pattern and flow of PJSUA-LIB.
-   * - :doc:`/samples/pjsua`
+     - A small but complete SIP user agent, in about 300 lines: it registers, makes a
+       call to the URL given on the command line, answers incoming calls, and connects
+       the audio to the sound device. Edit the account settings in the source to
+       register. The best place to start, to see the pattern of a PJSUA-LIB
+       application; it also runs on Zephyr RTOS (see :doc:`/get-started/zephyr/index`).
+   * - :doc:`pjsua </samples/pjsua>` (:sourcedir:`pjsip-apps/src/pjsua`)
      - PJSUA-LIB
-     - This is the reference implementation of PJSIP, demonstrating everything that PJSIP
-       has to offer. We use this for any testing and for actual communications as well.
-   * - `pjsystest <https://github.com/pjsip/pjproject/tree/master/pjsip-apps/src/pjsystest/>`_
+     - The reference application of PJSIP: a console user agent that uses nearly every
+       feature of PJSUA-LIB, with a command line interface. Used for testing and for
+       real calls.
+   * - :sourcedir:`pjsystest <pjsip-apps/src/pjsystest>`
      - PJSUA-LIB
-     - Perform series of tests to detect problems and measure the performance of the system,
-       especially the audio subsystem, such as playback test, recording test, measuring audio 
-       device performance such as bursts, latency, and drifts, AEC performance, as well as
-       displaying basic audio system information.
-
-       See :any:`/troubleshooting/audio/checks/pjsystest`
-   * - `vidgui <https://github.com/pjsip/pjproject/tree/master/pjsip-apps/src/vidgui/>`_
+     - Tests the system for audio problems and measures its performance: playback and
+       recording, sound device latency, bursts and clock drift, and the echo
+       canceller, and shows the audio system's information. See
+       :doc:`/troubleshooting/audio/checks/pjsystest`. :sourcedir:`ipjsystest
+       <pjsip-apps/src/ipjsystest>` is its iOS app.
+   * - :sourcedir:`vidgui <pjsip-apps/src/vidgui>`
      - PJSUA-LIB
-     - GUI user agent supporting video. Requires Qt toolkit.
-
-
-
-
+     - A user agent with a graphical interface and video, written with the Qt toolkit.
+   * - :sourcedir:`3rdparty_media_sample <pjsip-apps/src/3rdparty_media_sample>`
+     - PJSUA-LIB
+     - Builds the pjsua application with PJSUA-LIB's media replaced by another media
+       stack (:c:macro:`PJSUA_MEDIA_HAS_PJMEDIA` set to 0): skeletons of the audio,
+       video and text media functions to fill in. See
+       :doc:`/guides/media/third-party-media-stack`.
+   * - :sourcedir:`rust <pjsip-apps/src/rust>`
+     - PJSUA-LIB
+     - Rust bindings for PJSUA-LIB, generated with bindgen, and a demo application that
+       adds an account and answers incoming calls (:pr:`3275`).

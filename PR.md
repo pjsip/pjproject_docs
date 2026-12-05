@@ -111,6 +111,11 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
   using PJSIP (an OPTIONS request sent to itself through the transaction layer), API
   groups (was `ref`, redirected) for the three libraries, and samples (`embedded_ua.c`
   added).
+- **PJSUA-LIB reference:** the same layout: index, key concepts and features (the
+  lifecycle, IDs, callbacks and threads, accounts, calls, media through the conference
+  bridge, presence, NAT and security), using PJSUA-LIB (a call to itself with the null
+  sound device), API groups (was `ref`, redirected) with the main structures and
+  functions of each group, and samples (third-party media, Rust, `ipjsystest` added).
 - **Porting** (`guides/porting/`), a new Guides section, written from the Zephyr port:
   Porting PJLIB (the platform layer, build systems, sizing, testing) and Porting beyond
   PJLIB (the sound device, video, codecs). Linked from Target and build platforms.
@@ -119,7 +124,7 @@ Zephyr RTOS guide, and the writing rules for people, search engines and LLMs.
 
 ## To do
 
-- [ ] Reference (with its content, first in the content phase): PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA and PJSIP done,
+- [ ] Reference (with its content, first in the content phase): PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA, PJSIP and PJSUA-LIB done,
       with pjproject's Doxygen fixes in a separate pjproject pull request.
 - [ ] Write the placeholder pages (listed in `OVERHAUL.md`).
 - [ ] Re-check every page against the pjproject source at the pinned commit, and

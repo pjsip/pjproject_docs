@@ -120,3 +120,4 @@ api/generated/pjnath/group/group__nat__intro       guides/network/nat-traversal-
 api/generated/pjnath/group/group__samples__page    api/pjnath/samples
 api/pjmedia/pjmedia                                api/pjmedia/api-groups
 api/pjsip/ref                                      api/pjsip/api-groups
+api/pjsua-lib/ref                                  api/pjsua-lib/api-groups

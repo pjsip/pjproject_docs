@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference, PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA and PJSIP done |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference, PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA, PJSIP and PJSUA-LIB done |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -98,7 +98,8 @@ after the maintainer confirms. For each library:
 | PJNATH | done: Doxygen fixes (warnings 38 to 0), `doc_mainpage.h`, `doc_samples.h`, `doc_nat.h` and unused images removed; `api/pjnath/` split into index, features, using (STUN example), API groups (was `ref`, redirected) and samples; NAT introduction updated (STUN, TURN and ICE RFCs). When the pin moves past this, remove `('pjnath', 'group__nat__intro.xml')` from `SANITIZE_XML_FILES` in `conf.py` |
 | PJMEDIA | done: Doxygen fixes (warnings 39 to 0): API hidden by feature `#if` blocks and 39 functions in no group now shown, the stream info members expanded (`INCLUDE_PATH`), about 130 public items documented, `doxygen.h`, the samples input and unused images removed; `api/pjmedia/` split into index, features, using (tone generator and G.711 example), API groups (was `pjmedia`, redirected), and the codec, audio device and video device pages, fact-checked against the source; samples completed. When the pin moves past this, remove `('pjmedia', 'group__PJMED__G7221__CODEC.xml')` from `SANITIZE_XML_FILES` in `conf.py` (the broken character in `g7221.h` is fixed) |
 | PJSIP | done: Doxygen fixes for `pjsip`, `pjsip-ua` and `pjsip-simple` (warnings 259 to 0; the PJSUA-LIB and PJSUA2 headers, in the same Doxygen run, are left for their rows): the PJSIP-SIMPLE error codes and functions below the end of their groups now shown, SIPREC under PJSIP-UA, internals hidden, the dialog-info and PIDF APIs documented, the endpoint overview corrected, `docs/doxygen.h` and its images removed, `EXCLUDE` patterns fixed; `api/pjsip/` split into index, features, using (an OPTIONS request to itself, through the transaction layer), API groups (was `ref`, redirected) and samples (`embedded_ua.c` added). Found, not fixed (code, not documentation): `pjsip_dlg_info_local_construct()` and `pjsip_dlg_info_remote_construct()` dereference a NULL name in `xml_init_node()`, so creating a dialog-info document crashes |
-| PJSUA-LIB, PJSUA2 | not started |
+| PJSUA-LIB | done: Doxygen fixes (warnings 4 to 0): the stream keep-alive members of `pjsua_acc_config` shown, the code samples of `pjsua.h` moved to the site (they could not compile; the media one had three bugs), the outdated top-level overview trimmed; `api/pjsua-lib/` split into index, features, using (a call to itself with the null sound device), API groups (was `ref`, redirected; the main structures and functions of each of the seven groups) and samples (the third-party media sample, the Rust binding and `ipjsystest` added) |
+| PJSUA2 | not started |
 
 ## Windows setup (tested 2026-12-02)
 
