@@ -11,8 +11,10 @@ operations to the object quite easily. But how can we get events/notifications
 from these classes? Each of the main classes above (except Media) will get their 
 events in the callback methods. So to handle these events, just derive a class 
 from the corresponding class (Endpoint, Call, Account, or Buddy) and implement/override 
-the relevant method (depending on which event you want to handle). More will be 
-explained in later sections.
+the relevant method (depending on which event you want to handle), such as
+:cpp:any:`pj::Account::onIncomingCall()`, :cpp:any:`pj::Call::onCallState()` or
+:cpp:any:`pj::Buddy::onBuddyState()`. Each callback gets a parameter object, such as
+:cpp:any:`pj::OnCallStateParam`. More will be explained in later sections.
 
 Error Handling
 --------------
@@ -20,8 +22,11 @@ We use exceptions as means to report error, as this would make the program flows
 more naturally. Operations which yield error will raise :cpp:class:`pj::Error` 
 exception. If you prefer to display the error in more structured manner, the 
 :cpp:class:`pj::Error` class has 
-several members to explain the error, such as the operation name that raised the 
-error, the error code, and the error message itself.
+several members to explain the error: the status code (``status``), the operation that
+raised the error (``title``), the error message (``reason``), and the source file and
+line where it was raised (``srcFile``, ``srcLine``). :cpp:any:`pj::Error::info()` gives
+all of them as one string. In the language bindings, :cpp:class:`pj::Error` becomes an
+exception of the language.
 
 Asynchronous Operations
 -----------------------
@@ -49,6 +54,22 @@ Often though, especially if you use PJSUA2 with high level languages such as
 Python, it is required to disable PJSUA2 internal worker threads by setting 
 :cpp:struct:`EpConfig.uaConfig.threadCnt <pj::EpConfig>` to 0, because Python 
 doesn't  like to be called by external thread (such as PJSIP's worker thread).
+The application then polls the library with :cpp:any:`pj::Endpoint::libHandleEvents()`
+from its main thread, and :cpp:any:`pj::UaConfig::mainThreadOnly` also moves the
+callbacks from other threads, such as the media threads, to it.
+
+A thread that the application creates itself must be registered with
+:cpp:any:`pj::Endpoint::libRegisterThread()` before it calls PJSUA2.
+
+
+Object Lifetime
+---------------
+The application creates the PJSUA2 objects and deletes them itself. A
+:cpp:any:`pj::Call` is no longer valid once :cpp:any:`pj::Call::onCallState()` reports it
+disconnected, so the usual place to delete it is in that callback (see
+:ref:`pjsua2_call_disconnection`). Deleting an account hangs up its calls, but does not
+delete their objects. In Java, Kotlin, C# and Python, do not leave the deletion to the
+garbage collector, as explained below.
 
 
 .. _gc_problems:

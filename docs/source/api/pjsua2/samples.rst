@@ -1,34 +1,52 @@
 PJSUA2 Samples
-------------------
+--------------
+
+The applications built on PJSUA2, in C++ and through the SWIG bindings, in
+:sourcedir:`pjsip-apps/src`. To build the bindings, see
+:doc:`/get-started/pjsua2-bindings/index`.
+
 .. list-table::
    :header-rows: 1
 
    * - Sample
      - Library(s)
      - Description
-   * - `pjsua2_demo.cpp <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/pjsua2_demo.cpp>`_
-     - PJSUA2
-     - Demonstrates basic usages of PJSUA2.
-   * - `pygui <https://github.com/pjsip/pjproject/tree/master/pjsip-apps/src/pygui>`_
+   * - :source:`pjsua2_hello_reg.cpp <pjsip-apps/src/samples/pjsua2_hello_reg.cpp>`
+     - PJSUA2 (C++)
+     - The smallest PJSUA2 program: it creates the endpoint and a UDP transport, and
+       registers an account to a SIP server. Edit the account settings in the source.
+   * - :source:`pjsua2_demo.cpp <pjsip-apps/src/samples/pjsua2_demo.cpp>`
+     - PJSUA2 (C++)
+     - Several small tests of PJSUA2, chosen in the source: saving and loading the
+       account and endpoint settings in JSON, a call, the WAV player and recorder, and
+       more.
+   * - :source:`test.py <pjsip-apps/src/swig/python/test.py>`
      - PJSUA2 (Python)
-     - Python GUI application supporting audio calls, presence, and instant messaging.
-   * - `confbot <https://github.com/pjsip/pjproject/tree/master/pjsip-apps/src/confbot>`_
+     - Tests of the Python binding, run after building it.
+   * - :sourcedir:`pygui <pjsip-apps/src/pygui>`
      - PJSUA2 (Python)
-     - Simple audio conference and chatroom server
-   * - :source:`Android Java Pjsua2 <pjsip-apps/src/swig/java/android>`
-     - PJSUA2 (Android, Java)
-     - Java GUI application supporting audio/video calls. See :doc:`/get-started/android/java-sip-client`.
-   * - :source:`Android Kotlin Pjsua2 <pjsip-apps/src/swig/java/android>`
-     - PJSUA2 (Android, Kotlin)
-     - Kotlin GUI application supporting audio/video calls. See :doc:`/get-started/android/java-sip-client`.
-   * - `Java sample <https://github.com/pjsip/pjproject/tree/master/pjsip-apps/src/swig/java>`_
-     - PJSUA2 (SWIG, Java)
-     - This requires the Java SWIG module. After building the SWIG module, run ``make test`` 
-       from this directory to run the app.
-   * - `iOS Swift sample <https://github.com/pjsip/pjproject/tree/master/pjsip-apps/src/pjsua2/ios-swift-pjsua2>`_
+     - A user agent with a graphical interface, in Python with Tkinter: accounts, audio
+       calls, presence and instant messaging.
+   * - :sourcedir:`Java samples <pjsip-apps/src/swig/java>`
+     - PJSUA2 (Java)
+     - ``test.java`` and ``sample.java``, console programs run with ``make test`` after
+       building the Java binding, and ``sample2.java``, a JavaFX application.
+   * - :sourcedir:`Android app <pjsip-apps/src/swig/java/android>`
+     - PJSUA2 (Android, Java and Kotlin)
+     - A user agent with audio and video calls, in Java (``app``) and in Kotlin
+       (``app-kotlin``). See :doc:`/get-started/android/java-sip-client`.
+   * - :sourcedir:`iOS Swift app <pjsip-apps/src/pjsua2/ios-swift-pjsua2>`
      - PJSUA2 (iOS, Swift)
-     - Simple iOS app to make an audio and video call.
-   * - `Xamarin sample <https://github.com/pjsip/pjproject/tree/master/pjsip-apps/src/swig/csharp/pjsua2xamarin>`_
-     - PJSUA2 (iOS and Android, C#)
-     - Simple Xamarin app to make an audio and video call.
-
+     - A simple app that makes audio and video calls.
+   * - :source:`sample.cs <pjsip-apps/src/swig/csharp/sample.cs>`,
+       :sourcedir:`SimplePjsua2CS <pjsip-apps/src/swig/csharp/sample>`
+     - PJSUA2 (C#)
+     - A console program and a Windows Forms application using the C# binding.
+   * - :sourcedir:`pjsua2maui <pjsip-apps/src/swig/csharp/pjsua2maui>`
+     - PJSUA2 (C#, .NET MAUI)
+     - A .NET MAUI app for Android and iOS that makes audio and video calls (:pr:`4078`).
+       It replaces the Xamarin app.
+   * - :sourcedir:`pjsua2xamarin <pjsip-apps/src/swig/csharp/pjsua2xamarin>`
+     - PJSUA2 (C#, Xamarin)
+     - The older Xamarin version of the app above. Xamarin is no longer supported by
+       Microsoft; use the .NET MAUI app.

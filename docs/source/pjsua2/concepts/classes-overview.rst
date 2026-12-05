@@ -36,3 +36,13 @@ on hold, transfer the call, etc.
 This class represents a remote buddy (a person, or a SIP endpoint). You can 
 subscribe to presence status of a buddy to know whether the buddy is 
 online/offline/etc., and you can send and receive instant messages to/from the buddy.
+
+
+PJSUA2 and PJSUA-LIB
+--------------------
+PJSUA2 is a thin layer over :doc:`PJSUA-LIB </api/pjsua-lib/index>`, PJSIP's C API: an
+:cpp:any:`pj::Account` is a PJSUA-LIB account, a :cpp:any:`pj::Call` a PJSUA-LIB call,
+and the settings classes convert to and from PJSUA-LIB's structures. What
+:doc:`/api/pjsua-lib/features` says about the library, its limits and its media applies
+to PJSUA2 too. A C++ application can also call PJSUA-LIB's C API, for example with the
+ID of a call from :cpp:any:`pj::Call::getId()`.

@@ -121,3 +121,4 @@ api/generated/pjnath/group/group__samples__page    api/pjnath/samples
 api/pjmedia/pjmedia                                api/pjmedia/api-groups
 api/pjsip/ref                                      api/pjsip/api-groups
 api/pjsua-lib/ref                                  api/pjsua-lib/api-groups
+api/pjsua2/ref                                     api/pjsua2/api-groups

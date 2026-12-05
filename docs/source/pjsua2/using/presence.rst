@@ -96,8 +96,8 @@ Incoming IM and typing indication received outside the scope of a call will be r
 
 .. tip::
 
-    Use :cpp:func:`pj::Account::findBuddy()` and :cpp:func:`pj::Account::findBuddy2()` to match
-    incoming IM and typing indication to a buddy in the account's buddy list.
+    Use :cpp:func:`pj::Account::findBuddy2()` to match incoming IM and typing indication to a
+    buddy in the account's buddy list.
 
 .. note::
 
