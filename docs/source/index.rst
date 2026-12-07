@@ -54,6 +54,7 @@ PJSIP Project Online Documentation
    :caption: PJSUA2 Guide
 
    Introduction <pjsua2/intro>
+   Features <pjsua2/features>
    Getting started <pjsua2/getting-started/index>
    Concepts <pjsua2/concepts/index>
    Endpoint and transports <pjsua2/using/endpoint>

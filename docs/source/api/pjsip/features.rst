@@ -141,8 +141,8 @@ Authentication
 The :doc:`client authentication session
 </api/generated/pjsip/group/group__PJSIP__AUTH__API>` (:cpp:any:`pjsip_auth_clt_sess`)
 answers 401 and 407 challenges with the application's credentials: digest with MD5,
-SHA-256 or SHA-512/256 (the SHA algorithms since 2.15, :pr:`4118`; see
-:doc:`/guides/security/digest-authentication`), and :doc:`Digest AKAv1 and AKAv2
+SHA-256 or SHA-512/256 (SHA-256 since 2.12, :pr:`2753`, and full SHA-256 and SHA-512/256
+support since 2.15, :pr:`4118`; see :doc:`/guides/security/digest-authentication`), and :doc:`Digest AKAv1 and AKAv2
 </api/generated/pjsip/group/group__PJSIP__AUTH__AKA__API>`
 (:c:macro:`PJSIP_HAS_DIGEST_AKA_AUTH`, off by default). Since 2.17, an application can
 also answer challenges :doc:`asynchronously

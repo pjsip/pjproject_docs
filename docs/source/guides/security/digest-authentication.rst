@@ -38,9 +38,9 @@ headers.
 
 MD5 has been the historical default and remains widely supported,
 but it is cryptographically weak and many modern SIP servers now
-mandate SHA-256 (or stronger) for compliance reasons. SHA-256 and
-SHA-512/256 support landed in PJSIP 2.15
-(:pr:`4118`).
+mandate SHA-256 (or stronger) for compliance reasons. PJSIP's client
+has supported SHA-256 since 2.12 (:pr:`2753`); full SHA-256 and
+SHA-512/256 support landed in PJSIP 2.15 (:pr:`4118`).
 
 This page covers how to select the digest algorithm on both the
 client (UA) and server (UAS / proxy) side, build prerequisites, and

@@ -66,9 +66,16 @@ Object Lifetime
 ---------------
 The application creates the PJSUA2 objects and deletes them itself. A
 :cpp:any:`pj::Call` is no longer valid once :cpp:any:`pj::Call::onCallState()` reports it
-disconnected, so the usual place to delete it is in that callback (see
-:ref:`pjsua2_call_disconnection`). Deleting an account hangs up its calls, but does not
-delete their objects. In Java, Kotlin, C# and Python, do not leave the deletion to the
+disconnected, so in C++ and Python the usual place to delete it is in that callback (see
+:ref:`pjsua2_call_disconnection`); in Java, Kotlin and C#, remove it from the
+application's list there and delete it later, outside the callback. Deleting an account
+hangs up its calls, but does not delete their objects.
+
+At shutdown, call :cpp:any:`pj::Endpoint::libDestroy()` before deleting the accounts if
+calls may still be running: a call that was just hung up is freed only when its BYE
+transaction completes, and libDestroy() ends it. Delete call objects while the library
+is running, before libDestroy(). The programs in :doc:`/pjsua2/getting-started/index`
+follow this order. In Java, Kotlin, C# and Python, do not leave the deletion to the
 garbage collector, as explained below.
 
 

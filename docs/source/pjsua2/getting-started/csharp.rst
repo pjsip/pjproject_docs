@@ -1,15 +1,301 @@
-Using PJSUA2 in C# (.NET and MAUI)
-==================================
+Getting Started with PJSUA2 in C#
+=================================
 
-This page shows a first PJSUA2 program in C#. To build the C# binding, see
-:doc:`/get-started/pjsua2-bindings/csharp`.
+PJSUA2's C# binding is generated with SWIG from the C++ API: a C# application uses the
+same classes and methods as the C++ one, with the fields as properties. It is used in
+.NET applications, and in .NET MAUI apps for Android and iOS. This page links to the
+instructions for building the binding, and shows a first PJSUA2 program in C#, how to
+register with a SIP server, and what is specific to C#.
 
-.. PLACEHOLDER: to be written
+.. contents:: Table of Contents
+    :depth: 2
 
-.. note::
 
-   **To be written.** This page will cover:
+Building the C# binding
+-----------------------
 
-   - a first program (Hello World) in C#
-   - C# specifics: garbage collection, threads, disposing of objects
-   - the .NET MAUI sample in :sourcedir:`pjsip-apps/src/swig/csharp/pjsua2maui`
+To build the C# binding, see :doc:`/get-started/pjsua2-bindings/csharp`.
+
+
+A first program
+---------------
+
+This is the PJSUA2 program in C#: it creates the library, a UDP transport and an account
+with the transport's address, calls that address, answers the call, talks for one second
+and hangs up. It uses the default sound device and needs no SIP server.
+
+.. code-block:: c#
+
+   using System;
+   using System.Collections.Concurrent;
+   using System.Threading;
+   using pjsua2;
+
+   class MyCall : Call
+   {
+       public static volatile int Confirmed = 0;
+       public static volatile int Disconnected = 0;
+
+       public MyCall(Account acc, int callId = -1) : base(acc, callId)
+       {
+       }
+
+       public override void onCallState(OnCallStateParam prm)
+       {
+           CallInfo ci = getInfo();
+           bool outgoing = (ci.role == pjsip_role_e.PJSIP_ROLE_UAC);
+
+           Console.WriteLine("Call " + ci.id + " ("
+                             + (outgoing ? "outgoing" : "incoming") + "): "
+                             + ci.stateText);
+           if (ci.state == pjsip_inv_state.PJSIP_INV_STATE_CONFIRMED)
+               Confirmed++;
+           else if (ci.state == pjsip_inv_state.PJSIP_INV_STATE_DISCONNECTED)
+               Disconnected++;
+       }
+
+       // Connect the call's audio to the sound device when media is active
+       public override void onCallMediaState(OnCallMediaStateParam prm)
+       {
+           CallInfo ci = getInfo();
+           AudDevManager mgr = Endpoint.instance().audDevManager();
+
+           for (int i = 0; i < ci.media.Count; i++) {
+               if (ci.media[i].type == pjmedia_type.PJMEDIA_TYPE_AUDIO &&
+                   ci.media[i].status ==
+                       pjsua_call_media_status.PJSUA_CALL_MEDIA_ACTIVE)
+               {
+                   AudioMedia audMed = getAudioMedia(i);
+                   audMed.startTransmit(mgr.getPlaybackDevMedia());
+                   mgr.getCaptureDevMedia().startTransmit(audMed);
+               }
+           }
+       }
+   }
+
+   class MyAccount : Account
+   {
+       // C# must keep a reference to each call object, or the garbage
+       // collector may delete it
+       public static ConcurrentBag<MyCall> Calls = new ConcurrentBag<MyCall>();
+
+       // Answer every incoming call
+       public override void onIncomingCall(OnIncomingCallParam iprm)
+       {
+           MyCall call = new MyCall(this, iprm.callId);
+           Calls.Add(call);
+           CallOpParam prm = new CallOpParam();
+           prm.statusCode = pjsip_status_code.PJSIP_SC_OK;
+           call.answer(prm);
+       }
+   }
+
+   class Program
+   {
+       // Wait until the condition holds, for up to 5 seconds
+       static void WaitFor(Func<bool> cond)
+       {
+           for (int i = 0; i < 500 && !cond(); i++)
+               Thread.Sleep(10);
+       }
+
+       static int Main()
+       {
+           Endpoint ep = new Endpoint();
+           MyAccount acc = new MyAccount();
+           int status = 0;
+
+           try {
+               ep.libCreate();
+
+               EpConfig epCfg = new EpConfig();
+               // The default log level, 4, is very detailed
+               epCfg.logConfig.consoleLevel = 3;
+               ep.libInit(epCfg);
+
+               // A UDP transport on a port chosen by the system
+               TransportConfig tpCfg = new TransportConfig();
+               tpCfg.port = 0;
+               int tpId = ep.transportCreate(
+                       pjsip_transport_type_e.PJSIP_TRANSPORT_UDP, tpCfg);
+
+               ep.libStart();
+
+               // An account with no registration, whose URI is the transport's
+               // address
+               TransportInfo tpInfo = ep.transportGetInfo(tpId);
+               AccountConfig accCfg = new AccountConfig();
+               accCfg.idUri = "sip:" + tpInfo.localName;
+               acc.create(accCfg);
+
+               // Call our own address, audio only, talk for a second, hang up
+               MyCall call = new MyCall(acc);
+               MyAccount.Calls.Add(call);
+               CallOpParam prm = new CallOpParam(true);
+               prm.opt.videoCount = 0;
+               prm.opt.textCount = 0;
+               call.makeCall(accCfg.idUri, prm);
+
+               WaitFor(() => MyCall.Confirmed == 2);
+               Thread.Sleep(1000);
+               ep.hangupAllCalls();
+               WaitFor(() => MyCall.Disconnected == 2);
+           } catch (Exception e) {
+               Console.WriteLine("Error: " + e.Message);
+               status = 1;
+           } finally {
+               // Dispose of the call objects while the library is running, then
+               // destroy the library, then dispose of the account and endpoint
+               foreach (MyCall c in MyAccount.Calls)
+                   c.Dispose();
+               ep.libDestroy();
+               acc.Dispose();
+               ep.Dispose();
+           }
+           return status;
+       }
+   }
+
+The binding consists of the C# classes that SWIG generates and the native library
+``libpjsua2`` that they call. For this program, SWIG generated the classes in the
+``pjsua2`` namespace (``swig -c++ -csharp -namespace pjsua2 ... pjsua2.i``), and the
+project compiles them with the program:
+
+.. code-block:: xml
+
+   <Project Sdk="Microsoft.NET.Sdk">
+     <PropertyGroup>
+       <OutputType>Exe</OutputType>
+       <TargetFramework>net10.0</TargetFramework>
+     </PropertyGroup>
+     <ItemGroup>
+       <Compile Include="../cs/*.cs" />
+     </ItemGroup>
+   </Project>
+
+It was built and run with .NET 10 on Linux, with ``libpjsua2.so`` in the library search
+path. The output, with the library's console log at level 3:
+
+.. code-block:: text
+
+   18:06:46.967         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
+   18:06:46.968         sip_endpoint.c  .Creating endpoint instance...
+   18:06:46.968                  pjlib  .select() I/O Queue created (0x5fdd0261b4b8)
+   18:06:46.968         sip_endpoint.c  .Module "mod-msg-print" registered
+   18:06:46.968        sip_transport.c  .Transport manager created.
+   18:06:46.968           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
+   18:06:47.124           pjsua_core.c  .pjsua version 2.18-dev for Linux-7.0.0.44/x86_64/glibc-2.39 initialized
+   Call 1 (incoming): INCOMING
+   Call 0 (outgoing): CALLING
+   Call 1 (incoming): CONNECTING
+   Call 0 (outgoing): CONNECTING
+   Call 0 (outgoing): CONFIRMED
+   Call 1 (incoming): CONFIRMED
+   18:06:48.248          pjsua_media.c  ...  [CONFIRMED] To: sip:192.168.1.19;tag=f1b2bf62-789d-4d39-b0fd-5115d90d2843
+       Call time: 00h:00m:01s, 1st res in 44 ms, conn in 44ms
+       #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4002
+          SRTP status: Not active Crypto-suite: 
+          RX pt=96, last update:00h:00m:00.773s ago
+             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.2Kbps/27.3Kbps
+             pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
+                   (msec)    min     avg     max     last    dev
+             loss period:   0.000   0.000   0.000   0.000   0.000
+             jitter     :   0.062   0.094   0.125   0.125   0.031
+          TX pt=96, ptime=20, last update:00h:00m:00.753s ago
+             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.2Kbps/27.3Kbps
+             pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
+                   (msec)    min     avg     max     last    dev 
+             loss period:   0.000   0.000   0.000   0.000   0.000
+             jitter     :   0.000   0.000   0.000   0.000   0.000
+          RTT msec      :   0.137   0.137   0.137   0.137   0.000
+   Call 0 (outgoing): DISCONNECTED
+   18:06:48.249          pjsua_media.c  ...  [CONFIRMED] To: <sip:192.168.1.19>;tag=28c17be3-3223-4a7a-bece-2f16fa6106b5
+       Call time: 00h:00m:01s, 1st res in 36 ms, conn in 43ms
+       #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4000
+          SRTP status: Not active Crypto-suite: 
+          RX pt=96, last update:00h:00m:00.754s ago
+             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.1Kbps/27.1Kbps
+             pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
+                   (msec)    min     avg     max     last    dev
+             loss period:   0.000   0.000   0.000   0.000   0.000
+             jitter     :   0.000   0.062   0.187   0.187   0.062
+          TX pt=96, ptime=20, last update:00h:00m:00.001s ago
+             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.1Kbps/27.1Kbps
+             pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
+                   (msec)    min     avg     max     last    dev 
+             loss period:   0.000   0.000   0.000   0.000   0.000
+             jitter     :   0.000   0.050   0.125   0.125   0.061
+          RTT msec      :   0.152   0.168   0.183   0.152   0.015
+   Call 1 (incoming): DISCONNECTED
+   18:06:49.303                timer.c  .Dumping timer heap:
+   18:06:49.303                timer.c  .  Cur size: 0 entries, max: 3070
+
+As in the C++ version, PJSUA-LIB logs its start and a report of each call when the call
+ends.
+
+How it works:
+
+- The classes are those of the C++ API; fields are properties with the same names, such
+  as ``tpCfg.port``, and enumerations are C# enums, such as
+  ``pjsip_inv_state.PJSIP_INV_STATE_DISCONNECTED``.
+- ``MyAccount`` and ``MyCall`` subclass ``Account`` and ``Call`` and override their
+  callbacks, which run in the library's worker thread.
+- ``MyAccount.Calls`` keeps a reference to every call object, so that the garbage
+  collector does not delete it.
+- At the end, the program disposes of the call objects with ``Dispose()``, destroys the
+  library with ``libDestroy()``, then disposes of the account and the endpoint. It does
+  not leave this to the garbage collector, and it does not dispose of a call inside its
+  own callback.
+
+
+Registering with a SIP server
+-----------------------------
+
+To register with a SIP server, give the account its SIP URI, the registrar and the
+credentials, and override ``onRegState()`` to learn the result:
+
+.. code-block:: c#
+
+   class MyAccount : Account
+   {
+       public override void onRegState(OnRegStateParam prm)
+       {
+           AccountInfo ai = getInfo();
+           Console.WriteLine((ai.regIsActive ? "Registered: " : "Unregistered: ")
+                             + prm.code + " " + prm.reason);
+       }
+   }
+
+   AccountConfig accCfg = new AccountConfig();
+   accCfg.idUri = "sip:alice@example.com";
+   accCfg.regConfig.registrarUri = "sip:example.com";
+   accCfg.sipConfig.authCreds.Add(
+       new AuthCredInfo("digest", "*", "alice", 0, "secret"));
+   acc.create(accCfg);
+
+The account registers when it is created, refreshes the registration, and unregisters
+when it is deleted. See :doc:`/pjsua2/using/account` for the account settings.
+
+
+What is specific to C#
+----------------------
+
+- **Keep references to the objects, and dispose of them yourself.** The garbage
+  collector may finalize a PJSUA2 object that nothing refers to, and with it the call or
+  account it stands for, at a time and in an order the library does not expect. Keep the
+  objects in fields or collections, and call ``Dispose()``: on the calls, then, after
+  :cpp:any:`pj::Endpoint::libDestroy()`, on the accounts and the endpoint. See
+  :ref:`gc_problems`.
+- **Do not dispose of a call inside its own callback**; remove it from its collection
+  there and dispose of it later, from another context.
+- **Callbacks run in the library's worker thread.** In a MAUI app, dispatch the work
+  that touches the UI to the main thread. Threads that the application creates must be
+  registered with :cpp:any:`pj::Endpoint::libRegisterThread()` before they call PJSUA2.
+- **Errors are exceptions**: :cpp:any:`pj::Error` arrives as an
+  ``ApplicationException``, whose message is ``C++ pj::Error:`` followed by the error's
+  ``info()``.
+
+The .NET MAUI app in :sourcedir:`pjsip-apps/src/swig/csharp/pjsua2maui`, for Android and
+iOS, and the other C# samples are listed in :doc:`/api/pjsua2/samples`. Next,
+:doc:`/pjsua2/concepts/index` explains the classes and rules that this program relies
+on.
