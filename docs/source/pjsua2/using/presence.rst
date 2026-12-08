@@ -99,6 +99,13 @@ Incoming IM and typing indication received outside the scope of a call will be r
     Use :cpp:func:`pj::Account::findBuddy2()` to match incoming IM and typing indication to a
     buddy in the account's buddy list.
 
+Messages can also be sent inside a call, with :cpp:any:`pj::Call::sendInstantMessage()`
+and :cpp:any:`pj::Call::sendTypingIndication()`; the status of an outgoing message is
+reported in :cpp:any:`pj::Call::onInstantMessageStatus()`. Messages and typing
+indications received inside a call are reported in :cpp:any:`pj::Call::onInstantMessage()`
+and :cpp:any:`pj::Call::onTypingIndication()`. Sending messages outside calls is usually
+more appropriate, but handle the messages received inside calls as well.
+
 .. note::
 
     SIP MESSAGE (covered above) carries discrete messages and is the

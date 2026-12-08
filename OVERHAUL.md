@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide in progress, batches 1 and 2 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint and accounts pages, rewritten and checked against the source, with tested programs) |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide in progress, batches 1 to 3 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts and calls pages, rewritten and checked against the source, with tested programs) |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -135,8 +135,6 @@ Also for the content phase:
   `CLAUDE.md` to it. Decide whether the site needs a page on working on the docs,
   or a link to `README.md` is enough. Remove or regenerate the writing guide's
   outdated list of label locations.
-- Instant messaging is described in both `pjsua2/using/call` and
-  `pjsua2/using/presence`; keep it in the latter.
 - `get-started/guidelines-platform` (Target and build platforms): reorganize under
   "Target platforms" and "Build platforms" headings, with the table, instead of one
   heading per platform, whose names now show in the menu next to the target

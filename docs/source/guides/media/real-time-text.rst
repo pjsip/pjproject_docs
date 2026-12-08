@@ -56,8 +56,8 @@ one that matches your use case.
 | ``Call::onCallRxText()``       | ``Buddy::sendInstantMessage()`` (out-of-dialog)  |
 +--------------------------------+--------------------------------------------------+
 
-For instant messaging (SIP MESSAGE), see the *Instant Messaging (IM)*
-sections of :doc:`/pjsua2/using/call` and :doc:`/pjsua2/using/presence`.
+For instant messaging (SIP MESSAGE), inside and outside calls, see the *Instant
+Messaging (IM)* section of :doc:`/pjsua2/using/presence`.
 
 
 Build prerequisites
