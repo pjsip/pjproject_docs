@@ -267,7 +267,7 @@ Procedure:
 Asynchronous operations
 -----------------------
 
-The audio conference bridge has been **asynchronous since PJSIP 2.15.1**
+The audio conference bridge has been **asynchronous since PJSIP 2.15**
 (:pr:`3928`). The change is the core source of behavioural surprises
 when migrating from older versions, so it is worth being explicit
 about what changed. (The :doc:`video conference bridge

@@ -39,8 +39,6 @@ guides/sip/server-affinity.rst: cpp:any reference target not found: pj::SocketAd
 guides/video/video-conference.rst: cpp:func reference target not found: pj::VideoMedia::registerMediaPort [ref.func]
 guides/video/video-conference.rst: cpp:func reference target not found: pj::VideoMedia::unregisterMediaPort [ref.func]
 overview/license_3rd_party.rst: c:macro reference target not found: PJMEDIA_HAS_SPEEX_RESAMPLE [ref.macro]
-pjsua2/using/media_video.rst: cpp:class reference target not found: VideoWindow [ref.class]
-pjsua2/using/media_video.rst: cpp:func reference target not found: pj::WindowHandle::setWindow [ref.func]
 troubleshooting/audio/checks/pjsystest.rst: cpp:any reference target not found: DEV_CLOCK_RATE [ref.any]
 troubleshooting/audio/checks/pjsystest.rst: cpp:any reference target not found: OVERRIDE_AUDDEV_PLAY_LAT [ref.any]
 troubleshooting/audio/checks/pjsystest.rst: cpp:any reference target not found: OVERRIDE_AUDDEV_REC_LAT [ref.any]

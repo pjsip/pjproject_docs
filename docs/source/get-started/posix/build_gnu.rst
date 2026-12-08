@@ -32,7 +32,7 @@ In order to use PJSIP's GNU build system, these typical GNU tools are needed:
 
 * GNU make (other make will not work),
 * GNU binutils for the target, and
-* GNU gcc for the target.
+* GNU gcc for the target, with g++ supporting C++11 or later for PJSUA2.
 
 In addition, the following libraries are optional, but they will be used if they 
 are present:

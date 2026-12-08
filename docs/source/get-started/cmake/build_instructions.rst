@@ -9,7 +9,8 @@ Requirements
 ------------
 
 * **CMake 3.28** or newer.
-* A C and C++ compiler: GCC, Clang, Apple Clang, or MSVC.
+* A C compiler, and a C++ compiler with C++11 or later for PJSUA2: GCC, Clang, Apple
+  Clang, or MSVC.
 * A build tool: Ninja or Make, or a Visual Studio or Xcode generator.
 
 The third-party libraries in :source:`third_party/` (Speex, GSM, iLBC,

@@ -242,6 +242,10 @@ program that does this; it is built with PJSIP, in ``pjsip-apps/bin/samples/``. 
 Building and linking
 --------------------
 
+PJSUA2 requires C++11 or later, both to build the library and to compile an application
+that uses it. Current compilers default to a later standard; with one that defaults to
+an older standard, add ``-std=c++11`` (or a later one) to the compiler flags.
+
 An application includes ``<pjsua2.hpp>`` and links with the PJSUA2 library, which comes
 before PJSUA-LIB and the rest of PJSIP's libraries, and with the C++ standard library:
 

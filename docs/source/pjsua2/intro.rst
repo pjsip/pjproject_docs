@@ -3,9 +3,9 @@ Introduction to PJSUA2
 
 PJSUA2 is PJSIP's object-oriented API for building SIP user agents: softphones, mobile
 VoIP apps, intercoms, automated call handlers, test tools and other applications that
-make and receive SIP calls. It is a C++ library, and through SWIG bindings it is also
-available in Python, Java, Kotlin and C#, so the same API serves desktop applications,
-Android and iOS apps, and scripts.
+make and receive SIP calls. It is a C++ library, which needs C++11 or later, and through
+SWIG bindings it is also available in Python, Java, Kotlin and C#, so the same API serves
+desktop applications, Android and iOS apps, and scripts.
 
 With PJSUA2 an application registers SIP accounts, makes and answers calls with audio,
 video and real-time text, controls them (hold, transfer, DTMF), connects their media to

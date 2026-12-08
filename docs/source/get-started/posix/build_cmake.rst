@@ -34,7 +34,8 @@ Tools and development libraries
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 * **CMake 3.28** or newer. Check with ``cmake --version``.
-* A C and C++ compiler: GCC, Clang, or Apple Clang (Xcode or its command line tools on macOS).
+* A C compiler, and a C++ compiler with C++11 or later for PJSUA2: GCC, Clang, or Apple
+  Clang (Xcode or its command line tools on macOS).
 * A build tool: Make or Ninja. CMake uses Make by default; add ``-G Ninja`` to use Ninja.
 
 On Debian or Ubuntu, the tools plus the commonly wanted libraries:
