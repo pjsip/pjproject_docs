@@ -36,7 +36,7 @@ STUN server that observed the correct external mapping and rely on
 the srflx candidate. That still works, but adds a STUN dependency
 for the simplest case — a single static mapping known up front.
 
-PJSIP 2.17 (:pr:`4618`) adds *manual host candidates*: the
+PJSIP 2.16 (:pr:`4618`) adds *manual host candidates*: the
 application supplies extra host candidate addresses up front and
 ICE treats them as if they had been auto-discovered from a local
 interface.
