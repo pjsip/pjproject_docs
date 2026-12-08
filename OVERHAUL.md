@@ -75,10 +75,17 @@ PJLIB-UTIL, PJNATH, PJMEDIA, PJSIP, PJSUA-LIB, PJSUA2. Each library starts only
 after the maintainer confirms. For each library:
 
 - Fix pjproject's Doxygen comments (errors, API hidden by `#if` or in no group,
-  undocumented public API, spelling) on the submodule's local branch
-  `docs-overhaul`, described in the submodule's `PR.md` and submitted to pjproject
-  as one pull request. The pin moves only after it is merged: never stage the
-  submodule pointer while it points to a local commit.
+  undocumented public API, spelling) on the submodule's branch `docs-overhaul`,
+  pushed to pjsip/pjproject, described in the submodule's `PR.md` and to be
+  submitted to pjproject as one pull request. Comment fixes found while writing
+  the guides are separate commits on the same branch (the rules are in
+  `CLAUDE.md`, "Editing pjproject").
+- The pin points to that branch (pjproject `6196c64e5` since docs `34fae53`), so
+  the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
+  Before this branch merges to `master`, the pjproject pull request must be merged
+  and the pin moved to the pjproject `master` commit. Then the two
+  `SANITIZE_XML_FILES` entries in `conf.py` noted in the PJNATH and PJMEDIA rows
+  below can go.
 - API hidden by a feature `#if` is shown with `|| defined(DOXYGEN)` (`doxygen.cfg`
   predefines `DOXYGEN`). Do not predefine the feature macro itself: that hides the
   macro's own documentation.
@@ -100,6 +107,48 @@ after the maintainer confirms. For each library:
 | PJSIP | done: Doxygen fixes for `pjsip`, `pjsip-ua` and `pjsip-simple` (warnings 259 to 0; the PJSUA-LIB and PJSUA2 headers, in the same Doxygen run, are left for their rows): the PJSIP-SIMPLE error codes and functions below the end of their groups now shown, SIPREC under PJSIP-UA, internals hidden, the dialog-info and PIDF APIs documented, the endpoint overview corrected, `docs/doxygen.h` and its images removed, `EXCLUDE` patterns fixed; `api/pjsip/` split into index, features, using (an OPTIONS request to itself, through the transaction layer), API groups (was `ref`, redirected) and samples (`embedded_ua.c` added). Found, not fixed (code, not documentation): `pjsip_dlg_info_local_construct()` and `pjsip_dlg_info_remote_construct()` dereference a NULL name in `xml_init_node()`, so creating a dialog-info document crashes |
 | PJSUA-LIB | done: Doxygen fixes (warnings 4 to 0): the stream keep-alive members of `pjsua_acc_config` shown, the code samples of `pjsua.h` moved to the site (they could not compile; the media one had three bugs), the outdated top-level overview trimmed; `api/pjsua-lib/` split into index, features, using (a call to itself with the null sound device), API groups (was `ref`, redirected; the main structures and functions of each of the seven groups) and samples (the third-party media sample, the Rust binding and `ipjsystest` added) |
 | PJSUA2 | done: Doxygen fixes (warnings 92 to 0, so PJSIP's Doxygen run, with PJSUA-LIB and PJSUA2, gives none): the deprecated API compiled out by `DEPRECATED_FOR_TICKET_2232` hidden from the reference, the stream keep-alive members shown, the `@param prm.field` lists turned into one `@param prm` each, the main page of `doxygen.hpp` removed; `api/pjsua2/` is the API reference only: index, API groups (was `ref`, redirected; adds Call Related Types, and the main classes of each group) and samples; the concepts and usage stay in the PJSUA2 Guide, where the C++ Getting Started page gets the build instructions and a complete, tested program (a call to itself), and the concept pages get object lifetime, thread registration and the mapping to PJSUA-LIB (`pjsua2_hello_reg.cpp`, the C# and Python samples, the MAUI app added; `confbot`, which uses the deprecated `pjsua` Python module, removed) |
+
+## PJSUA2 Guide
+
+Written in five batches (introduction and getting started; concepts, endpoint and
+accounts; calls; media, devices and codecs; presence, network and security, and
+logging). Every complete program was extracted from its page, built against
+pjproject at the pin (configured with `--disable-video --disable-libwebrtc`, with
+OpenSSL) and run three times; the snippets were compiled without warnings. The
+method is in `CLAUDE.md`, "Example programs".
+
+Open questions:
+
+- Whether the changes made to the PJSUA2 programs (the program a page shows) also
+  apply to `api/pjsua-lib/using.rst`.
+- Whether the ringback example in `pjsua2/using/media_audio.rst` should link
+  `ToneDescVector` too, as the beep in `audio-devices.rst` does.
+
+Found while writing, not fixed (code, not documentation; the guide pages describe
+the actual behaviour):
+
+- `PJSUA2_MAX_SDP_BUF_LEN` is 1024: for a longer SDP, `onCallSdpCreated()` gets
+  an empty `wholeSdp`.
+- `PresNotifyParam` has no constructor, so its `state` and `withBody` members
+  start uninitialized.
+- Each account allocates RTP ports from 4000 by itself, so two accounts in one
+  program collide (bind errors at log level 1) unless the second sets its own port.
+- When both ends send a re-INVITE at once (after an IP change, for example), both
+  get 491 and neither retries.
+- `TlsInfo::protocol` (and `pj_ssl_sock_info::proto`) holds the enabled
+  protocols, not the one negotiated, as their comments say.
+- `on_call_tx_offer` (`Call::onCallTxOffer()`) is called only for a re-INVITE
+  without SDP, not for an initial INVITE without SDP.
+- `OnDtmfDigitParam::duration` is always `PJSUA_UNKNOWN_DTMF_DURATION`, since the
+  callback is called at the start of the digit.
+
+## Next
+
+The PJSUA-LIB Guide: its placeholder pages exist (`pjsua-lib/`), with chapters
+mirroring the PJSUA2 Guide. Propose the batches first, as for the PJSUA2 Guide.
+Then the other placeholders (`python tools/docs.py check` lists them), the known
+broken references, the pjproject pull request (delete the submodule's `PR.md`
+first), and phase 4.
 
 ## Windows setup (tested 2026-12-02)
 

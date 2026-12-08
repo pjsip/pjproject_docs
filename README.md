@@ -265,6 +265,19 @@ python tools/docs.py sync-status
 ```
 
 
+## Testing the example programs
+
+A page shows exactly the code that was built and run. To extract a page's code
+blocks into files, one per block:
+
+```sh
+python tools/docs.py extract pjsua2/using/presence /tmp/ex --lang cpp
+```
+
+Build a C or C++ one against a configured and built pjproject tree with
+`tools/examples.mk` (the comment at its top shows how), and run it.
+
+
 ## Publishing
 
 RTD builds `latest` (https://docs.pjsip.org/en/latest/) from `master` on every

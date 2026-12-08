@@ -46,7 +46,9 @@ calling Sphinx or the scripts directly:
   Docs uses) in it. The other commands then run inside `.venv` by themselves.
 - `python tools/docs.py build [--full]`: build `docs/build/html`; `--full` also
   generates the API reference with Doxygen. After changing pages, build so that
-  the reviewer's preview of `docs/build/html` is current.
+  the reviewer's preview of `docs/build/html` is current. After changing
+  pjproject's header comments, use `build --clean`: `--full` regenerates the API
+  pages but keeps the cached ones, so the preview still shows the old text.
 - `python tools/docs.py check`: full, nitpicky build and every check. Run it
   before staging; it must pass. It fails on a new warning in a hand-written page,
   on an unresolved API reference not in `tools/known_broken_refs.txt`, on a
@@ -55,6 +57,8 @@ calling Sphinx or the scripts directly:
 - `python tools/docs.py move OLD NEW ...`: move or rename pages (see below).
 - `python tools/docs.py sync-status`: what changed in the pjproject files the
   docs convert.
+- `python tools/docs.py extract PAGE DIR [--lang cpp]`: write a page's code
+  blocks to files, to build and run them (see "Example programs").
 
 ## Audience
 
@@ -93,7 +97,12 @@ Most readers arrive from a search engine, so titles and URLs matter:
   `:cpp:any:` for C and C++ symbols, `:c:macro:` for macros, `:pr:` and `:issue:`
   for pjproject pull requests and issues, `:source:` and `:sourcedir:` for links
   into the pjproject tree.
-- Write plain, compact, direct sentences.
+- Write plain, compact, direct sentences. `README.md` is the reference for how
+  compact: the maintainer approved its register.
+- For a typedef or a typedef'd struct of PJSUA2, `:cpp:any:` resolves only
+  without the namespace: ``:cpp:any:`ToneDescVector` ``, not
+  ``:cpp:any:`pj::ToneDescVector` ``. Classes take the namespace:
+  ``:cpp:any:`pj::ToneGenerator` ``.
 - Check every statement about PJSIP's behaviour against the pjproject source at
   the pinned commit. Cite the pull request that introduced a feature with `:pr:`.
 - A page created before it is written is a placeholder: under its title and opening
@@ -101,6 +110,46 @@ Most readers arrive from a search engine, so titles and URLs matter:
   and a note starting "**To be written.**" with an outline of the page. `check`
   lists these pages. Remove both when the page is written. Placeholders must not
   reach `master`.
+
+## Example programs
+
+A complete program on a page is built and run before the page is staged, and the
+page shows exactly the code that ran:
+
+- Build pjproject at the pin in a separate tree (a copy of the submodule, or a
+  checkout of the pinned commit), configured with the features the program needs
+  (OpenSSL for TLS and SRTP). Extract the page's blocks with
+  `python tools/docs.py extract`, and build C and C++ ones with
+  `tools/examples.mk` (see the comment at its top). For the bindings, build them
+  as the Get Started pages say.
+- Run each program at least three times, and show output that every run gives
+  (apart from times, ports and addresses).
+- Snippets that are not complete programs still compile: put them in a function
+  in a scratch file with the headers they need, and build it without warnings.
+- Programs talk to themselves or to a local address (127.0.0.1, or a second
+  account in the same program), never to a public server such as a public STUN
+  server, which would reveal the machine's public IP address.
+- Output shown on a page may contain a private LAN address (192.168.x.x), but no
+  home directory paths, user names, host names or public IP addresses.
+
+## Editing pjproject
+
+Changes to pjproject's header comments are documentation work. Changes to its
+code are not: report them instead (`OVERHAUL.md` lists those found).
+
+- A header comment is the specification. Do not rewrite it to match what the
+  implementation does today: the code may cover only part of what the comment
+  promises. Where the code falls short, describe the actual behaviour in the
+  guide page and report the gap.
+- Fix only what is wrong as text: a value that differs from the code (a stated
+  default that is not the `#define`'s value), something the interface makes
+  impossible (NULL for a parameter passed by value), and garbled text (remove
+  only the broken words; do not replace the comment with its PJSUA-LIB
+  counterpart's). A note on current support may be widened, never narrowed. When
+  unsure, list the candidate and ask.
+- Keep comments minimal. Set the end year of the Teluu copyright line of each
+  file you touch to the current year.
+- Check the changed headers compile without warnings, as C and as C++11.
 
 ## Moving pages
 
@@ -141,5 +190,6 @@ document a newer pjproject, update the submodule's `master` (`checkout master`,
 - Do not commit or push unless asked. Stage the changes for review.
 - No AI attribution anywhere: no `Co-Authored-By` trailers and no "Generated
   with" lines in commit messages, pull request descriptions or files.
+- Commit messages: a subject line, a blank line, then one bullet per change.
 - Keep pull request descriptions brief: one short bullet per change or result.
 - Every push to `master` starts a Read the Docs build. Work on a branch.

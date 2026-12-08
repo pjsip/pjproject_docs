@@ -7,6 +7,7 @@
     python tools/docs.py check            full nitpicky build and every check
     python tools/docs.py move OLD NEW ... move or rename pages, rewrite references, add redirects
     python tools/docs.py sync-status      what changed in pjproject files the docs convert
+    python tools/docs.py extract PAGE DIR write a page's code blocks to files, to test them
 
 Run it with Python 3.13 or newer (3.12 works, but builds are slower): after
 "setup", the other commands run inside .venv by themselves. "setup" also puts
@@ -371,6 +372,23 @@ def cmd_sync_status(args):
     return check_upstream_docs.main(fail_on_changes=args.fail_on_changes)
 
 
+def cmd_extract(args):
+    import extract_code
+
+    page = args.page.removesuffix('.rst').strip('/')
+    path = os.path.join(SRC, page + '.rst')
+    if not os.path.exists(path):
+        sys.exit(f'no page {page}: give its name below docs/source, without .rst')
+    written = extract_code.extract(path, args.outdir, args.lang)
+    for out, lang, line in written:
+        print(f'{out}  ({lang}, line {line})')
+    if not written:
+        print('no code blocks' + (f' in {args.lang}' if args.lang else ''))
+    else:
+        print('Build C and C++ files with tools/examples.mk; see the comment at its top.')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__.split('\n\n')[0],
@@ -403,6 +421,11 @@ def main():
                        help='changes in the pjproject files the docs convert')
     p.add_argument('--fail-on-changes', action='store_true')
 
+    p = sub.add_parser('extract', help="write a page's code blocks to files")
+    p.add_argument('page', help='page name, e.g. pjsua2/using/presence')
+    p.add_argument('outdir', help='directory for the files')
+    p.add_argument('--lang', help='only blocks in this language, e.g. cpp')
+
     args = ap.parse_args()
 
     if args.command != 'setup' and not in_venv():
@@ -418,7 +441,7 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     return {'setup': cmd_setup, 'build': cmd_build, 'serve': cmd_serve,
             'check': cmd_check, 'move': cmd_move,
-            'sync-status': cmd_sync_status}[args.command](args)
+            'sync-status': cmd_sync_status, 'extract': cmd_extract}[args.command](args)
 
 
 if __name__ == '__main__':
