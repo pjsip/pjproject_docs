@@ -20,9 +20,9 @@ To build the C# binding, see :doc:`/get-started/pjsua2-bindings/csharp`.
 A first program
 ---------------
 
-This is the PJSUA2 program in C#: it creates the library, a UDP transport and an account
-with the transport's address, calls that address, answers the call, talks for one second
-and hangs up. It uses the default sound device and needs no SIP server.
+This is the PJSUA2 program in C#: it creates the library, a UDP transport on port 50060
+and an account, calls its own address, ``sip:127.0.0.1:50060``, answers the call, talks
+for one second and hangs up. It uses the default sound device and needs no SIP server.
 
 .. code-block:: c#
 
@@ -109,23 +109,21 @@ and hangs up. It uses the default sound device and needs no SIP server.
                ep.libCreate();
 
                EpConfig epCfg = new EpConfig();
-               // The default log level, 4, is very detailed
-               epCfg.logConfig.consoleLevel = 3;
+               // Short output for the sample; the default, 4, aids troubleshooting
+               epCfg.logConfig.consoleLevel = 2;
                ep.libInit(epCfg);
 
-               // A UDP transport on a port chosen by the system
+               // A UDP transport on port 50060
                TransportConfig tpCfg = new TransportConfig();
-               tpCfg.port = 0;
-               int tpId = ep.transportCreate(
+               tpCfg.port = 50060;
+               ep.transportCreate(
                        pjsip_transport_type_e.PJSIP_TRANSPORT_UDP, tpCfg);
 
                ep.libStart();
 
-               // An account with no registration, whose URI is the transport's
-               // address
-               TransportInfo tpInfo = ep.transportGetInfo(tpId);
+               // A local account, with no registration
                AccountConfig accCfg = new AccountConfig();
-               accCfg.idUri = "sip:" + tpInfo.localName;
+               accCfg.idUri = "sip:127.0.0.1:50060";
                acc.create(accCfg);
 
                // Call our own address, audio only, talk for a second, hang up
@@ -134,7 +132,7 @@ and hangs up. It uses the default sound device and needs no SIP server.
                CallOpParam prm = new CallOpParam(true);
                prm.opt.videoCount = 0;
                prm.opt.textCount = 0;
-               call.makeCall(accCfg.idUri, prm);
+               call.makeCall("sip:127.0.0.1:50060", prm);
 
                WaitFor(() => MyCall.Confirmed == 2);
                Thread.Sleep(1000);
@@ -174,64 +172,27 @@ project compiles them with the program:
    </Project>
 
 It was built and run with .NET 10 on Linux, with ``libpjsua2.so`` in the library search
-path. The output, with the library's console log at level 3:
+path. The output, with the library's console log at level 2:
 
 .. code-block:: text
 
-   18:06:46.967         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   18:06:46.968         sip_endpoint.c  .Creating endpoint instance...
-   18:06:46.968                  pjlib  .select() I/O Queue created (0x5fdd0261b4b8)
-   18:06:46.968         sip_endpoint.c  .Module "mod-msg-print" registered
-   18:06:46.968        sip_transport.c  .Transport manager created.
-   18:06:46.968           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   18:06:47.124           pjsua_core.c  .pjsua version 2.18-dev for Linux-7.0.0.44/x86_64/glibc-2.39 initialized
-   Call 1 (incoming): INCOMING
+   07:30:51.259         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
+   07:30:51.259         sip_endpoint.c  .Creating endpoint instance...
+   07:30:51.260                  pjlib  .select() I/O Queue created (0x634174577ef8)
+   07:30:51.260         sip_endpoint.c  .Module "mod-msg-print" registered
+   07:30:51.260        sip_transport.c  .Transport manager created.
+   07:30:51.260           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
    Call 0 (outgoing): CALLING
+   Call 1 (incoming): INCOMING
    Call 1 (incoming): CONNECTING
    Call 0 (outgoing): CONNECTING
    Call 0 (outgoing): CONFIRMED
    Call 1 (incoming): CONFIRMED
-   18:06:48.248          pjsua_media.c  ...  [CONFIRMED] To: sip:192.168.1.19;tag=f1b2bf62-789d-4d39-b0fd-5115d90d2843
-       Call time: 00h:00m:01s, 1st res in 44 ms, conn in 44ms
-       #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4002
-          SRTP status: Not active Crypto-suite: 
-          RX pt=96, last update:00h:00m:00.773s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.2Kbps/27.3Kbps
-             pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
-                   (msec)    min     avg     max     last    dev
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.062   0.094   0.125   0.125   0.031
-          TX pt=96, ptime=20, last update:00h:00m:00.753s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.2Kbps/27.3Kbps
-             pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
-                   (msec)    min     avg     max     last    dev 
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.000   0.000   0.000   0.000
-          RTT msec      :   0.137   0.137   0.137   0.137   0.000
    Call 0 (outgoing): DISCONNECTED
-   18:06:48.249          pjsua_media.c  ...  [CONFIRMED] To: <sip:192.168.1.19>;tag=28c17be3-3223-4a7a-bece-2f16fa6106b5
-       Call time: 00h:00m:01s, 1st res in 36 ms, conn in 43ms
-       #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4000
-          SRTP status: Not active Crypto-suite: 
-          RX pt=96, last update:00h:00m:00.754s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.1Kbps/27.1Kbps
-             pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
-                   (msec)    min     avg     max     last    dev
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.062   0.187   0.187   0.062
-          TX pt=96, ptime=20, last update:00h:00m:00.001s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.1Kbps/27.1Kbps
-             pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
-                   (msec)    min     avg     max     last    dev 
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.050   0.125   0.125   0.061
-          RTT msec      :   0.152   0.168   0.183   0.152   0.015
    Call 1 (incoming): DISCONNECTED
-   18:06:49.303                timer.c  .Dumping timer heap:
-   18:06:49.303                timer.c  .  Cur size: 0 entries, max: 3070
 
-As in the C++ version, PJSUA-LIB logs its start and a report of each call when the call
-ends.
+As in the C++ version, the library's lines are logged by
+:cpp:any:`pj::Endpoint::libCreate()`, before the log level is applied.
 
 How it works:
 

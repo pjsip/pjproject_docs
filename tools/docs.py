@@ -66,9 +66,16 @@ def run(cmd, **kwargs):
     return subprocess.run(cmd, **kwargs).returncode
 
 
-def sphinx(html, doctrees, *opts, full=False, warnings=None):
-    """Run Sphinx from docs/, writing the HTML to html."""
-    cmd = [sys.executable, '-m', 'sphinx', '-j', 'auto', '-b', 'html', '-d', doctrees]
+def sphinx(html, doctrees, *opts, full=False, warnings=None, parallel=True):
+    """Run Sphinx from docs/, writing the HTML to html.
+
+    Parallel jobs speed up reading many pages, but each job's results are then
+    merged into the build state, which walks every C++ symbol of the API
+    reference. When only a few pages changed, that merge takes far longer than
+    the reading, so incremental builds run as a single job.
+    """
+    cmd = [sys.executable, '-m', 'sphinx', '-j', 'auto' if parallel else '1',
+           '-b', 'html', '-d', doctrees]
     if full:
         cmd += ['-D', 'pj_full_build=1']
     if warnings:
@@ -258,8 +265,11 @@ def cmd_build(args):
         shutil.rmtree(os.path.join(BUILD, 'doctrees'), ignore_errors=True)
     if args.full:
         check_doxygen()
-    rc = sphinx(os.path.join(BUILD, 'html'), os.path.join(BUILD, 'doctrees'),
-                full=args.full)
+    doctrees = os.path.join(BUILD, 'doctrees')
+    fresh = args.clean or args.full or not os.path.exists(
+        os.path.join(doctrees, 'environment.pickle'))
+    rc = sphinx(os.path.join(BUILD, 'html'), doctrees, full=args.full,
+                parallel=fresh)
     if rc == 0:
         print('Built docs/build/html. View it with: python tools/docs.py serve')
     return rc

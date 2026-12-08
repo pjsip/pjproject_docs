@@ -19,11 +19,11 @@ To build and install the ``pjsua2`` module, see :doc:`/get-started/pjsua2-bindin
 A first program
 ---------------
 
-This is the PJSUA2 program in Python: it creates the library, a UDP transport and an
-account with the transport's address, calls that address, answers the call, talks for one
-second and hangs up. It uses the default sound device and needs no SIP server. Unlike the
-C++ version, it has no worker thread: the library's events, and the callbacks, run in the
-main thread, in ``poll()``.
+This is the PJSUA2 program in Python: it creates the library, a UDP transport on port
+50060 and an account, calls its own address, ``sip:127.0.0.1:50060``, answers the call,
+talks for one second and hangs up. It uses the default sound device and needs no SIP
+server. Unlike the C++ version, it has no worker thread: the library's events, and the
+callbacks, run in the main thread, in ``poll()``.
 
 .. code-block:: python
 
@@ -84,21 +84,21 @@ main thread, in ``poll()``.
        ep_cfg = pj.EpConfig()
        ep_cfg.uaConfig.threadCnt = 0
        ep_cfg.uaConfig.mainThreadOnly = True
-       ep_cfg.logConfig.consoleLevel = 3       # the default, 4, is very detailed
+       # Short output for the sample; the default, 4, aids troubleshooting
+       ep_cfg.logConfig.consoleLevel = 2
        ep.libInit(ep_cfg)
 
-       # A UDP transport on a port chosen by the system
+       # A UDP transport on port 50060
        tp_cfg = pj.TransportConfig()
-       tp_cfg.port = 0
-       tp_id = ep.transportCreate(pj.PJSIP_TRANSPORT_UDP, tp_cfg)
+       tp_cfg.port = 50060
+       ep.transportCreate(pj.PJSIP_TRANSPORT_UDP, tp_cfg)
 
        ep.libStart()
 
-       # An account with no registration, whose URI is the transport's address
-       tp_info = ep.transportGetInfo(tp_id)
+       # A local account, with no registration
        acc = MyAccount()
        acc_cfg = pj.AccountConfig()
-       acc_cfg.idUri = "sip:" + tp_info.localName
+       acc_cfg.idUri = "sip:127.0.0.1:50060"
        acc.create(acc_cfg)
 
        # Call our own address, audio only, talk for a second, hang up
@@ -107,7 +107,7 @@ main thread, in ``poll()``.
        prm = pj.CallOpParam(True)
        prm.opt.videoCount = 0
        prm.opt.textCount = 0
-       call.makeCall(acc_cfg.idUri, prm)
+       call.makeCall("sip:127.0.0.1:50060", prm)
        del call
 
        poll(ep, 5, until=lambda: len(calls) == 2 and
@@ -130,64 +130,27 @@ main thread, in ``poll()``.
            print("Error:", err.info())
            sys.exit(1)
 
-The output, with the library's console log at level 3:
+The output, with the library's console log at level 2:
 
 .. code-block:: text
 
-   18:05:14.040         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   18:05:14.041         sip_endpoint.c  .Creating endpoint instance...
-   18:05:14.041                  pjlib  .select() I/O Queue created (0x5da404431c38)
-   18:05:14.041         sip_endpoint.c  .Module "mod-msg-print" registered
-   18:05:14.041        sip_transport.c  .Transport manager created.
-   18:05:14.041           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   18:05:14.202           pjsua_core.c  .pjsua version 2.18-dev for Linux-7.0.0.44/x86_64/glibc-2.39 initialized
+   07:30:29.501         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
+   07:30:29.502         sip_endpoint.c  .Creating endpoint instance...
+   07:30:29.502                  pjlib  .select() I/O Queue created (0x63f0920da838)
+   07:30:29.502         sip_endpoint.c  .Module "mod-msg-print" registered
+   07:30:29.502        sip_transport.c  .Transport manager created.
+   07:30:29.502           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
    Call 0 (outgoing): CALLING
    Call 1 (incoming): INCOMING
    Call 1 (incoming): CONNECTING
    Call 0 (outgoing): CONNECTING
    Call 0 (outgoing): CONFIRMED
    Call 1 (incoming): CONFIRMED
-   18:05:15.267          pjsua_media.c  ...  [CONFIRMED] To: sip:192.168.1.19;tag=77faacff-1f3d-4e10-9ecf-dd8df4ea4f7d
-       Call time: 00h:00m:01s, 1st res in 4 ms, conn in 5ms
-       #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4002
-          SRTP status: Not active Crypto-suite: 
-          RX pt=96, last update:00h:00m:00.748s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.3Kbps/27.5Kbps
-             pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
-                   (msec)    min     avg     max     last    dev
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.125   0.312   0.312   0.101
-          TX pt=96, ptime=20, last update:00h:00m:00.749s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.3Kbps/27.5Kbps
-             pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
-                   (msec)    min     avg     max     last    dev 
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.000   0.000   0.000   0.000
-          RTT msec      :   0.000   0.000   0.000   0.000   0.000
    Call 0 (outgoing): DISCONNECTED
-   18:05:15.267          pjsua_media.c  ...  [CONFIRMED] To: <sip:192.168.1.19>;tag=b3127b6f-c3c7-4b3d-8ef2-99ab89a3915a
-       Call time: 00h:00m:01s, 1st res in 2 ms, conn in 3ms
-       #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4000
-          SRTP status: Not active Crypto-suite: 
-          RX pt=96, last update:00h:00m:00.749s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.3Kbps/27.5Kbps
-             pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
-                   (msec)    min     avg     max     last    dev
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.094   0.187   0.187   0.059
-          TX pt=96, ptime=20, last update:00h:00m:00.000s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.3Kbps/27.5Kbps
-             pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
-                   (msec)    min     avg     max     last    dev 
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.125   0.312   0.312   0.152
-          RTT msec      :   0.076   0.117   0.198   0.076   0.057
    Call 1 (incoming): DISCONNECTED
-   18:05:16.289                timer.c  .Dumping timer heap:
-   18:05:16.289                timer.c  .  Cur size: 0 entries, max: 3070
 
-As in the C++ version, PJSUA-LIB logs its start and a report of each call when the call
-ends.
+As in the C++ version, the library's lines are logged by
+:cpp:any:`pj::Endpoint::libCreate()`, before the log level is applied.
 
 How it works:
 

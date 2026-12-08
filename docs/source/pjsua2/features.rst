@@ -25,8 +25,9 @@ Accounts and registration
   2.17 (:pr:`4816`); see :doc:`/guides/security/asynchronous-authentication`.
 - SIP outbound (RFC 5626) and keep-alives for clients behind NAT; see
   :doc:`using/nat-traversal`.
-- Server affinity for TCP and TLS, keeping an account's requests on one server of a
-  DNS SRV set, since 2.18 (:pr:`4966`); see :doc:`/guides/sip/server-affinity`.
+- Server affinity, keeping an account's requests on one server when the server's name
+  resolves to several addresses, such as a DNS SRV set, since 2.18 (:pr:`4966` for TCP
+  and TLS, :pr:`4977` for UDP); see :doc:`/guides/sip/server-affinity`.
 - Message waiting indication (MWI, RFC 3842) per account.
 
 
@@ -68,6 +69,7 @@ Media
 - Video calls with camera preview, video windows and a video conference bridge
   (:doc:`using/media_video`; see the video guides from
   :doc:`/guides/video/video-components`).
+- AVI file players and recorders for video, since 2.16 (:pr:`4459` and :pr:`4443`).
 - Audio and video codecs, from G.711 and Opus to H.264 and VP8, with their priorities and
   parameters (:doc:`using/codecs`; see :doc:`/overview/features_codec`).
 

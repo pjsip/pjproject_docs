@@ -1,137 +1,196 @@
 PJSUA2 Programming Guidelines: Threading, Garbage Collection and Error Handling
 ===============================================================================
 
+The rules that every PJSUA2 application follows, in C++ and in the Python, Java, Kotlin
+and C# bindings: how it receives events, handles errors, works with the library's
+threads, and creates and deletes the PJSUA2 objects. The classes are introduced in
+:doc:`classes-overview`.
+
 .. contents:: Table of Contents
     :depth: 2
 
-Class Usage Patterns
---------------------
-With the methods of the main classes above, you will be able to invoke various 
-operations to the object quite easily. But how can we get events/notifications 
-from these classes? Each of the main classes above (except Media) will get their 
-events in the callback methods. So to handle these events, just derive a class 
-from the corresponding class (Endpoint, Call, Account, or Buddy) and implement/override 
-the relevant method (depending on which event you want to handle), such as
+
+Callbacks
+---------
+
+The endpoint, accounts, calls and buddies report their events through virtual methods,
+named ``on...()``. To receive an event, the application subclasses the class and
+overrides the method, as ``MyAccount`` and ``MyCall`` do in
+:doc:`/pjsua2/getting-started/index`: for example
 :cpp:any:`pj::Account::onIncomingCall()`, :cpp:any:`pj::Call::onCallState()` or
 :cpp:any:`pj::Buddy::onBuddyState()`. Each callback gets a parameter object, such as
-:cpp:any:`pj::OnCallStateParam`. More will be explained in later sections.
+:cpp:any:`pj::OnCallStateParam`, with the details of the event.
 
-Error Handling
+A callback runs in one of the library's threads (see `Threading`_), and the library
+waits for it, so:
+
+- **Return quickly.** Hand long work, and anything that waits for the user, to another
+  thread.
+- **Do not let exceptions escape.** In C++, catch the :cpp:any:`pj::Error` that a method
+  called in the callback may throw.
+- **Protect shared data.** The application's data that callbacks and other threads use
+  needs the application's own locking.
+
+
+Error handling
 --------------
-We use exceptions as means to report error, as this would make the program flows 
-more naturally. Operations which yield error will raise :cpp:class:`pj::Error` 
-exception. If you prefer to display the error in more structured manner, the 
-:cpp:class:`pj::Error` class has 
-several members to explain the error: the status code (``status``), the operation that
-raised the error (``title``), the error message (``reason``), and the source file and
-line where it was raised (``srcFile``, ``srcLine``). :cpp:any:`pj::Error::info()` gives
-all of them as one string. In the language bindings, :cpp:class:`pj::Error` becomes an
-exception of the language.
 
-Asynchronous Operations
+The methods report failures with exceptions: a method that fails throws
+:cpp:any:`pj::Error`, whose members describe the error:
+
+- ``status``: the PJSIP status code (``pj_status_t``);
+- ``title``: the operation that failed;
+- ``reason``: the error message;
+- ``srcFile`` and ``srcLine``: where in PJSUA2 it was raised;
+- :cpp:any:`pj::Error::info()`: all of them as one string.
+
+For example, a program that creates a transport on a port that is in use prints this
+with ``err.info()``:
+
+.. code-block:: text
+
+   pjsua_transport_create(type, &tcfg, &tid) error: Address already in use (status=120098) [../src/pjsua2/endpoint.cpp:2757]
+
+In the bindings, :cpp:any:`pj::Error` becomes an exception of the language: ``pj.Error``
+in Python, with the same members; ``java.lang.Exception`` in Java and Kotlin, whose
+message is the output of ``info()``; and ``ApplicationException`` in C#, whose message is
+``C++ pj::Error:`` followed by that output.
+
+
+Asynchronous operations
 -----------------------
-If you have developed applications with PJSIP, you'll know about this already. 
-In PJSIP, all operations that involve sending and receiving SIP messages are 
-asynchronous, meaning that the function that invokes the operation will complete 
-immediately, and you will be given the completion status in a callback.
 
-Take a look for example the :cpp:func:`pj::Call::makeCall()` method of the :cpp:class:`pj::Call` 
-class. This function  is used to initiate outgoing call to a destination. When 
-this function returns  successfully, it does not mean that the call has been 
-established, but rather  it means that the call has been initiated successfully. 
-You will be given the report of the call progress and/or completion in the 
-:cpp:func:`pj::Call::onCallState()` callback method of :cpp:class:`pj::Call` class.
+Every operation that sends a SIP request is asynchronous: the method returns once the
+request is sent, and a callback reports the result later. For example,
+:cpp:any:`pj::Call::makeCall()` returning means that the call has started, not that it
+is answered; :cpp:any:`pj::Call::onCallState()` reports its progress. Likewise,
+:cpp:any:`pj::Account::onRegState()` reports the result of a registration, and
+:cpp:any:`pj::Account::onSendRequest()` the response to
+:cpp:any:`pj::Account::sendRequest()`.
+
 
 Threading
 ---------
-For platforms that require polling, the PJSUA2 module provides its own worker 
-thread to poll PJSIP, so it is not necessary to instantiate own your polling 
-thread. Application should be prepared to have the 
-callbacks called by different thread than the main thread. The PJSUA2 module 
-itself is thread safe.
 
-Often though, especially if you use PJSUA2 with high level languages such as 
-Python, it is required to disable PJSUA2 internal worker threads by setting 
-:cpp:struct:`EpConfig.uaConfig.threadCnt <pj::EpConfig>` to 0, because Python 
-doesn't  like to be called by external thread (such as PJSIP's worker thread).
-The application then polls the library with :cpp:any:`pj::Endpoint::libHandleEvents()`
-from its main thread, and :cpp:any:`pj::UaConfig::mainThreadOnly` also moves the
-callbacks from other threads, such as the media threads, to it.
+The PJSUA2 API is thread-safe: any thread may call it. By default the library has a
+worker thread (``uaConfig.threadCnt`` in :cpp:any:`pj::EpConfig`, 1 by default), which
+receives the network events and runs the timers, and most callbacks run in it. Some run
+in other threads, such as the media threads for
+:cpp:any:`pj::Endpoint::onMediaEvent()`. A callback may also run in the application's
+thread, during the PJSUA2 method that it called. The application must be ready for its
+callbacks to run in any of these threads.
 
-A thread that the application creates itself must be registered with
-:cpp:any:`pj::Endpoint::libRegisterThread()` before it calls PJSUA2.
+Some languages, such as Python, do not work well with callbacks from threads that they
+did not create. For them:
+
+- ``uaConfig.threadCnt = 0`` creates no worker thread. The application polls the library
+  with :cpp:any:`pj::Endpoint::libHandleEvents()` from its main thread, and the callbacks
+  run in it.
+- ``uaConfig.mainThreadOnly = true`` also moves to the main thread the callbacks that
+  come from other threads, such as the media threads. The main thread is the one that
+  called :cpp:any:`pj::Endpoint::libCreate()`, and it must call
+  :cpp:any:`pj::Endpoint::libHandleEvents()` for the callbacks to run.
+
+:doc:`/pjsua2/getting-started/python` does both.
+
+A thread that the application creates itself, or that a language runtime creates, must
+be registered with :cpp:any:`pj::Endpoint::libRegisterThread()` before it calls PJSUA2.
+:cpp:any:`pj::Endpoint::libIsThreadRegistered()` says whether the current thread is.
+Each registration keeps a little memory until :cpp:any:`pj::Endpoint::libDestroy()`, so
+register a thread once, not before each call.
 
 
-Object Lifetime
+Object lifetime
 ---------------
-The application creates the PJSUA2 objects and deletes them itself. A
-:cpp:any:`pj::Call` is no longer valid once :cpp:any:`pj::Call::onCallState()` reports it
-disconnected, so in C++ and Python the usual place to delete it is in that callback (see
-:ref:`pjsua2_call_disconnection`); in Java, Kotlin and C#, remove it from the
-application's list there and delete it later, outside the callback. Deleting an account
-hangs up its calls, but does not delete their objects.
 
-At shutdown, call :cpp:any:`pj::Endpoint::libDestroy()` before deleting the accounts if
-calls may still be running: a call that was just hung up is freed only when its BYE
-transaction completes, and libDestroy() ends it. Delete call objects while the library
-is running, before libDestroy(). The programs in :doc:`/pjsua2/getting-started/index`
-follow this order. In Java, Kotlin, C# and Python, do not leave the deletion to the
-garbage collector, as explained below.
+The application creates the PJSUA2 objects and deletes them itself, in an order that
+the library needs:
+
+- **Calls:** a :cpp:any:`pj::Call` is no longer valid once
+  :cpp:any:`pj::Call::onCallState()` reports it disconnected. In C++ and Python the usual
+  place to delete it is that callback (see :ref:`pjsua2_call_disconnection`); in Java,
+  Kotlin and C#, remove it from the application's list there and delete it later,
+  outside the callback.
+- **Buddies:** delete an account's :cpp:any:`pj::Buddy` objects before the account.
+- **Accounts:** deleting an account does not hang up its calls, which go on without it,
+  with a warning in the log. Hang them up and wait until they are disconnected before
+  deleting the account, or, at shutdown, destroy the library first. See
+  :doc:`/pjsua2/using/account`.
+- **Shutdown:** delete the call objects while the library is running, then call
+  :cpp:any:`pj::Endpoint::libDestroy()`, which hangs up what is left of the calls and
+  unregisters the accounts, then delete the accounts and the endpoint. A call that was
+  just hung up is reported disconnected at once, but PJSUA-LIB keeps it until its BYE
+  transaction completes; destroying the library before deleting the accounts makes this
+  safe. See :doc:`/pjsua2/using/endpoint`.
+
+The programs in :doc:`/pjsua2/getting-started/index` follow this order.
 
 
 .. _gc_problems:
 
-Problems with Garbage Collection
---------------------------------
-Garbage collection (GC) exists in run-time such as Java and Python, and there 
-are some problems with it when it comes to PJSUA2 usage:
+Garbage collection
+------------------
 
-- it delays the destruction of objects (including PJSUA2 objects), causing 
-  the code in object's destructor to be executed out of order
-- the GC operation may run on different thread not previously registered 
-  to PJLIB, causing assertion
+In Java, Kotlin and C#, a garbage collector deletes objects, and it causes two problems
+with PJSUA2 objects:
 
-Due to problems above, application '''MUST immediately destroy PJSUA2 objects 
-using object's delete() method (in Java)''', instead of relying on the GC 
-to clean up the object.
+- It deletes them late, in no particular order, so that their destructors run after the
+  library is destroyed, or in a different order from the one above.
+- It deletes them in its own thread, which is not registered with the library, and the
+  library then asserts.
 
-For example, to delete an Account, it's **NOT** enough to just let it go 
-out of scope. Application MUST delete it manually like this (in Java):
+So delete every PJSUA2 object explicitly, rather than leave it to the garbage collector:
+with ``delete()`` in Java and Kotlin, and ``Dispose()`` in C#. For example, letting an
+account go out of scope is not enough; delete it:
 
-.. code-block:: c++
+.. code-block:: java
 
-    acc.delete();
+   acc.delete();
+
+The opposite problem also exists: the garbage collector may delete an object that the
+library still uses, such as a call that the application answered and then forgot. Keep
+a reference to every PJSUA2 object until it is deleted, as the programs in
+:doc:`/pjsua2/getting-started/index` keep their calls in a list.
+
+Python deletes an object when its last reference goes away, so ``del`` deletes it at
+once if nothing else refers to it.
 
 
-Objects Persistence
--------------------
-PJSUA2 includes :cpp:class:`pj::PersistentObject` class to provide functionality 
-to read/write data from/to a document (string or file). The data can be simple 
-data types such as boolean, number, string, and string arrays, or a user defined 
-object. Currently the implementation supports reading and writing from/to JSON 
-document (:rfc:`4627`), 
-but the framework allows application to extend the API to support other document formats.
+Saving and loading the settings
+-------------------------------
 
-As such, classes which inherit from PersistentObject, such as 
-:cpp:class:`pj::EpConfig` (endpoint configuration), 
-:cpp:class:`pj::AccountConfig` (account configuration), and 
-:cpp:class:`pj::BuddyConfig` (buddy configuration) can be loaded/saved from/to 
-a file. Heres an example to save a config to a file:
+The settings classes, such as :cpp:any:`pj::EpConfig`, :cpp:any:`pj::AccountConfig` and
+:cpp:any:`pj::BuddyConfig`, can be written to and read from a document, through the
+:cpp:any:`pj::PersistentObject` class that they inherit. PJSUA2 has one document format,
+JSON (:rfc:`4627`), in :cpp:any:`pj::JsonDocument`; an application can add others by
+subclassing :cpp:any:`pj::PersistentDocument`.
 
-.. code-block:: c++
-
-    EpConfig epCfg;
-    JsonDocument jDoc;
-    epCfg.uaConfig.maxCalls = 61;
-    epCfg.uaConfig.userAgent = "Just JSON Test";
-    jDoc.writeObject(epCfg);
-    jDoc.saveFile("jsontest.json");
-
-To load from the file:
+To save the endpoint's settings to a file:
 
 .. code-block:: c++
 
-    EpConfig epCfg;
-    JsonDocument jDoc;
-    jDoc.loadFile("jsontest.json");
-    jDoc.readObject(epCfg);
+   EpConfig ep_cfg;
+   JsonDocument jdoc;
+
+   ep_cfg.uaConfig.maxCalls = 2;
+   ep_cfg.uaConfig.userAgent = "My PJSUA2 application";
+   jdoc.writeObject(ep_cfg);
+   jdoc.saveFile("ep.json");
+
+To load them:
+
+.. code-block:: c++
+
+   EpConfig ep_cfg;
+   JsonDocument jdoc;
+
+   jdoc.loadFile("ep.json");
+   jdoc.readObject(ep_cfg);
+
+Both throw :cpp:any:`pj::Error` on failure, such as a missing file. The file has every
+setting, under the class's name, ``EpConfig`` here. :cpp:any:`pj::AccountConfig` and
+:cpp:any:`pj::BuddyConfig` are saved and loaded in the same way, and one document may
+hold several objects, read back in the order they were written.
+
+Next, :doc:`/pjsua2/using/endpoint` explains the endpoint, where every application
+starts.

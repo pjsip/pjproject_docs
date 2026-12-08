@@ -6,10 +6,10 @@ SWIG bindings. Each page below shows the same first program in one language, how
 and run it, how to register with a SIP server, and what is specific to programming PJSUA2
 in that language.
 
-The program creates the library, a UDP transport and an account, calls its own address,
-answers the call, talks for a second and hangs up. It uses the computer's sound device
-and needs no SIP server. Every version has been built and run, and each page shows its
-output.
+The program creates the library, a UDP transport on port 50060 and an account, calls its
+own address, ``sip:127.0.0.1:50060``, answers the call, talks for a second and hangs up.
+It uses the computer's sound device and needs no SIP server. Every version has been built
+and run, and each page shows its output.
 
 .. toctree::
    :maxdepth: 1

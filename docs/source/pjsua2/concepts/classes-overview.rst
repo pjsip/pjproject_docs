@@ -1,48 +1,114 @@
 PJSUA2 Classes Overview
 =======================
 
+The classes of PJSUA2, PJSIP's C++ API for SIP user agents, and how they fit together.
+They are in the ``pj`` namespace, declared in ``<pjsua2.hpp>``, and the Python, Java,
+Kotlin and C# bindings have the same classes (see :doc:`/pjsua2/getting-started/index`).
+:doc:`/api/pjsua2/api-groups` lists every class in the API reference.
+
 .. contents:: Table of Contents
     :depth: 2
 
-Here are the main classes of the PJSUA2:
 
-:cpp:class:`pj::Endpoint`
--------------------------
-This is the main class of PJSUA2. You need to instantiate one and exactly one of 
-this class, and from the instance you can then initialize and start the library.
+The main classes
+----------------
 
-:cpp:class:`pj::Account`
-------------------------
-An account specifies the identity of the person (or endpoint) on one side of SIP 
-conversation. At least one account instance needs to be created before anything 
-else, and from the account instance you can start making/receiving calls as well 
-as adding buddies.
+An application has one endpoint, one or more accounts, and the calls and buddies of
+each account:
 
-:cpp:class:`pj::Media`
-----------------------
-This is an abstract base class that represents a media element which is capable 
-to either produce media or takes media. It is then subclassed into :cpp:class:`pj::AudioMedia`, 
-which is then subclassed into concrete classes such as :cpp:class:`pj::AudioMediaPlayer` 
-and :cpp:class:`pj::AudioMediaRecorder`.
+.. code-block:: text
 
-:cpp:class:`pj::Call`
----------------------
-This class represents an ongoing call (or speaking technically, an INVITE session) and 
-can be used to manipulate it, such as to answer the call, hangup the call, put the call 
-on hold, transfer the call, etc.
+   Endpoint                     the library: transports, media, codecs
+    ├── Account                 a SIP identity: registration, presence
+    │    ├── Call               a call of this account
+    │    └── Buddy              a contact whose presence the account follows
+    └── AudDevManager,          the sound and video devices
+        VidDevManager
 
-:cpp:class:`pj::Buddy`
-----------------------
-This class represents a remote buddy (a person, or a SIP endpoint). You can 
-subscribe to presence status of a buddy to know whether the buddy is 
-online/offline/etc., and you can send and receive instant messages to/from the buddy.
+:cpp:any:`pj::Endpoint`
+   The library. An application creates exactly one, and through it starts and stops the
+   library, creates the SIP transports, and reaches the media devices, codecs and
+   conference bridge. See :doc:`/pjsua2/using/endpoint`.
+
+:cpp:any:`pj::Account`
+   A SIP identity: the URI in the From header of the requests, the registration with a
+   SIP server, the credentials and proxies, and the presence status. Every call and buddy
+   belongs to an account. See :doc:`/pjsua2/using/account`.
+
+:cpp:any:`pj::Call`
+   A call, outgoing or incoming: it is made, answered, held, transferred and hung up,
+   and its media are connected through it. See :doc:`/pjsua2/using/calls`.
+
+:cpp:any:`pj::Buddy`
+   A contact of an account, whose presence the account subscribes to and with whom it
+   exchanges instant messages. See :doc:`/pjsua2/using/presence`.
+
+:cpp:any:`pj::Media` and its subclasses
+   A source or sink of media, connected to others through the conference bridge with
+   ``startTransmit()``. :cpp:any:`pj::AudioMedia` is an audio port of the bridge:
+
+   - the audio of a call, from :cpp:any:`pj::Call::getAudioMedia()`, and the sound device,
+     from :cpp:any:`pj::AudDevManager::getCaptureDevMedia()` and
+     :cpp:any:`pj::AudDevManager::getPlaybackDevMedia()`;
+   - :cpp:any:`pj::AudioMediaPlayer` and :cpp:any:`pj::AudioMediaRecorder`, which play and
+     record WAV files;
+   - :cpp:any:`pj::ToneGenerator`, which plays DTMF and other tones;
+   - :cpp:any:`pj::AudioMediaPort`, through which the application sends and receives audio
+     frames itself (since 2.14, :pr:`3569`);
+   - :cpp:any:`pj::AudioMediaAiPort`, which connects to a speech AI service (since 2.17,
+     :pr:`4870`);
+   - :cpp:any:`pj::ExtraAudioDevice`, a second sound device.
+
+   :cpp:any:`pj::VideoMedia` is a port of the video conference bridge, with
+   :cpp:any:`pj::VideoWindow`, :cpp:any:`pj::VideoPreview`, and the AVI file
+   :cpp:any:`pj::VideoPlayer` and :cpp:any:`pj::VideoRecorder` (since 2.16, :pr:`4459` and
+   :pr:`4443`). See :doc:`/pjsua2/using/media`.
+
+:cpp:any:`pj::AudDevManager` and :cpp:any:`pj::VidDevManager`
+   The sound and video devices: which ones exist, which ones are used, and their
+   settings. The endpoint has one of each. See :doc:`/pjsua2/using/audio-devices`.
+
+The endpoint, account, call and buddy report their events through virtual methods,
+named ``on...()``, which the application overrides in its own subclasses; see
+:doc:`programming-guidelines`.
+
+
+The data classes
+----------------
+
+The other classes hold data, in public fields, and their constructors set the defaults.
+Their names say what they are for:
+
+- ``...Config``: the settings of an object, given when it is created and saved as JSON
+  (see :doc:`programming-guidelines`): :cpp:any:`pj::EpConfig`,
+  :cpp:any:`pj::AccountConfig`, :cpp:any:`pj::BuddyConfig` and
+  :cpp:any:`pj::TransportConfig`.
+- ``...Info``: the state of an object, returned by its ``getInfo()`` method:
+  :cpp:any:`pj::AccountInfo`, :cpp:any:`pj::CallInfo`, :cpp:any:`pj::BuddyInfo`,
+  :cpp:any:`pj::TransportInfo`, :cpp:any:`pj::AudioDevInfo` and others.
+- ``On...Param``: the parameter of a callback, such as
+  :cpp:any:`pj::OnCallStateParam` for :cpp:any:`pj::Call::onCallState()`. A callback
+  that may answer, such as :cpp:any:`pj::Account::onIncomingSubscribe()`, sets fields
+  of its parameter.
+- ``...Param``: the parameters of a method, such as :cpp:any:`pj::CallOpParam` for
+  :cpp:any:`pj::Call::makeCall()`, :cpp:any:`pj::Call::answer()` and
+  :cpp:any:`pj::Call::hangup()`.
+
+:cpp:any:`pj::Error` is the exception that the methods throw when they fail (see
+:doc:`programming-guidelines`).
 
 
 PJSUA2 and PJSUA-LIB
 --------------------
+
 PJSUA2 is a thin layer over :doc:`PJSUA-LIB </api/pjsua-lib/index>`, PJSIP's C API: an
 :cpp:any:`pj::Account` is a PJSUA-LIB account, a :cpp:any:`pj::Call` a PJSUA-LIB call,
 and the settings classes convert to and from PJSUA-LIB's structures. What
 :doc:`/api/pjsua-lib/features` says about the library, its limits and its media applies
 to PJSUA2 too. A C++ application can also call PJSUA-LIB's C API, for example with the
-ID of a call from :cpp:any:`pj::Call::getId()`.
+ID of a call from :cpp:any:`pj::Call::getId()`; the static ``lookup()`` methods, such as
+:cpp:any:`pj::Account::lookup()` and :cpp:any:`pj::Call::lookup()`, find the object of
+an ID.
+
+Next, :doc:`programming-guidelines` explains the rules for using these classes:
+callbacks, errors, threads and the lifetime of the objects.

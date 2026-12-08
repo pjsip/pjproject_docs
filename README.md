@@ -60,7 +60,9 @@ your WSL home directory), not under `/mnt/c`.
 
 The prose build is enough to check that a page renders. After one full build,
 later prose builds reuse the generated API pages, so API links resolve in them as
-well, and a prose build after editing a page takes about half a minute. Repeat the
+well, and a prose build after editing a page takes two to three minutes. Such a
+build runs as a single job: with the API reference in the build state, merging the
+results of parallel jobs takes far longer than reading a few pages. Repeat the
 full build when the pjproject submodule has moved.
 
 ### 1. Install the prerequisites

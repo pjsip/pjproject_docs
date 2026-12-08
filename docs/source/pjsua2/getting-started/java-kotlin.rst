@@ -22,9 +22,10 @@ To build the Java binding, which Kotlin also uses, see
 A first program in Java
 -----------------------
 
-This is the PJSUA2 program in Java: it creates the library, a UDP transport and an
-account with the transport's address, calls that address, answers the call, talks for one
-second and hangs up. It uses the default sound device and needs no SIP server.
+This is the PJSUA2 program in Java: it creates the library, a UDP transport on port
+50060 and an account, calls its own address, ``sip:127.0.0.1:50060``, answers the call,
+talks for one second and hangs up. It uses the default sound device and needs no SIP
+server.
 
 .. code-block:: java
 
@@ -128,23 +129,21 @@ second and hangs up. It uses the default sound device and needs no SIP server.
                ep.libCreate();
 
                EpConfig epCfg = new EpConfig();
-               // The default log level, 4, is very detailed
-               epCfg.getLogConfig().setConsoleLevel(3);
+               // Short output for the sample; the default, 4, aids troubleshooting
+               epCfg.getLogConfig().setConsoleLevel(2);
                ep.libInit(epCfg);
 
-               // A UDP transport on a port chosen by the system
+               // A UDP transport on port 50060
                TransportConfig tpCfg = new TransportConfig();
-               tpCfg.setPort(0);
-               int tpId = ep.transportCreate(
+               tpCfg.setPort(50060);
+               ep.transportCreate(
                        pjsip_transport_type_e.PJSIP_TRANSPORT_UDP, tpCfg);
 
                ep.libStart();
 
-               // An account with no registration, whose URI is the transport's
-               // address
-               TransportInfo tpInfo = ep.transportGetInfo(tpId);
+               // A local account, with no registration
                AccountConfig accCfg = new AccountConfig();
-               accCfg.setIdUri("sip:" + tpInfo.getLocalName());
+               accCfg.setIdUri("sip:127.0.0.1:50060");
                acc.create(accCfg);
 
                // Call our own address, audio only, talk for a second, hang up
@@ -153,7 +152,7 @@ second and hangs up. It uses the default sound device and needs no SIP server.
                CallOpParam prm = new CallOpParam(true);
                prm.getOpt().setVideoCount(0);
                prm.getOpt().setTextCount(0);
-               call.makeCall(accCfg.getIdUri(), prm);
+               call.makeCall("sip:127.0.0.1:50060", prm);
 
                waitFor(() -> MyCall.confirmed == 2);
                Thread.sleep(1000);
@@ -187,67 +186,30 @@ It is compiled against the binding's classes and run with the directory of
    javac -cp output Pjsua2Demo.java
    java -cp output:. -Djava.library.path=output Pjsua2Demo
 
-The output, with the library's console log at level 3:
+The output, with the library's console log at level 2:
 
 .. code-block:: text
 
    Failed to load native library openh264
    java.lang.UnsatisfiedLinkError: no openh264 in java.library.path: output
    This could be safely ignored if you don't use OpenH264 video codec.
-   18:05:24.587         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   18:05:24.587         sip_endpoint.c  .Creating endpoint instance...
-   18:05:24.588                  pjlib  .select() I/O Queue created (0x7e1aac2f2a78)
-   18:05:24.588         sip_endpoint.c  .Module "mod-msg-print" registered
-   18:05:24.588        sip_transport.c  .Transport manager created.
-   18:05:24.588           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   18:05:24.753           pjsua_core.c  .pjsua version 2.18-dev for Linux-7.0.0.44/x86_64/glibc-2.39 initialized
+   07:30:32.705         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
+   07:30:32.706         sip_endpoint.c  .Creating endpoint instance...
+   07:30:32.706                  pjlib  .select() I/O Queue created (0x77f54c2fade8)
+   07:30:32.706         sip_endpoint.c  .Module "mod-msg-print" registered
+   07:30:32.706        sip_transport.c  .Transport manager created.
+   07:30:32.706           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
    Call 1 (incoming): INCOMING
    Call 0 (outgoing): CALLING
    Call 1 (incoming): CONNECTING
    Call 0 (outgoing): CONNECTING
    Call 0 (outgoing): CONFIRMED
    Call 1 (incoming): CONFIRMED
-   18:05:25.850          pjsua_media.c  ...  [CONFIRMED] To: sip:192.168.1.19;tag=ac3736a0-c684-41e3-87ac-a25cfc940677
-       Call time: 00h:00m:01s, 1st res in 36 ms, conn in 37ms
-       #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4002
-          SRTP status: Not active Crypto-suite: 
-          RX pt=96, last update:00h:00m:00.759s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.3Kbps/27.5Kbps
-             pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
-                   (msec)    min     avg     max     last    dev
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.062   0.187   0.187   0.062
-          TX pt=96, ptime=20, last update:00h:00m:00.759s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.3Kbps/27.5Kbps
-             pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
-                   (msec)    min     avg     max     last    dev 
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.000   0.000   0.000   0.000
-          RTT msec      :   0.000   0.000   0.000   0.000   0.000
    Call 0 (outgoing): DISCONNECTED
-   18:05:25.851          pjsua_media.c  ...  [CONFIRMED] To: <sip:192.168.1.19>;tag=dc04d0f6-d035-4c0a-9d4b-e5978bf18679
-       Call time: 00h:00m:01s, 1st res in 29 ms, conn in 35ms
-       #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4000
-          SRTP status: Not active Crypto-suite: 
-          RX pt=96, last update:00h:00m:00.760s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.2Kbps/27.3Kbps
-             pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
-                   (msec)    min     avg     max     last    dev
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.062   0.187   0.187   0.062
-          TX pt=96, ptime=20, last update:00h:00m:00.001s ago
-             total 32pkt 2.1KB (3.4KB +IP hdr) @avg=17.2Kbps/27.3Kbps
-             pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
-                   (msec)    min     avg     max     last    dev 
-             loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.075   0.187   0.187   0.091
-          RTT msec      :   0.106   0.145   0.183   0.106   0.038
    Call 1 (incoming): DISCONNECTED
-   18:05:26.888                timer.c  .Dumping timer heap:
-   18:05:26.888                timer.c  .  Cur size: 0 entries, max: 3070
 
-As in the C++ version, PJSUA-LIB logs its start and a report of each call when the call
-ends.
+As in the C++ version, the library's lines are logged by
+:cpp:any:`pj::Endpoint::libCreate()`, before the log level is applied.
 
 The first three lines come from the binding, which tries to load the OpenH264 library
 for video calls; they can be ignored when OpenH264 is not used.
@@ -343,23 +305,21 @@ Kotlin properties, such as ``tpCfg.port``:
            ep.libCreate()
 
            val epCfg = EpConfig()
-           // The default log level, 4, is very detailed
-           epCfg.logConfig.consoleLevel = 3
+           // Short output for the sample; the default, 4, aids troubleshooting
+           epCfg.logConfig.consoleLevel = 2
            ep.libInit(epCfg)
 
-           // A UDP transport on a port chosen by the system
+           // A UDP transport on port 50060
            val tpCfg = TransportConfig()
-           tpCfg.port = 0
-           val tpId = ep.transportCreate(
+           tpCfg.port = 50060
+           ep.transportCreate(
                    pjsip_transport_type_e.PJSIP_TRANSPORT_UDP, tpCfg)
 
            ep.libStart()
 
-           // An account with no registration, whose URI is the transport's
-           // address
-           val tpInfo = ep.transportGetInfo(tpId)
+           // A local account, with no registration
            val accCfg = AccountConfig()
-           accCfg.idUri = "sip:" + tpInfo.localName
+           accCfg.idUri = "sip:127.0.0.1:50060"
            acc.create(accCfg)
 
            // Call our own address, audio only, talk for a second, hang up
@@ -368,7 +328,7 @@ Kotlin properties, such as ``tpCfg.port``:
            val prm = CallOpParam(true)
            prm.opt.videoCount = 0
            prm.opt.textCount = 0
-           call.makeCall(accCfg.idUri, prm)
+           call.makeCall("sip:127.0.0.1:50060", prm)
 
            waitFor { confirmed == 2 }
            Thread.sleep(1000)

@@ -11,11 +11,10 @@ Account-Scoped Server Affinity
    PJSUA-LIB readers — symbol equivalents are listed at the bottom of
    this page.
 
-.. warning::
+.. note::
 
-   This feature is in master (:pr:`4964` for TCP/TLS, :pr:`4977` for
-   the UDP follow-up) but is **not yet part of a released PJSIP
-   version**. It will ship in the next release after 2.17.
+   Available since PJSIP 2.18 (:pr:`4966` for TCP/TLS, :pr:`4977` for
+   UDP).
 
 
 Overview
@@ -381,4 +380,4 @@ References
 - TCP/TLS pinning: :pr:`4964` (merged via :pr:`4966`)
 - UDP destination-pinning + auto-rereg retry fixes: :pr:`4977`
 - Smoke test: :source:`tests/pjsua/scripts-run/210_server_affinity.py`
-- Available in PJSIP **master** — first release will be after 2.17.
+- Available since PJSIP 2.18.
