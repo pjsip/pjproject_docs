@@ -229,3 +229,12 @@ html_static_path = ['_static']
 html_css_files = [
     'css/custom.css',
 ]
+
+# Canonical URL: every version of a page names its "latest" copy as the
+# canonical one, so search engines treat the older versions as duplicates
+# of the current documentation instead of separate pages. The production
+# URL is given outright rather than taken from Read the Docs, whose
+# canonical URL for a pull-request preview is on the preview host.
+# Local builds emit no canonical link.
+if is_in_rtd:
+    html_baseurl = 'https://docs.pjsip.org/en/latest/'
