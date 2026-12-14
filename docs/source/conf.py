@@ -232,18 +232,9 @@ html_css_files = [
 
 # Canonical URL: every version of a page names its "latest" copy as the
 # canonical one, so search engines treat the older versions as duplicates
-# of the current documentation instead of separate pages. Read the Docs
-# gives the base URL of the version being built (e.g. .../en/2.18/); the
-# version is swapped for "latest". Local builds emit no canonical link.
-def _canonical_base_url():
-    url = os.environ.get('READTHEDOCS_CANONICAL_URL', '')
-    version = os.environ.get('READTHEDOCS_VERSION', '')
-    if not url:
-        return ''
-    url = url.rstrip('/')
-    if version and url.endswith('/' + version):
-        url = url[:-len(version)] + 'latest'
-    return url + '/'
-
+# of the current documentation instead of separate pages. The production
+# URL is given outright rather than taken from Read the Docs, whose
+# canonical URL for a pull-request preview is on the preview host.
+# Local builds emit no canonical link.
 if is_in_rtd:
-    html_baseurl = _canonical_base_url()
+    html_baseurl = 'https://docs.pjsip.org/en/latest/'
