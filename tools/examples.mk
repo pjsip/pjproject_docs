@@ -12,8 +12,11 @@ endif
 
 include $(PJDIR)/build.mak
 
+# build.mak's flags enable no warnings; a page's code must build without any.
+WARN = -Wall
+
 %: %.cpp
-	$(PJ_CXX) -o $@ $< $(PJ_CXXFLAGS) $(PJ_LDXXFLAGS) $(PJ_LDXXLIBS)
+	$(PJ_CXX) -o $@ $< $(WARN) $(PJ_CXXFLAGS) $(PJ_LDXXFLAGS) $(PJ_LDXXLIBS)
 
 %: %.c
-	$(PJ_CC) -o $@ $< $(PJ_CFLAGS) $(PJ_LDFLAGS) $(PJ_LDLIBS)
+	$(PJ_CC) -o $@ $< $(WARN) $(PJ_CFLAGS) $(PJ_LDFLAGS) $(PJ_LDLIBS)

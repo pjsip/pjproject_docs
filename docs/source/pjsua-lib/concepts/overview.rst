@@ -1,31 +1,21 @@
 PJSUA-LIB Objects, Callbacks and Configuration
 ==============================================
 
-This page explains the building blocks of a PJSUA-LIB application: the library's
-lifecycle, its objects and their IDs, the callbacks, and the layers it builds on. It is
-part of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`; :doc:`/pjsua-lib/getting-started`
-shows them in a complete program, and :doc:`/api/pjsua-lib/api-groups` lists the whole
-API.
-
-.. PLACEHOLDER: partly written
-
-.. note::
-
-   **To be written.** The text below comes from the PJSUA-LIB reference. Still to add:
-   the configuration structures (:cpp:any:`pjsua_config`,
-   :cpp:any:`pjsua_logging_config`, :cpp:any:`pjsua_media_config`,
-   :cpp:any:`pjsua_acc_config`) and their default functions, and the callbacks by area.
+This page explains the building blocks of a PJSUA-LIB application: the library's life
+cycle, its objects and their IDs, the callbacks, the settings structures, and the layers
+it builds on. It is part of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`;
+:doc:`/pjsua-lib/getting-started` shows them in a complete program, and
+:doc:`/api/pjsua-lib/api-groups` lists the whole API.
 
 .. contents:: Table of Contents
     :depth: 2
 
 
-One instance and its lifecycle
-------------------------------
+One instance and its life cycle
+-------------------------------
 
 PJSUA-LIB is a single instance per process, with no handle to pass around. Its
-:doc:`base API </api/generated/pjsip/group/group__PJSUA__LIB__BASE>` sets it up in a
-fixed order:
+base API sets it up in a fixed order:
 
 #. :cpp:any:`pjsua_create()` initializes PJLIB and PJLIB-UTIL and creates the SIP
    endpoint.
@@ -37,8 +27,7 @@ fixed order:
 #. :cpp:any:`pjsua_destroy()` ends the calls, unregisters the accounts and shuts
    everything down.
 
-Each settings structure has a function that fills it with the defaults, such as
-:cpp:any:`pjsua_config_default()`; call it first, then change the fields you need.
+:doc:`/pjsua-lib/initialization` explains each step.
 
 
 Objects are IDs
@@ -52,34 +41,93 @@ and :cpp:any:`pjsua_config::max_calls` at run time), :c:macro:`PJSUA_MAX_ACC` ac
 (8) and :c:macro:`PJSUA_MAX_BUDDIES` buddies (256); to raise the compile-time limits, set
 them in ``config_site.h``. An ID is reused once its object is gone, so an application
 must not keep a call ID after the call is disconnected. Information about an object is
-copied out with functions such as :cpp:any:`pjsua_call_get_info()`.
+copied out with functions such as :cpp:any:`pjsua_call_get_info()`, and the application
+keeps its own data with an object through functions such as
+:cpp:any:`pjsua_call_set_user_data()` and :cpp:any:`pjsua_acc_set_user_data()`.
 
 
-Callbacks and threads
----------------------
+Callbacks
+---------
 
 The application learns about events through the callbacks in :cpp:any:`pjsua_callback`,
-set in :cpp:any:`pjsua_config::cb`: :cpp:any:`pjsua_callback::on_incoming_call`,
-:cpp:any:`pjsua_callback::on_call_state`,
-:cpp:any:`pjsua_callback::on_call_media_state`,
-:cpp:any:`pjsua_callback::on_reg_state2`, :cpp:any:`pjsua_callback::on_buddy_state`,
-:cpp:any:`pjsua_callback::on_pager2` and many more.
+set in :cpp:any:`pjsua_config::cb` before :cpp:any:`pjsua_init()`. A callback that is
+NULL is not called, and the library does what it does by default. The main ones, by
+area:
 
-PJSUA-LIB has one worker thread by default (:cpp:any:`pjsua_config::thread_cnt`), which
-polls the SIP transports and timers and runs most callbacks, and a media worker thread
-for the RTP sockets (:cpp:any:`pjsua_media_config::thread_cnt`). With
-:cpp:any:`pjsua_config::thread_cnt` set to 0, the application polls the library itself
-with :cpp:any:`pjsua_handle_events()`. The API is thread safe; a thread that the
-application creates must be registered with PJLIB, with :cpp:any:`pj_thread_register()`,
-before it calls PJSUA-LIB.
+- **Accounts:** :cpp:any:`pjsua_callback::on_reg_state2`,
+  :cpp:any:`pjsua_callback::on_incoming_subscribe`,
+  :cpp:any:`pjsua_callback::on_mwi_info`; see :doc:`/pjsua-lib/accounts`.
+- **Calls:** :cpp:any:`pjsua_callback::on_incoming_call`,
+  :cpp:any:`pjsua_callback::on_call_state`,
+  :cpp:any:`pjsua_callback::on_call_media_state`,
+  :cpp:any:`pjsua_callback::on_dtmf_digit2`,
+  :cpp:any:`pjsua_callback::on_call_transfer_request2`; see
+  :doc:`/pjsua-lib/calls/index`.
+- **Presence and messaging:** :cpp:any:`pjsua_callback::on_buddy_state`,
+  :cpp:any:`pjsua_callback::on_pager2`, :cpp:any:`pjsua_callback::on_typing2`; see
+  :doc:`/pjsua-lib/presence-messaging`.
+- **Media:** :cpp:any:`pjsua_callback::on_call_media_event`,
+  :cpp:any:`pjsua_callback::on_media_event`; see :doc:`/pjsua-lib/media/index`.
+- **The library and the network:** :cpp:any:`pjsua_callback::on_transport_state`,
+  :cpp:any:`pjsua_callback::on_ip_change_progress`,
+  :cpp:any:`pjsua_callback::on_nat_detect`; see :doc:`/pjsua-lib/initialization`.
+
+Some callbacks have numbered versions, such as :cpp:any:`pjsua_callback::on_reg_state2`
+and :cpp:any:`pjsua_callback::on_pager2`, which give more information than the older
+ones; use the newest. The callbacks run in the library's threads; see
+:doc:`programming-guidelines` for what they may do.
+
+
+Settings structures
+-------------------
+
+Each operation that takes many settings takes a structure, with a function that fills
+it with the defaults. Call the function first, then change the fields you need:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Structure
+     - Default function
+     - Used by
+   * - :cpp:any:`pjsua_config`
+     - :cpp:any:`pjsua_config_default()`
+     - :cpp:any:`pjsua_init()`: the SIP user agent and the callbacks
+   * - :cpp:any:`pjsua_logging_config`
+     - :cpp:any:`pjsua_logging_config_default()`
+     - :cpp:any:`pjsua_init()`: logging
+   * - :cpp:any:`pjsua_media_config`
+     - :cpp:any:`pjsua_media_config_default()`
+     - :cpp:any:`pjsua_init()`: media
+   * - :cpp:any:`pjsua_transport_config`
+     - :cpp:any:`pjsua_transport_config_default()`
+     - :cpp:any:`pjsua_transport_create()`, and the media transports of an account
+   * - :cpp:any:`pjsua_acc_config`
+     - :cpp:any:`pjsua_acc_config_default()`
+     - :cpp:any:`pjsua_acc_add()` and :cpp:any:`pjsua_acc_modify()`
+   * - :cpp:any:`pjsua_call_setting`
+     - :cpp:any:`pjsua_call_setting_default()`
+     - :cpp:any:`pjsua_call_make_call()` and other call operations: the number of
+       audio, video and text streams, and flags
+   * - :cpp:any:`pjsua_buddy_config`
+     - :cpp:any:`pjsua_buddy_config_default()`
+     - :cpp:any:`pjsua_buddy_add()`
+   * - :cpp:any:`pjsua_msg_data`
+     - :cpp:any:`pjsua_msg_data_init()`
+     - Most functions that send a request or a response: extra headers and a body
+
+The library copies the settings it keeps, so the structures and their strings need not
+outlive the call. :cpp:any:`pjsua_acc_config_default()` takes some of its defaults from
+the :cpp:any:`pjsua_config` given to :cpp:any:`pjsua_init()`, so fill an account's
+settings after :cpp:any:`pjsua_init()`.
 
 
 Transports and accounts
 -----------------------
 
-:doc:`Transports </api/generated/pjsip/group/group__PJSUA__LIB__TRANSPORT>` are created
+:doc:`Transports </pjsua-lib/initialization>` are created
 with :cpp:any:`pjsua_transport_create()`: UDP, TCP and TLS, over IPv4 and IPv6. An
-:doc:`account </api/generated/pjsip/group/group__PJSUA__LIB__ACC>` is the identity used
+:doc:`account </pjsua-lib/accounts>` is the identity used
 in requests: :cpp:any:`pjsua_acc_add()` adds one from a :cpp:any:`pjsua_acc_config`,
 with its SIP URI, registrar, credentials, proxies, and the media and NAT settings of its
 calls; :cpp:any:`pjsua_acc_add_local()` adds an account for a transport, with no
@@ -90,7 +138,7 @@ when no other account matches an incoming request.
 Calls
 -----
 
-A :doc:`call </api/generated/pjsip/group/group__PJSUA__LIB__CALL>` is made with
+A :doc:`call </pjsua-lib/calls/index>` is made with
 :cpp:any:`pjsua_call_make_call()` and answered with :cpp:any:`pjsua_call_answer()`;
 :cpp:any:`pjsua_call_setting` sets the number of audio, video and text streams
 (:cpp:any:`pjsua_call_setting::aud_cnt`, ``vid_cnt`` and ``txt_cnt``). A call offers
@@ -105,10 +153,9 @@ Media through the conference bridge
 -----------------------------------
 
 The audio of PJSUA-LIB goes through PJMEDIA's :doc:`conference bridge
-</guides/audio/conference-bridge>` (see the :doc:`media group
-</api/generated/pjsip/group/group__PJSUA__LIB__MEDIA>`). Every audio source and sink is a
-port of the bridge: slot 0 is the sound device, and each call, WAV player and recorder
-gets its own slot. Nothing is connected by default: the application connects ports with
+</guides/audio/conference-bridge>` (see :doc:`/pjsua-lib/media/audio-media`). Every
+audio source and sink is a port of the bridge: slot 0 is the sound device, and each
+call, WAV player and recorder gets its own slot. Nothing is connected by default: the application connects ports with
 :cpp:any:`pjsua_conf_connect()`, one direction at a time, usually in
 :cpp:any:`pjsua_callback::on_call_media_state`. A port connected to several sinks
 transmits to all, and a port that receives from several sources gets them mixed. For
@@ -135,14 +182,14 @@ The sound device is opened when a port is connected to slot 0 and closed when it
 been idle for :cpp:any:`pjsua_media_config::snd_auto_close_time` seconds (1 by
 default). :cpp:any:`pjsua_set_null_snd_dev()` replaces it with a null device that gives
 the bridge its clock, and :cpp:any:`pjsua_set_no_snd_dev()` lets the application drive
-the bridge itself. :doc:`Video </api/generated/pjsip/group/group__PJSUA__LIB__VIDEO>`
+the bridge itself. :doc:`Video </pjsua-lib/media/video-media>`
 has its own windows, previews and video conference bridge.
 
 
 Presence and messaging
 ----------------------
 
-The :doc:`buddy API </api/generated/pjsip/group/group__PJSUA__LIB__BUDDY>` keeps a buddy
+The :doc:`buddy API </pjsua-lib/presence-messaging>` keeps a buddy
 list: :cpp:any:`pjsua_buddy_add()` and :cpp:any:`pjsua_buddy_subscribe_pres()` subscribe
 to a buddy's presence, and :cpp:any:`pjsua_acc_set_online_status()` sets the account's
 own status, which PJSUA-LIB sends to its subscribers and can publish with PUBLISH.
@@ -181,3 +228,16 @@ PJSUA-LIB creates and owns the lower layers, and an application can still use th
 The sources are in :sourcedir:`pjsip/src/pjsua-lib`, one file per area: ``pjsua_core.c``,
 ``pjsua_acc.c``, ``pjsua_call.c``, ``pjsua_media.c`` with ``pjsua_aud.c``,
 ``pjsua_vid.c`` and ``pjsua_txt.c``, ``pjsua_pres.c`` and ``pjsua_im.c``.
+
+
+PJSUA-LIB and PJSUA2
+--------------------
+
+:doc:`PJSUA2 </pjsua2/intro>` is a C++ layer over PJSUA-LIB: a ``pj::Account`` is a
+PJSUA-LIB account, a ``pj::Call`` a PJSUA-LIB call, and its settings classes convert to
+and from these structures. :doc:`/pjsua2/concepts/classes-overview` explains the
+mapping. A C++ application on PJSUA2 can also call PJSUA-LIB directly, with the IDs that
+the PJSUA2 objects give.
+
+Next, :doc:`programming-guidelines` gives the rules about threads, memory, errors and
+the lifetime of the objects.

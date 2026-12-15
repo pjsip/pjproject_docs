@@ -103,6 +103,9 @@ Most readers arrive from a search engine, so titles and URLs matter:
   without the namespace: ``:cpp:any:`ToneDescVector` ``, not
   ``:cpp:any:`pj::ToneDescVector` ``. Classes take the namespace:
   ``:cpp:any:`pj::ToneGenerator` ``.
+- Link a topic to the guide page that covers it (the PJSUA-LIB or PJSUA2 Guide, or
+  Guides) rather than to its API reference group. Link the API reference only when
+  no page covers it; symbols still link to it through `:cpp:any:`.
 - Check every statement about PJSIP's behaviour against the pjproject source at
   the pinned commit. Cite the pull request that introduced a feature with `:pr:`.
 - Keep the features datasheet complete. When a page covers a feature or an RFC that
