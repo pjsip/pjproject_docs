@@ -19,4 +19,6 @@ See :doc:`/overview/features_sip` for details.
 
 Media Security
 ~~~~~~~~~~~~~~~~~~~~~~
+- SRTP (:rfc:`3711`), keyed with SDES (:rfc:`4568`) or DTLS-SRTP (:rfc:`5763`,
+  :rfc:`5764`, since 2.7)
 - See :doc:`/guides/security/srtp` specific guide.

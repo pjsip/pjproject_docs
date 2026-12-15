@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs) |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide, batch 1 of 5 done |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -119,8 +119,6 @@ method is in `CLAUDE.md`, "Example programs".
 
 Open questions:
 
-- Whether the changes made to the PJSUA2 programs (the program a page shows) also
-  apply to `api/pjsua-lib/using.rst`.
 - Whether the ringback example in `pjsua2/using/media_audio.rst` should link
   `ToneDescVector` too, as the beep in `audio-devices.rst` does.
 
@@ -142,11 +140,32 @@ the actual behaviour):
 - `OnDtmfDigitParam::duration` is always `PJSUA_UNKNOWN_DTMF_DURATION`, since the
   callback is called at the start of the digit.
 
+## PJSUA-LIB Guide
+
+Written in five batches, mirroring the PJSUA2 Guide (agreed 2026-12-15): 1.
+introduction, features, getting started, and the "Which API to use" page; 2. concepts,
+initialization and transports, accounts; 3. calls; 4. media; 5. presence, network and
+security, and logging. Where a PJSUA2 page has a tested program, the PJSUA-LIB page does
+the same in C. `api/pjsua-lib/` is the API reference only, as for PJSUA2: its concepts
+page moved to `pjsua-lib/concepts/overview`, and its usage page was split into Getting
+Started and `concepts/programming-guidelines` (both concept pages are "partly written"
+until batch 2).
+
+| Batch | Status |
+|---|---|
+| 1. Introduction, features, getting started, Which API to use | done |
+| 2. Concepts, initialization and transports, accounts | not started |
+| 3. Calls | not started |
+| 4. Media | not started |
+| 5. Presence, network and security, logging | not started |
+
+For batch 2: keep `guides/internals/` (threads-init-shutdown, group-lock,
+pjsip-developer-guide) in Guides and link to them; move the PJSUA-LIB parts of
+threads-init-shutdown into `concepts/programming-guidelines`.
+
 ## Next
 
-The PJSUA-LIB Guide: its placeholder pages exist (`pjsua-lib/`), with chapters
-mirroring the PJSUA2 Guide. Propose the batches first, as for the PJSUA2 Guide.
-Then the other placeholders (`python tools/docs.py check` lists them), the known
+The PJSUA-LIB Guide, batch 2 (above). Then the other placeholders (`python tools/docs.py check` lists them), the known
 broken references, the pjproject pull request (delete the submodule's `PR.md`
 first), and phase 4.
 
@@ -177,8 +196,6 @@ before the branch is merged.
 
 Also for the content phase:
 
-- `get-started/guidelines-api` (Which API to use) presents PJSUA2 as the choice for
-  most applications; rewrite it to present PJSUA-LIB as the flagship API.
 - Contributing: merge the Audience, Search engines and Writing rules of `CLAUDE.md`
   into the writing guide, the one place for human and LLM writers, and point
   `CLAUDE.md` to it. Decide whether the site needs a page on working on the docs,

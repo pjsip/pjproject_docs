@@ -5,7 +5,8 @@ This page lists the API of PJSUA-LIB, PJSIP's high-level C API, by topic. The wh
 is in one header, ``<pjsua-lib/pjsua.h>``, in seven groups under :doc:`PJSUA API - High
 Level Softphone API </api/generated/pjsip/group/group__PJSUA__LIB>`. Each group is large,
 so this page also lists its main structures and functions; each link leads to the
-generated reference. For the concepts behind the API, see :doc:`features`.
+generated reference. For the concepts behind the API, see
+:doc:`/pjsua-lib/concepts/overview` in the PJSUA-LIB Guide.
 
 .. contents:: Table of Contents
     :depth: 2

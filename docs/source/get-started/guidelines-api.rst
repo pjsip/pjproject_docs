@@ -1,86 +1,92 @@
 .. _which_api_to_use:
 
-Which API to use
-================
-Let's have a look at the libraries architecture again:
+Which PJSIP API to Use: PJSUA-LIB, PJSUA2 or the Lower Layers
+==============================================================
+
+PJSIP offers three levels of API for an application. This page compares them, for any
+PJSIP release; each has its own guide.
 
 .. raw:: html
     :file: ../overview/architecture.svg
 
-PJSIP, PJMEDIA, and PJNATH Level
---------------------------------
-At the lower level there are collection of **C** libraries, which 
-consist of :doc:`PJSIP </api/pjsip/index>`, :doc:`PJMEDIA </api/pjmedia/index>`, and 
-:doc:`PJNATH </api/pjnath/index>`, with :doc:`PJLIB-UTIL </api/pjlib-util/index>` and 
-:doc:`PJLIB </api/pjlib/index>` as support libraries. This level provides the most flexibility, but 
-it's also more low level.
+.. list-table::
+   :header-rows: 1
+   :widths: 20 30 50
 
-Some of the reasons for wanting to use libraries at this level are:
-
-#. You only need the individual library (say, PJNATH)
-#. You need to be very very tight in footprint (say when things need to be measured in Kilobytes instead 
-   of Megabytes)
-#. You are **not** developing a SIP client
-
-Use the corresponding :doc:`PJSIP </api/pjsip/index>`, :doc:`PJMEDIA </api/pjmedia/index>`, and 
-:doc:`PJNATH </api/pjnath/index>` manuals and :doc:`samples </api/samples>` for information on how
-to use the libraries. 
-
-
-PJSUA-LIB API
--------------
-Next up is :doc:`PJSUA-LIB API </api/pjsua-lib/index>` that combines all those libraries into a 
-high level, integrated client user agent library written in **C**. This is the library that most 
-PJSIP users use, and the highest level abstraction before PJSUA2 was created. 
-
-Motivations for using PJSUA-LIB library include:
-
-#. Developing client application (PJSUA-LIB is optimized for developing client app)
-#. Better efficiency than higher level API
+   * - API
+     - Languages
+     - For
+   * - :doc:`PJSUA-LIB </pjsua-lib/intro>`
+     - C and C++; Swift and Objective-C on iOS; other languages through the C API
+     - SIP user agents of every kind: the main API of PJSIP, and the one most
+       applications use.
+   * - :doc:`PJSUA2 </pjsua2/intro>`
+     - C++, and Python, Java, Kotlin and C# through bindings
+     - SIP user agents in C++ with classes and exceptions, or in one of the binding
+       languages, such as Android apps in Java or Kotlin.
+   * - :doc:`PJSIP, PJMEDIA and PJNATH </pjsip-guide/index>`
+     - C
+     - Applications that are not SIP user agents, that need only one of the libraries,
+       or that must be as small as possible.
 
 
-PJSUA2 C++ API
---------------
-:doc:`PJSUA2 API </api/pjsua2/index>` is an objected oriented, C++ API created on top of PJSUA-LIB. 
-The API is different than PJSUA-LIB, but it should be even easier to use and it should have better 
-documentation too (see :any:`PJSUA2 Guide <pjsua2_toc>`). The PJSUA2 API removes most cruxes 
-typically associated with PJSIP, such as :ref:`the pool <pjlib_pool>` and :ref:`pj_str_t <pjlib_string>`, 
-and adds new features such as object persistence so you can save your configs to JSON file, for example. 
-All data structures are rewritten for more clarity. 
+PJSUA-LIB, the main API
+-----------------------
 
-A C++ application can use PJSUA2 natively, while at the same time still has access to the lower level 
-**C** objects if it needs to. This means that the C++ application should not lose any information from 
-using the C++ abstraction, compared to if it is using PJSUA-LIB directly. The C++ application also 
-should not lose the ability to extend the library. It would still be able to register a custom PJSIP module, 
-pjmedia_port, pjmedia_transport, and so on.
+:doc:`PJSUA-LIB </api/pjsua-lib/index>` combines the lower-level libraries into one
+high-level C API for SIP user agents: accounts and registration, calls with audio, video
+and real-time text, presence and instant messaging, NAT traversal, and security. It is
+the main API of PJSIP: the reference application, :doc:`pjsua </samples/pjsua>`, is
+built on it, and so is PJSUA2.
 
-Benefits of using PJSUA2 C++ API include:
+Choose PJSUA-LIB:
 
-#. Cleaner object oriented API
-#. Uniform API for higher level language such as Java, Python, and C#
-#. Persistence API
-#. The ability to access PJSUA-LIB and lower level libraries when needed (including the ability to extend 
-   the libraries, for example creating custom PJSIP module, pjmedia_port, pjmedia_transport, etc.)
+#. For an application in C, or in C++ that prefers a C API.
+#. For an iOS app in Swift or Objective-C: the PJSIP XCFramework, since 2.18, gives
+   Swift the C API (see :doc:`/get-started/ios/framework`).
+#. For an application in another language that can call C, such as Rust.
+#. For an application that also uses the lower layers: PJSUA-LIB gives access to them,
+   for example to add a SIP module or a media port of its own.
+
+Start with the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`.
 
 
-Some considerations on using PJSUA2 C++ API are:
+PJSUA2, the object-oriented API
+-------------------------------
 
-#. Instead of returning error, the API uses exception for error reporting
-#. It uses standard C++ library (STL)
-#. The performance penalty due to the API abstraction should be negligible on typical modern device
+:doc:`PJSUA2 </api/pjsua2/index>` is an object-oriented C++ API built on PJSUA-LIB,
+with the same features. It replaces PJSUA-LIB's IDs, structures and callbacks with
+classes, and its status codes with exceptions; it uses the C++ standard library instead
+of PJLIB's pools and strings, and it can save and load its configuration as JSON. It
+needs C++11 or later.
+
+Through SWIG, the same API is available in Python, Java, Kotlin and C#; see
+:doc:`/get-started/pjsua2-bindings/index`. A C++ application can still call PJSUA-LIB
+and the lower layers, for example to register a custom PJSIP module or media port; an
+application in a binding language cannot, and is limited to what PJSUA2 provides.
+
+Choose PJSUA2:
+
+#. For an application in Python, Java, Kotlin or C#, such as an Android app.
+#. For an application in C++ that prefers classes and exceptions to a C API.
+
+Start with the :doc:`PJSUA2 Guide </pjsua2/intro>`.
 
 
+PJSIP, PJMEDIA and PJNATH, the lower layers
+-------------------------------------------
 
-PJSUA2 API for Java, Python, C#, and Others
-------------------------------------------------
-The PJSUA2 API is also available for non-native code via SWIG binding. Configurations for Java, Python, and 
-C# are provided with the distribution. See :doc:`Building PJSUA2 </get-started/pjsua2-bindings/index>` section for more
-information. Thanks to SWIG, other language bindings may be generated relatively easily in the future.
- 
-The PJSUA2 API for non-native code is effectively the same as PJSUA2 C++ API. You can peek at the 
-:doc:`Hello world </pjsua2/getting-started/index>` section to see how these look like. However, unlike C++, 
-you cannot access PJSUA-LIB and the underlying C libraries from the scripting language, hence you are 
-limited to what PJSUA2 provides. 
+Under PJSUA-LIB are the C libraries it is built on: :doc:`PJSIP </api/pjsip/index>`, the
+SIP stack, :doc:`PJMEDIA </api/pjmedia/index>`, the media stack, and :doc:`PJNATH
+</api/pjnath/index>`, for NAT traversal, with :doc:`PJLIB-UTIL </api/pjlib-util/index>`
+and :doc:`PJLIB </api/pjlib/index>` beneath them. They give the most control, and need
+the most code.
 
-You can use this API if native application development is not available in target platform (such as Android), 
-or if you prefer to develop with non-native code instead of C/C++.
+Choose the lower layers:
+
+#. For an application that is not a SIP user agent, or that needs only one of the
+   libraries, such as PJNATH for NAT traversal.
+#. When the footprint must be as small as possible, on an embedded target for example.
+
+Start with the :doc:`PJSIP Guide </pjsip-guide/index>`, and the :doc:`samples
+</api/samples>` of each library.

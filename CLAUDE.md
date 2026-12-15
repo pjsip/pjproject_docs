@@ -105,6 +105,10 @@ Most readers arrive from a search engine, so titles and URLs matter:
   ``:cpp:any:`pj::ToneGenerator` ``.
 - Check every statement about PJSIP's behaviour against the pjproject source at
   the pinned commit. Cite the pull request that introduced a feature with `:pr:`.
+- Keep the features datasheet complete. When a page covers a feature or an RFC that
+  `overview/features.rst` and its pages (`overview/features_*.rst`, and the
+  `common/common_*.rst` files they include) do not list, check it in the source and add
+  it there in the same change, with its release and `:pr:`.
 - A page created before it is written is a placeholder: under its title and opening
   sentence, put the comment `.. PLACEHOLDER: to be written` (or `partly written`)
   and a note starting "**To be written.**" with an outline of the page. `check`

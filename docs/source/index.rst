@@ -38,6 +38,7 @@ PJSIP Project Online Documentation
    :caption: PJSUA-LIB Guide
 
    Introduction <pjsua-lib/intro>
+   Features <pjsua-lib/features>
    Getting started <pjsua-lib/getting-started>
    Concepts <pjsua-lib/concepts/index>
    Initialization and transports <pjsua-lib/initialization>

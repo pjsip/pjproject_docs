@@ -38,6 +38,14 @@ Some audio processing algorithms implemented in PJMEDIA.
   :doc:`recorder </api/generated/pjmedia/group/group__PJMEDIA__FILE__REC>`
 - :doc:`Waveform Similarity Based Overlap-Add (WSOLA) </api/generated/pjmedia/group/group__PJMED__WSOLA>`
 - `WebRTC AEC3 support <https://github.com/pjsip/pjproject/pull/2722>`_
+- :doc:`AI media port </guides/media/ai-connectivity>`, connecting a call to a speech AI
+  service, experimental, since 2.17 (:pr:`4866`)
+
+
+Real-time Text
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- :doc:`Real-time text </guides/media/real-time-text>` (T.140 over RTP, :rfc:`4103`),
+  with redundancy (:rfc:`2198`), since 2.16 (:pr:`4344`)
 
 
 Video Features
@@ -123,12 +131,15 @@ SDP
 RTP and RTCP
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 - :doc:`RTP Session and Encapsulation </api/generated/pjmedia/group/group__PJMED__RTP>`
-  (:rfc:`3350`)
+  (:rfc:`3550`)
 - :doc:`RTCP Session and Encapsulation </api/generated/pjmedia/group/group__PJMED__RTCP>`
-  (:rfc:`3350`)
+  (:rfc:`3550`)
 - `RTP and RTCP multiplexing <https://github.com/pjsip/pjproject/issues/2087>`_
   (:rfc:`5761`)
 - :doc:`RTCP Feedback mechanism </api/generated/pjmedia/group/group__PJMED__RTCP__FB>`
+  (:rfc:`4585`)
+- :doc:`DTMF </guides/sip/dtmf>` as RTP telephone events (:rfc:`4733`, formerly
+  :rfc:`2833`)
 - :doc:`RTCP XR </api/generated/pjmedia/group/group__PJMED__RTCP__XR>`
   (:rfc:`3611`)
 - `SSRC synchronization via SDP <https://github.com/pjsip/pjproject/issues/2098>`__ 
@@ -161,7 +172,8 @@ The endpoint is a singleton runtime "manager" for PJMEDIA framework.
 Formats
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 - :doc:`RIFF/WAVE </api/generated/pjmedia/group/group__PJMEDIA__WAVE>`
-- :doc:`AVI </api/generated/pjmedia/group/group__PJMEDIA__AVI>`
+- :doc:`AVI </api/generated/pjmedia/group/group__PJMEDIA__AVI>`; AVI file players and
+  writers in PJSUA-LIB and PJSUA2 since 2.16 (:pr:`4459` and :pr:`4443`)
 - :doc:`Media format framework </api/generated/pjmedia/group/group__PJMEDIA__FORMAT>`
 - :doc:`Format Converter </api/generated/pjmedia/group/group__PJMEDIA__CONVERTER>`
 

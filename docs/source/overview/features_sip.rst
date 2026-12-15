@@ -12,7 +12,11 @@ Base specs
 
 - Core methods: :rfc:`3261`:
   INVITE, CANCEL, BYE, REGISTER, OPTIONS, INFO
-- Digest authentication (:rfc:`2617`)
+- Digest authentication (:rfc:`2617`), with SHA-256 and SHA-512/256 (:rfc:`7616`,
+  :rfc:`8760`; SHA-256 since 2.12, :pr:`2753`, full support since 2.15, :pr:`4118`); see
+  :doc:`/guides/security/digest-authentication`
+- Answering authentication challenges asynchronously, since 2.17 (:pr:`4816`); see
+  :doc:`/guides/security/asynchronous-authentication`
 - Encoding and parsing of Bearer authentication (OAuth 2.0)
   (:rfc:`8898`)
 
@@ -23,6 +27,11 @@ Transports
 -  DNS SRV resolution (:rfc:`3263`)
 -  :any:`IPv6 </guides/network/ipv6-nat64>`
 -  :any:`QoS </guides/network/qos>` (DSCP, WMM)
+-  :doc:`Server affinity </guides/sip/server-affinity>`: an account's requests stay on
+   one server of a DNS SRV set, since 2.18 (:pr:`4966` for TCP and TLS, :pr:`4977` for
+   UDP)
+-  :doc:`IP address change handling </guides/network/ip-address-change>`, for devices
+   that move between networks
 
 Routing/NAT
 ~~~~~~~~~~~~~~~
@@ -51,6 +60,11 @@ Call
 -  100rel/PRACK (:rfc:`3262`)
 -  tel: URI (:rfc:`3966`)
 -  Session Timers (:rfc:`4028`)
+-  :doc:`DTMF </guides/sip/dtmf>` with SIP INFO (``application/dtmf-relay``), besides
+   RTP telephone events
+-  Session recording server, SIPREC (:rfc:`7866`, metadata :rfc:`7865`): receiving
+   recording sessions, since 2.16 (:pr:`4132`), when built with
+   :c:macro:`PJSIP_HAS_SIPREC`
 -  Reason header (:rfc:`3326`,
    :ref:`partially supported <guide_adding_custom_header>`)
 -  P-Header (:rfc:`3325`,
@@ -76,6 +90,8 @@ Presence and IM
    :rfc:`3863`)
 -  xpidf+xml 
 -  RPID (subset) (:rfc:`4480`)
+-  Dialog event package (:rfc:`4235`), for :doc:`busy lamp field
+   </guides/sip/blf-dialog-event>`, since 2.15 (:pr:`3754`)
 
 
 Other extensions
