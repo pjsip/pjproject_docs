@@ -50,9 +50,20 @@ The error codes are in ranges, one per source:
   own errors start at 171000;
 - from 220000: PJMEDIA's; from 320000: PJLIB-UTIL's; from 370000: PJNATH's.
 
-For example, the program in `Threads`_ creates a second UDP transport on a port that is
-in use. The library logs the error itself, and the program prints it with
-:cpp:any:`pj_strerror()`:
+For example, to print the description of a failed call's error:
+
+.. code-block:: c
+
+   status = pjsua_transport_create(PJSIP_TRANSPORT_UDP, &tp_cfg, NULL);
+   if (status != PJ_SUCCESS) {
+       char errmsg[PJ_ERR_MSG_SIZE];
+
+       pj_strerror(status, errmsg, sizeof(errmsg));
+       printf("Error %d: %s\n", status, errmsg);
+   }
+
+When the port is already in use, the library logs the error itself, and the code above
+prints its description:
 
 .. code-block:: text
 
@@ -93,86 +104,22 @@ its callbacks to run in any of these threads.
 With :cpp:any:`pjsua_config::thread_cnt` set to 0, the library creates no worker thread,
 and the application polls it with :cpp:any:`pjsua_handle_events()`; the callbacks then
 run in the thread that polls. This suits an application with an event loop of its own.
-This program polls the library from its main thread, and shows where a timer callback
-runs. It also creates a second transport on a port that is in use, to show an error:
+For example, in an application's own loop:
 
 .. code-block:: c
 
-   #include <pjsua-lib/pjsua.h>
-   #include <stdio.h>
+   pjsua_config_default(&cfg);
+   cfg.thread_cnt = 0;             /* no worker thread: the application polls */
+   status = pjsua_init(&cfg, NULL, NULL);
 
-   #define THIS_FILE   "poll_demo.c"
+   /* ... create the transports, start the library ... */
 
-   static pj_thread_t *main_thread;
-   static pj_bool_t timer_done = PJ_FALSE;
+   /* Each pass waits up to 10 ms for events, and runs their callbacks here */
+   while (!quit)
+       pjsua_handle_events(10);
 
-   /* With no worker thread, this runs in the thread that polls the library */
-   static void on_timer(void *user_data)
-   {
-       PJ_UNUSED_ARG(user_data);
-       printf("Timer callback in the main thread: %s\n",
-              pj_thread_this() == main_thread ? "yes" : "no");
-       timer_done = PJ_TRUE;
-   }
-
-   int main(void)
-   {
-       pjsua_config cfg;
-       pjsua_logging_config log_cfg;
-       pjsua_transport_config tp_cfg;
-       char errmsg[PJ_ERR_MSG_SIZE];
-       pj_status_t status;
-
-       if (pjsua_create() != PJ_SUCCESS)
-           return 1;
-       main_thread = pj_thread_this();
-
-       pjsua_config_default(&cfg);
-       cfg.thread_cnt = 0;             /* no worker thread: the program polls */
-       pjsua_logging_config_default(&log_cfg);
-       log_cfg.console_level = 1;
-       status = pjsua_init(&cfg, &log_cfg, NULL);
-       if (status != PJ_SUCCESS)
-           goto on_return;
-
-       /* A second transport on the same port fails */
-       pjsua_transport_config_default(&tp_cfg);
-       tp_cfg.port = 50060;
-       status = pjsua_transport_create(PJSIP_TRANSPORT_UDP, &tp_cfg, NULL);
-       if (status == PJ_SUCCESS)
-           status = pjsua_transport_create(PJSIP_TRANSPORT_UDP, &tp_cfg, NULL);
-       if (status != PJ_SUCCESS) {
-           pj_strerror(status, errmsg, sizeof(errmsg));
-           printf("Error %d: %s\n", status, errmsg);
-       }
-
-       status = pjsua_start();
-       if (status != PJ_SUCCESS)
-           goto on_return;
-
-       /* Poll the library until the timer has elapsed */
-       pjsua_schedule_timer2(&on_timer, NULL, 100);
-       while (!timer_done)
-           pjsua_handle_events(10);
-
-   on_return:
-       pjsua_destroy();
-       return (status == PJ_SUCCESS) ? 0 : 1;
-   }
-
-Its output:
-
-.. code-block:: text
-
-   10:15:06.162         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   10:15:06.163         sip_endpoint.c  .Creating endpoint instance...
-   10:15:06.163                  pjlib  .select() I/O Queue created (0x5e7efa84c1c8)
-   10:15:06.163         sip_endpoint.c  .Module "mod-msg-print" registered
-   10:15:06.163        sip_transport.c  .Transport manager created.
-   10:15:06.163           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   10:15:06.373           pjsua_core.c  bind() error: Address already in use [status=120098]
-   Error 120098: Address already in use
-   Timer callback in the main thread: yes
+:cpp:any:`pjsua_handle_events()` returns the number of events it handled, or a negative
+error code.
 
 
 Registering the application's threads

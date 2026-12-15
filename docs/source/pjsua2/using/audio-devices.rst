@@ -94,7 +94,9 @@ Running without a sound device
 
 - :cpp:any:`pj::AudDevManager::setNullDev()` uses the null device, which plays and
   captures nothing, and only gives the conference bridge its clock: for servers, tests,
-  and machines without a sound device. Since 2.18 (:pr:`5012`),
+  and machines without a sound device. :cpp:any:`pj::AudDevManager::getCaptureDev()` and
+  :cpp:any:`pj::AudDevManager::getPlaybackDev()` then return ``PJSUA_SND_NULL_DEV``
+  (-99). Since 2.18 (:pr:`5012`),
   :cpp:any:`pj::AudDevManager::setNullDev2()` can keep the clock running without a gap
   while it switches between a sound device and the null device.
 - :cpp:any:`pj::AudDevManager::setNoDev()` disconnects the bridge from any device, and
@@ -105,115 +107,6 @@ Running without a sound device
 
 Call :cpp:any:`pj::AudDevManager::setCaptureDev()` and
 :cpp:any:`pj::AudDevManager::setPlaybackDev()` to use a sound device again.
-
-
-A program
----------
-
-This program lists the sound devices that can both capture and play, opens the sound
-device by playing a beep, lets it close by itself, and then switches to the null
-device. The beep is a :cpp:any:`pj::ToneDesc`, 440 Hz for 500 ms, in a
-:cpp:any:`ToneDescVector` that a :cpp:any:`pj::ToneGenerator` plays (see "Playing
-tones" in :doc:`media_audio`):
-
-.. code-block:: c++
-
-   #include <pjsua2.hpp>
-   #include <iostream>
-
-   using namespace pj;
-
-   static void print_state(AudDevManager &mgr)
-   {
-       std::cout << "Capture device " << mgr.getCaptureDev()
-                 << ", playback device " << mgr.getPlaybackDev() << ", "
-                 << (mgr.sndIsActive() ? "open" : "closed") << std::endl;
-   }
-
-   /* The tone generator is destroyed when this function returns, before the
-    * library
-    */
-   static void demo(Endpoint &ep)
-   {
-       AudDevManager &mgr = ep.audDevManager();
-
-       /* The sound devices of this machine that can both capture and play */
-       for (const AudioDevInfo &info : mgr.enumDev2()) {
-           if (info.inputCount == 0 || info.outputCount == 0)
-               continue;
-           std::cout << "Device " << info.id << ": " << info.name << " ("
-                     << info.driver << ")" << std::endl;
-       }
-       print_state(mgr);
-
-       /* The sound device opens when a port is connected to it: here a tone
-        * generator playing a 440 Hz beep for half a second
-        */
-       ToneDesc tone;
-       tone.freq1 = 440;
-       tone.on_msec = 500;
-       ToneDescVector tones;
-       tones.push_back(tone);
-
-       ToneGenerator beep;
-       beep.createToneGenerator();
-       beep.play(tones);
-       beep.startTransmit(mgr.getPlaybackDevMedia());
-       pj_thread_sleep(500);
-       print_state(mgr);
-
-       /* It closes one second after nothing uses it (sndAutoCloseTime) */
-       beep.stopTransmit(mgr.getPlaybackDevMedia());
-       pj_thread_sleep(1500);
-       print_state(mgr);
-
-       /* No sound device at all: the null device only gives the timing */
-       mgr.setNullDev();
-       print_state(mgr);
-   }
-
-   int main()
-   {
-       Endpoint ep;
-
-       try {
-           ep.libCreate();
-
-           EpConfig ep_cfg;
-           /* Short output for the sample; the default, 4, aids troubleshooting */
-           ep_cfg.logConfig.consoleLevel = 2;
-           ep.libInit(ep_cfg);
-           ep.libStart();
-
-           demo(ep);
-
-           ep.libDestroy();
-       } catch (Error &err) {
-           std::cout << "Error: " << err.info() << std::endl;
-           return 1;
-       }
-       return 0;
-   }
-
-Its output, on a Linux machine with PipeWire:
-
-.. code-block:: text
-
-   08:11:51.531         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   08:11:51.531         sip_endpoint.c  .Creating endpoint instance...
-   08:11:51.532                  pjlib  .select() I/O Queue created (0x646b0311f218)
-   08:11:51.532         sip_endpoint.c  .Module "mod-msg-print" registered
-   08:11:51.532        sip_transport.c  .Transport manager created.
-   08:11:51.532           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   Device 0: pipewire (ALSA)
-   Device 1: default (ALSA)
-   Capture device -1, playback device -2, closed
-   Capture device -1, playback device -2, open
-   Capture device -1, playback device -2, closed
-   Capture device -99, playback device -99, closed
-
-The capture and playback devices stay -1 and -2, the system's defaults, while the
-device opens and closes; with the null device, they are ``PJSUA_SND_NULL_DEV`` (-99).
 
 
 Echo cancellation

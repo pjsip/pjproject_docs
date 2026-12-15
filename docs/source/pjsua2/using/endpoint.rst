@@ -38,87 +38,33 @@ An application goes through these steps, in this order:
 ``PJSUA_STATE_CREATED``, ``PJSUA_STATE_INIT``, ``PJSUA_STATE_STARTING``,
 ``PJSUA_STATE_RUNNING`` or ``PJSUA_STATE_CLOSING``.
 
-This program goes through the steps. It subclasses the endpoint to receive a timer
-callback, creates a UDP and a TCP transport and lists them:
+In code:
 
 .. code-block:: c++
 
-   #include <pjsua2.hpp>
-   #include <iostream>
+   Endpoint ep;
 
-   using namespace pj;
+   try {
+       ep.libCreate();
 
-   class MyEndpoint : public Endpoint
-   {
-   public:
-       volatile bool timerDone = false;
+       EpConfig ep_cfg;
+       ep_cfg.uaConfig.userAgent = "My PJSUA2 application";
+       ep.libInit(ep_cfg);
 
-       /* A timer scheduled with utilTimerSchedule() has elapsed */
-       void onTimer(const OnTimerParam &prm) override
-       {
-           std::cout << "Timer elapsed after " << prm.msecDelay << " ms"
-                     << std::endl;
-           timerDone = true;
-       }
-   };
+       TransportConfig tp_cfg;
+       tp_cfg.port = 5060;
+       ep.transportCreate(PJSIP_TRANSPORT_UDP, tp_cfg);
 
-   int main()
-   {
-       MyEndpoint ep;
+       ep.libStart();
 
-       try {
-           ep.libCreate();
-           std::cout << "PJSUA2 " << ep.libVersion().full << std::endl;
+       /* ... create accounts, make and receive calls ... */
 
-           EpConfig ep_cfg;
-           ep_cfg.uaConfig.userAgent = "My PJSUA2 application";
-           ep_cfg.logConfig.consoleLevel = 3;
-           ep.libInit(ep_cfg);
-
-           /* SIP over UDP and over TCP, each on a port chosen by the system */
-           TransportConfig tp_cfg;
-           ep.transportCreate(PJSIP_TRANSPORT_UDP, tp_cfg);
-           ep.transportCreate(PJSIP_TRANSPORT_TCP, tp_cfg);
-
-           ep.libStart();
-
-           for (int id : ep.transportEnum()) {
-               TransportInfo ti = ep.transportGetInfo(id);
-               std::cout << "Transport " << id << ": " << ti.typeName << " "
-                         << ti.localName << std::endl;
-           }
-
-           /* Wait for a timer, which elapses in the worker thread */
-           ep.utilTimerSchedule(500, NULL);
-           while (!ep.timerDone)
-               pj_thread_sleep(10);
-
-           ep.libDestroy();
-       } catch (Error &err) {
-           std::cout << "Error: " << err.info() << std::endl;
-           return 1;
-       }
-       return 0;
+       ep.libDestroy();
+   } catch (Error &err) {
+       std::cout << "Error: " << err.info() << std::endl;
    }
 
-It is built like the program in :doc:`/pjsua2/getting-started/cpp`. Its output, where
-each transport shows the address and port that it puts in SIP messages:
-
-.. code-block:: text
-
-   19:31:50.611         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   19:31:50.612         sip_endpoint.c  .Creating endpoint instance...
-   19:31:50.612                  pjlib  .select() I/O Queue created (0x600636867218)
-   19:31:50.612         sip_endpoint.c  .Module "mod-msg-print" registered
-   19:31:50.612        sip_transport.c  .Transport manager created.
-   19:31:50.612           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   PJSUA2 2.18-dev
-   19:31:50.733           pjsua_core.c  .pjsua version 2.18-dev for Linux-7.0.0.44/x86_64/glibc-2.39 initialized
-   Transport 0: UDP 192.168.1.19:60444
-   Transport 1: TCP 192.168.1.19:39237
-   Timer elapsed after 500 ms
-   19:31:52.250                timer.c  .Dumping timer heap:
-   19:31:52.250                timer.c  .  Cur size: 0 entries, max: 3070
+:doc:`/pjsua2/getting-started/cpp` has a complete program.
 
 Every method that can fail throws :cpp:any:`pj::Error`; see
 :doc:`/pjsua2/concepts/programming-guidelines`.
@@ -197,9 +143,8 @@ connections and creates a connection for each server it sends to.
 
 The settings in :cpp:any:`pj::TransportConfig`:
 
-- ``port``: the local port. The default, 0, lets the system choose a free port, as in the
-  program above; set 5060 (5061 for TLS) when other parties must reach the application
-  on the standard port. If the port is in use, :cpp:any:`pj::Endpoint::transportCreate()`
+- ``port``: the local port. The default, 0, lets the system choose a free port; set 5060
+  (5061 for TLS) when other parties must reach the application on the standard port. If the port is in use, :cpp:any:`pj::Endpoint::transportCreate()`
   throws:
 
   .. code-block:: text
@@ -311,7 +256,7 @@ The order matters:
 
 The endpoint's destructor calls :cpp:any:`pj::Endpoint::libDestroy()` if the application
 has not, but in C++ an endpoint created before the accounts is deleted after them, so
-call it explicitly, as the programs on this page do. In Java, Kotlin, C# and Python,
+call it explicitly, as the code above does. In Java, Kotlin, C# and Python,
 call it explicitly too, rather than leave it to the garbage collector. See
 :doc:`/pjsua2/concepts/programming-guidelines`.
 

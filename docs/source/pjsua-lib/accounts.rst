@@ -244,114 +244,30 @@ proxies, to a destination URI. :cpp:any:`pjsua_callback::on_acc_send_request` re
 the response, with the token that the application passed. A request within a call, such
 as INFO, is sent with :cpp:any:`pjsua_call_send_request()` instead.
 
-This program adds an account with no registrar, prints its information, and sends an
-OPTIONS request to its own address, which the library answers:
+For example, to ask a server which methods it allows:
 
 .. code-block:: c
 
-   #include <pjsua-lib/pjsua.h>
-   #include <stdio.h>
+   pj_str_t dest = pj_str("sip:example.com");
+   pj_str_t method = pj_str("OPTIONS");
 
-   #define THIS_FILE   "acc_demo.c"
+   status = pjsua_acc_send_request(acc_id, &dest, &method, NULL, NULL, NULL);
 
-   #define CHECK(expr) \
-       do { \
-           status = (expr); \
-           if (status != PJ_SUCCESS) { \
-               pjsua_perror(THIS_FILE, #expr, status); \
-               goto on_return; \
-           } \
-       } while (0)
+The response arrives in the callback, set in :cpp:any:`pjsua_config::cb` before
+:cpp:any:`pjsua_init()`:
 
-   static volatile pj_bool_t answered = PJ_FALSE;
+.. code-block:: c
 
-   /* The request sent with pjsua_acc_send_request() has been answered */
    static void on_acc_send_request(pjsua_acc_id acc_id, void *token,
                                    pjsip_event *e)
    {
        pjsip_transaction *tsx = e->body.tsx_state.tsx;
 
-       PJ_UNUSED_ARG(acc_id);
-       PJ_UNUSED_ARG(token);
-       printf("%.*s answered: %d %.*s\n",
+       printf("Account %d: %.*s answered: %d %.*s\n", acc_id,
               (int)tsx->method.name.slen, tsx->method.name.ptr,
               tsx->status_code,
               (int)tsx->status_text.slen, tsx->status_text.ptr);
-       answered = PJ_TRUE;
    }
-
-   int main(void)
-   {
-       pjsua_config cfg;
-       pjsua_logging_config log_cfg;
-       pjsua_transport_config tp_cfg;
-       pjsua_transport_id tp_id;
-       pjsua_transport_info tp_info;
-       pjsua_acc_config acc_cfg;
-       pjsua_acc_id acc_id;
-       pjsua_acc_info ai;
-       char uri_buf[80];
-       pj_str_t uri, method = pj_str("OPTIONS");
-       int i;
-       pj_status_t status;
-
-       if (pjsua_create() != PJ_SUCCESS)
-           return 1;
-
-       pjsua_config_default(&cfg);
-       cfg.cb.on_acc_send_request = &on_acc_send_request;
-       pjsua_logging_config_default(&log_cfg);
-       log_cfg.console_level = 3;
-       CHECK( pjsua_init(&cfg, &log_cfg, NULL) );
-
-       pjsua_transport_config_default(&tp_cfg);
-       CHECK( pjsua_transport_create(PJSIP_TRANSPORT_UDP, &tp_cfg, &tp_id) );
-
-       CHECK( pjsua_start() );
-
-       /* An account with no registration, whose URI is the transport's
-        * address
-        */
-       CHECK( pjsua_transport_get_info(tp_id, &tp_info) );
-       pj_ansi_snprintf(uri_buf, sizeof(uri_buf), "sip:%.*s:%d",
-                        (int)tp_info.local_name.host.slen,
-                        tp_info.local_name.host.ptr, tp_info.local_name.port);
-       uri = pj_str(uri_buf);
-
-       pjsua_acc_config_default(&acc_cfg);
-       acc_cfg.id = uri;
-       CHECK( pjsua_acc_add(&acc_cfg, PJ_TRUE, &acc_id) );
-
-       CHECK( pjsua_acc_get_info(acc_id, &ai) );
-       printf("Account %d: %.*s%s\n", ai.id, (int)ai.acc_uri.slen,
-              ai.acc_uri.ptr, ai.is_default ? " (default)" : "");
-
-       /* Send an OPTIONS request to our own address */
-       CHECK( pjsua_acc_send_request(acc_id, &uri, &method, NULL, NULL, NULL) );
-
-       for (i = 0; i < 500 && !answered; ++i)
-           pj_thread_sleep(10);
-
-   on_return:
-       pjsua_destroy();
-       return (status == PJ_SUCCESS) ? 0 : 1;
-   }
-
-Its output:
-
-.. code-block:: text
-
-   10:15:45.878         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   10:15:45.879         sip_endpoint.c  .Creating endpoint instance...
-   10:15:45.879                  pjlib  .select() I/O Queue created (0x5720d90ff1c8)
-   10:15:45.879         sip_endpoint.c  .Module "mod-msg-print" registered
-   10:15:45.879        sip_transport.c  .Transport manager created.
-   10:15:45.879           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   10:15:46.070           pjsua_core.c  .pjsua version 2.18-dev for Linux-7.0.0.44/x86_64/glibc-2.39 initialized
-   Account 0: sip:192.168.1.19:36987 (default)
-   OPTIONS answered: 200 OK
-   10:15:47.101                timer.c  .Dumping timer heap:
-   10:15:47.101                timer.c  .  Cur size: 0 entries, max: 3070
 
 Since 2.16 (:pr:`4598`), an application may also answer an incoming MESSAGE request
 later, with :cpp:any:`pjsua_acc_send_response()`, after setting

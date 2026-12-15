@@ -286,103 +286,25 @@ proxies. ``txOption.targetUri`` is its destination, and ``txOption`` may also ad
 and a body. :cpp:any:`pj::Account::onSendRequest()` reports the response. A request within
 a call, such as INFO, is sent with :cpp:any:`pj::Call::sendRequest()` instead.
 
-This program creates an account with no registrar, prints its information, and sends an
-OPTIONS request to its own address, which the library answers:
+For example, to ask a server which methods it allows:
 
 .. code-block:: c++
 
-   #include <pjsua2.hpp>
-   #include <iostream>
+   SendRequestParam prm;
+   prm.method = "OPTIONS";
+   prm.txOption.targetUri = "sip:example.com";
+   acc->sendRequest(prm);
 
-   using namespace pj;
+The response arrives in the account's callback:
 
-   class MyAccount : public Account
+.. code-block:: c++
+
+   void MyAccount::onSendRequest(OnSendRequestParam &prm)
    {
-   public:
-       volatile bool answered = false;
-
-       ~MyAccount()
-       {
-           /* Delete the account before the derived object is gone, so that
-            * no callback runs on a half-deleted object
-            */
-           shutdown();
-       }
-
-       /* The request sent with sendRequest() has been answered */
-       void onSendRequest(OnSendRequestParam &prm) override
-       {
-           SipTransaction &tsx = prm.e.body.tsxState.tsx;
-           std::cout << tsx.method << " answered: " << tsx.statusCode << " "
-                     << tsx.statusText << std::endl;
-           answered = true;
-       }
-   };
-
-   int main()
-   {
-       Endpoint ep;
-
-       try {
-           ep.libCreate();
-
-           EpConfig ep_cfg;
-           ep_cfg.logConfig.consoleLevel = 3;
-           ep.libInit(ep_cfg);
-
-           TransportConfig tp_cfg;
-           TransportId tp_id = ep.transportCreate(PJSIP_TRANSPORT_UDP, tp_cfg);
-
-           ep.libStart();
-
-           /* An account with no registration, whose URI is the transport's
-            * address
-            */
-           TransportInfo tp_info = ep.transportGetInfo(tp_id);
-           MyAccount acc;
-           AccountConfig acc_cfg;
-           acc_cfg.idUri = "sip:" + tp_info.localName;
-           acc.create(acc_cfg);
-
-           AccountInfo ai = acc.getInfo();
-           std::cout << "Account " << ai.id << ": " << ai.uri
-                     << (ai.isDefault ? " (default)" : "") << std::endl;
-
-           /* Send an OPTIONS request to our own address */
-           SendRequestParam prm;
-           prm.method = "OPTIONS";
-           prm.txOption.targetUri = acc_cfg.idUri;
-           acc.sendRequest(prm);
-
-           for (int i = 0; i < 500 && !acc.answered; ++i)
-               pj_thread_sleep(10);
-
-           ep.libDestroy();
-       } catch (Error &err) {
-           std::cout << "Error: " << err.info() << std::endl;
-           return 1;
-       }
-       return 0;
+       SipTransaction &tsx = prm.e.body.tsxState.tsx;
+       std::cout << tsx.method << " answered: " << tsx.statusCode << " "
+                 << tsx.statusText << std::endl;
    }
-
-Its output:
-
-.. code-block:: text
-
-   19:31:36.769         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   19:31:36.769         sip_endpoint.c  .Creating endpoint instance...
-   19:31:36.769                  pjlib  .select() I/O Queue created (0x5bb068814218)
-   19:31:36.769         sip_endpoint.c  .Module "mod-msg-print" registered
-   19:31:36.769        sip_transport.c  .Transport manager created.
-   19:31:36.769           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   19:31:36.872           pjsua_core.c  .pjsua version 2.18-dev for Linux-7.0.0.44/x86_64/glibc-2.39 initialized
-   Account 0: sip:192.168.1.19:51332 (default)
-   OPTIONS answered: 200 OK
-   19:31:37.899                timer.c  .Dumping timer heap:
-   19:31:37.899                timer.c  .  Cur size: 0 entries, max: 3070
-
-The account object is declared after the endpoint, so in C++ it is deleted first, but
-only after :cpp:any:`pj::Endpoint::libDestroy()`, as :doc:`endpoint` explains.
 
 Since 2.16 (:pr:`4598`), an application may also answer an incoming MESSAGE request
 later, with :cpp:any:`pj::Account::sendResponse()`, after setting

@@ -36,102 +36,45 @@ goes through these steps, in this order:
 ``PJSUA_STATE_CREATED``, ``PJSUA_STATE_INIT``, ``PJSUA_STATE_STARTING``,
 ``PJSUA_STATE_RUNNING`` or ``PJSUA_STATE_CLOSING``.
 
-This program goes through the steps. It creates a UDP and a TCP transport, lists them,
-and waits for a timer:
+In code, with each step's error checked, and :cpp:any:`pjsua_destroy()` cleaning up
+whatever was created when a step fails:
 
 .. code-block:: c
 
-   #include <pjsua-lib/pjsua.h>
-   #include <stdio.h>
-
-   #define THIS_FILE   "init_demo.c"
-
-   #define CHECK(expr) \
-       do { \
-           status = (expr); \
-           if (status != PJ_SUCCESS) { \
-               pjsua_perror(THIS_FILE, #expr, status); \
-               goto on_return; \
-           } \
-       } while (0)
-
-   static volatile pj_bool_t timer_done = PJ_FALSE;
-
-   /* The timer scheduled with pjsua_schedule_timer2() has elapsed */
-   static void on_timer(void *user_data)
-   {
-       printf("Timer elapsed: %s\n", (const char*)user_data);
-       timer_done = PJ_TRUE;
-   }
-
-   int main(void)
+   /* Create, initialize and start the library, with one UDP transport */
+   pj_status_t start_library(void)
    {
        pjsua_config cfg;
        pjsua_logging_config log_cfg;
        pjsua_transport_config tp_cfg;
-       pjsua_transport_id ids[PJSIP_MAX_TRANSPORTS];
-       unsigned i, count = PJ_ARRAY_SIZE(ids);
        pj_status_t status;
 
-       if (pjsua_create() != PJ_SUCCESS)
-           return 1;
-       printf("PJSIP %s\n", pj_get_version());
+       status = pjsua_create();
+       if (status != PJ_SUCCESS)
+           return status;
 
        pjsua_config_default(&cfg);
        cfg.user_agent = pj_str("My PJSUA-LIB application");
        pjsua_logging_config_default(&log_cfg);
-       log_cfg.console_level = 3;
-       CHECK( pjsua_init(&cfg, &log_cfg, NULL) );
+       status = pjsua_init(&cfg, &log_cfg, NULL);
 
-       /* SIP over UDP and over TCP, each on a port chosen by the system */
-       pjsua_transport_config_default(&tp_cfg);
-       CHECK( pjsua_transport_create(PJSIP_TRANSPORT_UDP, &tp_cfg, NULL) );
-       CHECK( pjsua_transport_create(PJSIP_TRANSPORT_TCP, &tp_cfg, NULL) );
-
-       CHECK( pjsua_start() );
-
-       CHECK( pjsua_enum_transports(ids, &count) );
-       for (i = 0; i < count; ++i) {
-           pjsua_transport_info ti;
-
-           CHECK( pjsua_transport_get_info(ids[i], &ti) );
-           printf("Transport %d: %.*s %.*s:%d\n", ti.id,
-                  (int)ti.type_name.slen, ti.type_name.ptr,
-                  (int)ti.local_name.host.slen, ti.local_name.host.ptr,
-                  ti.local_name.port);
+       if (status == PJ_SUCCESS) {
+           pjsua_transport_config_default(&tp_cfg);
+           tp_cfg.port = 5060;
+           status = pjsua_transport_create(PJSIP_TRANSPORT_UDP, &tp_cfg, NULL);
        }
+       if (status == PJ_SUCCESS)
+           status = pjsua_start();
 
-       /* Wait for a timer, which elapses in the worker thread */
-       CHECK( pjsua_schedule_timer2(&on_timer, "after 500 ms", 500) );
-       while (!timer_done)
-           pj_thread_sleep(10);
-
-   on_return:
-       pjsua_destroy();
-       return (status == PJ_SUCCESS) ? 0 : 1;
+       if (status != PJ_SUCCESS) {
+           pjsua_perror("app", "Unable to start PJSUA-LIB", status);
+           pjsua_destroy();
+       }
+       return status;
    }
 
-It is built like the program in :doc:`getting-started`. Its output, where each transport
-shows the address and port that it puts in SIP messages:
-
-.. code-block:: text
-
-   10:14:49.301         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   10:14:49.301         sip_endpoint.c  .Creating endpoint instance...
-   10:14:49.302                  pjlib  .select() I/O Queue created (0x5d3ae92ab1c8)
-   10:14:49.302         sip_endpoint.c  .Module "mod-msg-print" registered
-   10:14:49.302        sip_transport.c  .Transport manager created.
-   10:14:49.302           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   PJSIP 2.18-dev
-   10:14:49.492           pjsua_core.c  .pjsua version 2.18-dev for Linux-7.0.0.44/x86_64/glibc-2.39 initialized
-   Transport 0: UDP 192.168.1.19:47654
-   Transport 1: TCP 192.168.1.19:36967
-   Timer elapsed: after 500 ms
-   10:14:51.011                timer.c  .Dumping timer heap:
-   10:14:51.011                timer.c  .  Cur size: 0 entries, max: 3070
-
-The ``CHECK()`` macro prints a failed call's error with :cpp:any:`pjsua_perror()` and
-goes to the cleanup; see :doc:`concepts/programming-guidelines` for error handling.
+:doc:`getting-started` has a complete program, and
+:doc:`concepts/programming-guidelines` explains error handling.
 
 To run PJSUA-LIB again in the same process, call :cpp:any:`pjsua_create()` again after
 :cpp:any:`pjsua_destroy()`. :cpp:any:`pjsua_create()` calls :cpp:any:`pj_init()` and
@@ -240,7 +183,7 @@ connections and creates a connection for each server it sends to.
 The settings in :cpp:any:`pjsua_transport_config`:
 
 - :cpp:any:`pjsua_transport_config::port`: the local port. The default, 0, lets the
-  system choose a free port, as in the program above; set 5060 (5061 for TLS) when other
+  system choose a free port; set 5060 (5061 for TLS) when other
   parties must reach the application on the standard port. If the port is in use,
   :cpp:any:`pjsua_transport_create()` fails with the operating system's error, which the
   library also logs:
@@ -314,7 +257,7 @@ Utilities
 ---------
 
 - **Timers:** :cpp:any:`pjsua_schedule_timer2()` calls a function with its user data
-  after a delay in milliseconds, in the worker thread, as in the program above. It cannot
+  after a delay in milliseconds, in the worker thread. It cannot
   be cancelled; :cpp:any:`pjsua_schedule_timer()` takes a ``pj_timer_entry`` instead,
   which :cpp:any:`pjsua_cancel_timer()` cancels.
 - **Hanging up every call:** :cpp:any:`pjsua_call_hangup_all()`.
