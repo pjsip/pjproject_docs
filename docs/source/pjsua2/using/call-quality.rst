@@ -102,7 +102,8 @@ A program
 
 This program calls its own address, talks for 6 seconds, long enough for the first RTCP
 reports, and prints the information and statistics of the caller's audio stream, then
-the call report. It uses the classes of :doc:`call`:
+the call report. It uses the classes of :doc:`call`, and turns off silence detection,
+as explained below:
 
 .. code-block:: c++
 
@@ -242,6 +243,8 @@ the call report. It uses the classes of :doc:`call`:
            EpConfig ep_cfg;
            /* Short output for the sample; the default, 4, aids troubleshooting */
            ep_cfg.logConfig.consoleLevel = 2;
+           /* Send every frame, even silence, so that the counts are predictable */
+           ep_cfg.medConfig.noVad = true;
            ep.libInit(ep_cfg);
 
            TransportConfig tp_cfg;
@@ -293,42 +296,45 @@ Its output:
 
 .. code-block:: text
 
-   07:47:22.108         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   07:47:22.108         sip_endpoint.c  .Creating endpoint instance...
-   07:47:22.108                  pjlib  .select() I/O Queue created (0x64e5d7970218)
-   07:47:22.108         sip_endpoint.c  .Module "mod-msg-print" registered
-   07:47:22.108        sip_transport.c  .Transport manager created.
-   07:47:22.108           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
+   12:22:23.642         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
+   12:22:23.642         sip_endpoint.c  .Creating endpoint instance...
+   12:22:23.643                  pjlib  .select() I/O Queue created (0x61a4d45d9218)
+   12:22:23.643         sip_endpoint.c  .Module "mod-msg-print" registered
+   12:22:23.643        sip_transport.c  .Transport manager created.
+   12:22:23.643           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
    Codec: speex, 16000 Hz, payload type 96
    Remote RTP address: 192.168.1.19:4002
-   Received: 44 packets, 0 lost, 0 discarded, jitter 0.083 ms (max 0.187)
-   Sent: 44 packets, 0 lost according to the remote's reports
-   Round-trip time: 0.137 ms (RTCP reports: 2)
+   Received: 299 packets, 0 lost, 0 discarded, jitter 0.169 ms (max 0.375)
+   Sent: 299 packets, 0 lost according to the remote's reports
+   Round-trip time: 0.274 ms (RTCP reports: 1)
    Jitter buffer: 20 ms average delay, 0 frames lost, 0 discarded
 
-     [CONFIRMED] To: sip:127.0.0.1;tag=b1778e74-eb71-4391-91bb-74cb45fb99c2
-       Call time: 00h:00m:06s, 1st res in 3 ms, conn in 4ms
+     [CONFIRMED] To: sip:127.0.0.1;tag=4c798823-0e20-476f-b780-6d1bd6870840
+       Call time: 00h:00m:06s, 1st res in 2 ms, conn in 3ms
        #0 audio speex @16kHz, sendrecv, peer=192.168.1.19:4002
-          SRTP status: Not active Crypto-suite: 
-          RX pt=96, last update:00h:00m:00.493s ago
-             total 44pkt 2.3KB (4.0KB +IP hdr) @avg=3.0Kbps/5.4Kbps
+          SRTP status: Not active Crypto-suite:
+          RX pt=96, last update:00h:00m:00.533s ago
+             total 299pkt 20.9KB (32.8KB +IP hdr) @avg=27.8Kbps/43.7Kbps
              pkt loss=0 (0.0%), discrd=0 (0.0%), dup=0 (0.0%), reord=0 (0.0%)
                    (msec)    min     avg     max     last    dev
              loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.083   0.187   0.187   0.077
-          TX pt=96, ptime=20, last update:00h:00m:01.093s ago
-             total 44pkt 2.3KB (4.0KB +IP hdr) @avg=3.0Kbps/5.4Kbps
+             jitter     :   0.000   0.169   0.375   0.250   0.073
+          TX pt=96, ptime=20, last update:00h:00m:00.573s ago
+             total 299pkt 20.9KB (32.8KB +IP hdr) @avg=27.8Kbps/43.7Kbps
              pkt loss=0 (0.0%), dup=0 (0.0%), reorder=0 (0.0%)
-                   (msec)    min     avg     max     last    dev 
+                   (msec)    min     avg     max     last    dev
              loss period:   0.000   0.000   0.000   0.000   0.000
-             jitter     :   0.000   0.047   0.187   0.187   0.080
-          RTT msec      :   0.106   0.137   0.167   0.167   0.030
+             jitter     :   0.000   0.031   0.125   0.125   0.054
+          RTT msec      :   0.274   0.274   0.274   0.274   0.000
 
 The call is on one machine, so nothing is lost, and the jitter and round-trip time are
-a fraction of a millisecond. Only 44 packets were sent in 6 seconds, where 20 ms frames
-would make 300: the call's codec, Speex, has silence detection (VAD) on by default, so
-no packets are sent while the microphone picks up silence. With
-:cpp:any:`pj::MediaConfig::noVad` set to true, the same call sends 299 packets.
+a fraction of a millisecond. The caller sent 299 packets in 6 seconds, one every 20 ms.
+
+The call's codec, Speex, has silence detection (VAD) on by default: no packets are sent
+while the microphone picks up silence. The program turns it off with
+:cpp:any:`pj::MediaConfig::noVad`, so that every run sends the same number of packets;
+with silence detection on, the count depends on the sound in the room and changes from
+run to run.
 
 
 What the figures say
@@ -345,7 +351,7 @@ What the figures say
   from this side's sound device; see :doc:`/troubleshooting/audio/high-tx-jitter`.
 - **High round-trip time**: the delay of the network path. Above about 300 ms, 150 ms
   each way (ITU-T G.114), conversation becomes difficult.
-- **Few packets in a quiet call**: silence detection, as in the program above, not a
+- **Few packets in a quiet call**: silence detection, as above, not a
   fault.
 
 :doc:`/troubleshooting/audio/index` lists the audio problems and the checks for each.

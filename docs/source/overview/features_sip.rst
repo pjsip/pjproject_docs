@@ -46,7 +46,17 @@ Routing/NAT
 Call
 ~~~~~~~~~~~~~~~~
 -  Offer/answer (:rfc:`3264`)
--  hold, unhold
+-  hold, unhold: with ``a=sendonly`` as :rfc:`3264` says, or with ``c=0.0.0.0`` for old
+   peers (:rfc:`2543`)
+-  media direction of each stream set by the application (sendonly, recvonly, inactive),
+   since 2.12 (:pr:`2705`)
+-  Call-ID chosen by the application, since 2.15 (:pr:`4052`)
+-  SDP managed by the application, for a signalling-plane back-to-back user agent, since
+   2.18 (:pr:`5255`)
+-  late SDP negotiation: re-INVITE without SDP reported to the application, and the ACK
+   with the SDP answer sent by it, since 2.18 (:pr:`5265`)
+-  keeping a call when a request inside it fails with 408 or 481 (:rfc:`5057`), since
+   2.18 (:pr:`5000`)
 -  :any:`redirection </guides/sip/redirection>`
 -  transfer/REFER (attended and unattended):
 

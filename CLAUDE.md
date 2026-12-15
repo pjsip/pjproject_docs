@@ -120,6 +120,12 @@ Most readers arrive from a search engine, so titles and URLs matter:
 
 ## Example programs
 
+Prefer snippets. A complete program must keep building with every release, so use
+one only where it is the point of the page (getting started) or where its output
+shows what the text cannot, such as the order of call states or a call report. A
+program that only strings together calls the page already shows as snippets adds
+maintenance, not value.
+
 A complete program on a page is built and run before the page is staged, and the
 page shows exactly the code that ran:
 

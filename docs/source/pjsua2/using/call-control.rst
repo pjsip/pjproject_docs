@@ -75,7 +75,18 @@ Digits received in RTP or in INFO requests are reported in two callbacks:
   is reported once, as ended, with the duration in the request.
 
 Both callbacks run after the event, from the library's queue of pending jobs, so the
-call may have ended by then. :doc:`/guides/sip/dtmf` explains the methods in detail,
+call may have ended by then. For example:
+
+.. code-block:: c++
+
+   void MyCall::onDtmfDigit(OnDtmfDigitParam &prm)
+   {
+       std::cout << "DTMF digit " << prm.digit
+                 << (prm.method == PJSUA_DTMF_METHOD_SIP_INFO ?
+                     " (SIP INFO)" : " (RFC 2833)") << std::endl;
+   }
+
+:doc:`/guides/sip/dtmf` explains the methods in detail,
 including tuning RFC 2833 and sending and detecting DTMF as tones in the audio.
 
 
@@ -93,7 +104,18 @@ request, to call another address:
 first 100 Accepted when the other side accepts the REFER, then the status codes of the
 new call, which the other side sends in NOTIFY requests. ``finalNotify`` marks the last
 report. The library does not end the call; the application normally hangs it up when
-the transfer succeeds, as the program below does.
+the transfer succeeds:
+
+.. code-block:: c++
+
+   void MyCall::onCallTransferStatus(OnCallTransferStatusParam &prm)
+   {
+       if (prm.finalNotify && prm.statusCode / 100 == 2) {
+           /* Transferred: end this call. It may be deleted in hangup() */
+           prm.cont = false;
+           hangup(CallOpParam());
+       }
+   }
 
 **Receiving a transfer request.** When the other side sends a REFER,
 :cpp:any:`pj::Call::onCallTransferRequest()` is called with the address to call,
@@ -102,6 +124,14 @@ the transfer succeeds, as the program below does.
 the new call, with the same account and no call ID, and return it in ``newCall``. If
 ``newCall`` is left empty, PJSUA2 reuses the current call object for the new call, which
 then receives the events of both calls; avoid that.
+
+.. code-block:: c++
+
+   void MyCall::onCallTransferRequest(OnCallTransferRequestParam &prm)
+   {
+       /* The new call, from this call's account */
+       prm.newCall = new MyCall(*Account::lookup(getInfo().accId));
+   }
 
 **Attended transfer.** The application first calls the transfer target, then asks the
 other side to call the target in place of that second call, with
@@ -121,283 +151,6 @@ call (RFC 3891 section 3); an application that needs this checks it in
 :cpp:any:`pj::Call::onCallReplaceRequest()`. ``PJSUA_XFER_NO_REQUIRE_REPLACES`` in
 :cpp:any:`pj::CallOpParam::options` leaves out "Require: replaces" from the INVITE that
 the REFER asks for.
-
-
-A program
----------
-
-This program calls its own address, puts the call on hold and resumes it, sends DTMF
-digits in RTP and in an INFO request, and then transfers the call: the caller asks the
-other end to call the same address again. It extends the classes of :doc:`call`:
-
-.. code-block:: c++
-
-   #include <pjsua2.hpp>
-   #include <atomic>
-   #include <iostream>
-
-   using namespace pj;
-
-   /* Set in the callbacks, read by main() */
-   static std::atomic<int> call_count(0);
-   static std::atomic<int> confirmed_count(0);
-   static std::atomic<int> digit_count(0);
-   static std::atomic<int> audio_status[2];    /* [0] caller, [1] callee */
-
-   static const char *status_name[] = {
-       "none", "active", "on hold (local)", "on hold (remote)", "error"
-   };
-
-   class MyCall : public Call
-   {
-   public:
-       MyCall(Account &acc, int call_id = PJSUA_INVALID_ID)
-       : Call(acc, call_id), myAcc(acc)
-       {
-           ++call_count;
-       }
-
-       ~MyCall()
-       {
-           --call_count;
-       }
-
-       void onCallState(OnCallStateParam &prm) override
-       {
-           PJ_UNUSED_ARG(prm);
-           CallInfo ci = getInfo();
-
-           std::cout << "Call " << ci.id << ": " << ci.stateText << std::endl;
-           if (ci.state == PJSIP_INV_STATE_CONFIRMED)
-               ++confirmed_count;
-
-           /* The call is no longer valid once this callback returns */
-           if (ci.state == PJSIP_INV_STATE_DISCONNECTED)
-               delete this;
-       }
-
-       /* Report the audio status, and connect the audio when it is active */
-       void onCallMediaState(OnCallMediaStateParam &prm) override
-       {
-           PJ_UNUSED_ARG(prm);
-           CallInfo ci = getInfo();
-           AudDevManager &mgr = Endpoint::instance().audDevManager();
-
-           for (unsigned i = 0; i < ci.media.size(); ++i) {
-               if (ci.media[i].type != PJMEDIA_TYPE_AUDIO)
-                   continue;
-
-               std::cout << "Call " << ci.id << ": audio "
-                         << status_name[ci.media[i].status] << std::endl;
-               audio_status[ci.role == PJSIP_ROLE_UAC ? 0 : 1] =
-                   ci.media[i].status;
-
-               if (ci.media[i].status == PJSUA_CALL_MEDIA_ACTIVE) {
-                   AudioMedia aud_med = getAudioMedia(i);
-                   aud_med.startTransmit(mgr.getPlaybackDevMedia());
-                   mgr.getCaptureDevMedia().startTransmit(aud_med);
-               }
-           }
-       }
-
-       void onDtmfDigit(OnDtmfDigitParam &prm) override
-       {
-           std::cout << "Call " << getId() << ": DTMF digit " << prm.digit
-                     << (prm.method == PJSUA_DTMF_METHOD_SIP_INFO ?
-                         " (SIP INFO)" : " (RFC 2833)") << std::endl;
-           ++digit_count;
-       }
-
-       /* The remote party asks this call to call another address */
-       void onCallTransferRequest(OnCallTransferRequestParam &prm) override
-       {
-           std::cout << "Call " << getId() << ": transfer to " << prm.dstUri
-                     << std::endl;
-           prm.newCall = new MyCall(myAcc);
-       }
-
-       /* Progress of the transfer that this call asked for */
-       void onCallTransferStatus(OnCallTransferStatusParam &prm) override
-       {
-           std::cout << "Call " << getId() << ": transfer status "
-                     << prm.statusCode << " " << prm.reason << std::endl;
-           if (prm.finalNotify && prm.statusCode / 100 == 2) {
-               /* Transferred: end this call. It may be deleted in hangup() */
-               prm.cont = false;
-               hangup(CallOpParam());
-           }
-       }
-
-   private:
-       Account &myAcc;
-   };
-
-   class MyAccount : public Account
-   {
-   public:
-       ~MyAccount()
-       {
-           shutdown();
-       }
-
-       /* Answer every incoming call */
-       void onIncomingCall(OnIncomingCallParam &iprm) override
-       {
-           MyCall *call = new MyCall(*this, iprm.callId);
-           CallOpParam prm(true);
-
-           prm.opt.videoCount = 0;
-           prm.opt.textCount = 0;
-           prm.statusCode = PJSIP_SC_OK;
-           call->answer(prm);
-       }
-   };
-
-   /* Wait up to 5 seconds for a condition that the callbacks make true */
-   template <class Cond>
-   static bool wait_until(Cond cond)
-   {
-       for (int i = 0; i < 500 && !cond(); ++i)
-           pj_thread_sleep(10);
-       return cond();
-   }
-
-   int main()
-   {
-       Endpoint ep;
-
-       try {
-           ep.libCreate();
-
-           EpConfig ep_cfg;
-           /* Short output for the sample; the default, 4, aids troubleshooting */
-           ep_cfg.logConfig.consoleLevel = 2;
-           ep.libInit(ep_cfg);
-
-           TransportConfig tp_cfg;
-           tp_cfg.port = 50060;
-           ep.transportCreate(PJSIP_TRANSPORT_UDP, tp_cfg);
-
-           ep.libStart();
-
-           MyAccount acc;
-           AccountConfig acc_cfg;
-           acc_cfg.idUri = "sip:127.0.0.1:50060";
-           acc.create(acc_cfg);
-
-           /* An audio-only call to our own address */
-           MyCall *call = new MyCall(acc);
-           CallOpParam prm(true);
-           prm.opt.videoCount = 0;
-           prm.opt.textCount = 0;
-           try {
-               call->makeCall("sip:127.0.0.1:50060", prm);
-           } catch (Error &) {
-               delete call;
-               throw;
-           }
-           wait_until([] {
-               return audio_status[0] == PJSUA_CALL_MEDIA_ACTIVE &&
-                      audio_status[1] == PJSUA_CALL_MEDIA_ACTIVE; });
-
-           /* Put the call on hold, then resume it */
-           std::cout << "-- Hold" << std::endl;
-           call->setHold(CallOpParam());
-           wait_until([] {
-               return audio_status[0] == PJSUA_CALL_MEDIA_LOCAL_HOLD &&
-                      audio_status[1] == PJSUA_CALL_MEDIA_REMOTE_HOLD; });
-
-           std::cout << "-- Resume" << std::endl;
-           CallOpParam unhold;
-           unhold.opt = call->getInfo().setting;
-           unhold.opt.flag |= PJSUA_CALL_UNHOLD;
-           call->reinvite(unhold);
-           wait_until([] {
-               return audio_status[0] == PJSUA_CALL_MEDIA_ACTIVE &&
-                      audio_status[1] == PJSUA_CALL_MEDIA_ACTIVE; });
-
-           /* Send DTMF digits, in RTP and in SIP INFO */
-           std::cout << "-- DTMF" << std::endl;
-           call->dialDtmf("12");
-           wait_until([] { return digit_count == 2; });
-           CallSendDtmfParam dtmf;
-           dtmf.method = PJSUA_DTMF_METHOD_SIP_INFO;
-           dtmf.digits = "3";
-           call->sendDtmf(dtmf);
-           wait_until([] { return digit_count == 3; });
-
-           /* Ask the other end to call our address instead */
-           std::cout << "-- Transfer" << std::endl;
-           call->xfer("sip:127.0.0.1:50060", CallOpParam());
-           wait_until([] {
-               return call_count == 2 && confirmed_count == 4; });
-
-           pj_thread_sleep(500);
-           std::cout << "-- Hang up" << std::endl;
-           ep.hangupAllCalls();
-           wait_until([] { return call_count == 0; });
-
-           ep.libDestroy();
-       } catch (Error &err) {
-           std::cout << "Error: " << err.info() << std::endl;
-           return 1;
-       }
-       return 0;
-   }
-
-Its output:
-
-.. code-block:: text
-
-   07:45:22.230         os_core_unix.c !pjlib 2.18-dev for POSIX initialized
-   07:45:22.230         sip_endpoint.c  .Creating endpoint instance...
-   07:45:22.231                  pjlib  .select() I/O Queue created (0x557fccdf3218)
-   07:45:22.231         sip_endpoint.c  .Module "mod-msg-print" registered
-   07:45:22.231        sip_transport.c  .Transport manager created.
-   07:45:22.231           pjsua_core.c  .PJSUA state changed: NULL --> CREATED
-   Call 0: CALLING
-   Call 1: INCOMING
-   Call 1: audio active
-   Call 1: CONNECTING
-   Call 0: CONNECTING
-   Call 0: audio active
-   Call 0: CONFIRMED
-   Call 1: CONFIRMED
-   -- Hold
-   Call 1: audio on hold (remote)
-   Call 0: audio on hold (local)
-   -- Resume
-   Call 1: audio active
-   Call 0: audio active
-   -- DTMF
-   Call 1: DTMF digit 1 (RFC 2833)
-   Call 1: DTMF digit 2 (RFC 2833)
-   Call 1: DTMF digit 3 (SIP INFO)
-   -- Transfer
-   Call 1: transfer to sip:127.0.0.1:50060
-   Call 2: CALLING
-   Call 0: transfer status 100 Accepted
-   Call 0: transfer status 100 Trying
-   Call 3: INCOMING
-   Call 3: audio active
-   Call 3: CONNECTING
-   Call 2: CONNECTING
-   Call 2: audio active
-   Call 2: CONFIRMED
-   Call 0: transfer status 200 OK
-   Call 0: DISCONNECTED
-   Call 3: CONFIRMED
-   Call 1: DISCONNECTED
-   -- Hang up
-   Call 2: DISCONNECTED
-   Call 3: DISCONNECTED
-
-- On hold, call 0, which put the call on hold, has its audio on hold locally, and call 1
-  remotely. Resuming makes both active again.
-- The DTMF digits arrive on call 1, the other end: two in RTP, one in an INFO request.
-- In the transfer, call 1 receives the REFER and makes call 2, which arrives as call 3.
-  Call 0 hears the progress of call 2, and hangs up when it reaches 200 OK, which ends
-  call 1 too. Calls 2 and 3 remain, until ``main()`` hangs them up.
 
 
 Redirection
