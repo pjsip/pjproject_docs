@@ -110,6 +110,9 @@ Most readers arrive from a search engine, so titles and URLs matter:
   no page covers it; symbols still link to it through `:cpp:any:`.
 - Check every statement about PJSIP's behaviour against the pjproject source at
   the pinned commit. Cite the pull request that introduced a feature with `:pr:`.
+- Do not copy lists that pjproject can print, such as every `configure` or CMake
+  option: say how to list them (`./configure --help`, `cmake -LH -N <build-dir>`) and
+  give one example. A copied list goes out of date.
 - Keep the features datasheet complete. When a page covers a feature or an RFC that
   `overview/features.rst` and its pages (`overview/features_*.rst`, and the
   `common/common_*.rst` files they include) do not list, check it in the source and add
