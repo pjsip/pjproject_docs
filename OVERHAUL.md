@@ -250,12 +250,13 @@ Also for the content phase:
   `CLAUDE.md` to it. Decide whether the site needs a page on working on the docs,
   or a link to `README.md` is enough. Remove or regenerate the writing guide's
   outdated list of label locations.
-- Page titles that are not unique (the HTML title adds "— PJSIP documentation", so
-  "PJSIP" need not be in the heading, but each title must be unique): "Build with
-  CMake" (the Android, iOS, Mac/Linux/Unix and Windows pages), "Build Instructions"
-  (iOS, Mac/Linux/Unix, Windows), "Overview" (`overview/intro`,
-  `overview/license_pjsip`), "All Samples" (`api/samples`, `samples/index`). To
-  propose with the target sections.
+- Page titles that are still not unique: "Overview" (`overview/intro`,
+  `overview/license_pjsip`) and "All Samples" (`api/samples`, `samples/index`). The
+  target sections' "Build with CMake" and "Build Instructions" pages were retitled
+  ("Building PJSIP for iOS with CMake").
+- `get-started/android/sip-client-overview` says little beyond the section's index page
+  (its "Task outline" points to the menu and a Next button). Candidate to merge into the
+  index.
 
 ## Kept for the end
 

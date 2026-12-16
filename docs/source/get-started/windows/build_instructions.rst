@@ -1,5 +1,5 @@
-Build Instructions
-===================
+Building PJSIP for Windows
+==========================
 
 There are two ways to build PJSIP for Windows with Microsoft Visual Studio:
 
@@ -7,7 +7,7 @@ There are two ways to build PJSIP for Windows with Microsoft Visual Studio:
    :maxdepth: 1
 
    build_vs
-   build_cmake
+   Build with CMake <build_cmake>
 
 * :doc:`build_vs` uses the solution files shipped in pjproject, e.g. ``pjproject-vs14.sln``. It
   is the established way, covers the 32-bit, x64 and ARM64 targets, and is what the rest of this

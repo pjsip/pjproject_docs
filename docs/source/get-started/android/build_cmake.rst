@@ -1,5 +1,5 @@
-Build with CMake
-=======================================
+Building PJSIP for Android with CMake
+=====================================
 
 In this section, we will build PJSIP as a native library for Android, and
 :doc:`PJSUA2 API </api/pjsua2/index>` Java/JNI interface that can be used by Android Java and

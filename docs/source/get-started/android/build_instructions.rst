@@ -9,7 +9,7 @@ Kotlin applications. There are three ways to build it:
    :maxdepth: 1
 
    build_gnu
-   build_cmake
+   Build with CMake <build_cmake>
    aar
 
 * :doc:`build_gnu` uses ``./configure-android`` and ``make``. It is the established way, and

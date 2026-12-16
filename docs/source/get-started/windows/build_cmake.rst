@@ -1,5 +1,5 @@
-Build with CMake
-=======================================================================================
+Building PJSIP for Windows with CMake
+=====================================
 
 This page builds PJSIP with CMake and Visual Studio. CMake generates a Visual Studio solution and
 builds it; the result is the same libraries and applications as :doc:`build_vs`.

@@ -1,5 +1,5 @@
-Build with CMake
-=======================================
+Building PJSIP for iOS with CMake
+=================================
 
 This page builds PJSIP for iOS and the iOS simulator with CMake. The result is the same as
 :doc:`build_gnu`, and the sample applications use it the same way.

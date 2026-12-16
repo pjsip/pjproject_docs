@@ -1,5 +1,5 @@
-Build Instructions
-=======================================
+Building PJSIP for Linux, macOS and Other Unix Systems
+======================================================
 
 There are three ways to build PJSIP for Linux, macOS and other Unix-like systems:
 
@@ -7,7 +7,7 @@ There are three ways to build PJSIP for Linux, macOS and other Unix-like systems
    :maxdepth: 1
 
    build_gnu
-   build_cmake
+   Build with CMake <build_cmake>
    framework
 
 * :doc:`build_gnu` uses ``./configure`` and ``make``. It is the established way, works on every

@@ -1,5 +1,5 @@
-Build Instructions
-===================
+Building PJSIP for iOS
+======================
 
 There are three ways to get PJSIP for iOS:
 
@@ -7,7 +7,7 @@ There are three ways to get PJSIP for iOS:
    :maxdepth: 1
 
    build_gnu
-   build_cmake
+   Build with CMake <build_cmake>
    framework
 
 * :doc:`build_gnu` uses ``./configure-iphone`` and ``make``. It is the established way, and what

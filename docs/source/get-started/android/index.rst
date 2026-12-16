@@ -1,23 +1,10 @@
 Android
 *****************************************
 
-**Getting Started: Building Android SIP VoIP and Video Client Application**
-
-This guide provides step-by-step instructions to build sample Open Source Android SIP
-VoIP and video client applications using PJSIP, a powerful, small footprint, and portable
-multimedia communication library.
-
-The ToC below shows the topics covered by this guide. The topics are also shown on the navigation
-menu on the left (if you're on desktop).
-
-
-.. PLACEHOLDER: partly written
-
-.. note::
-
-   **To be written.** This page will also cover:
-
-   - Build platforms: the platforms this target can be built on, and the build systems available on each; see :doc:`/get-started/guidelines-platform`
+This section builds PJSIP for Android, and Android SIP applications with it: voice and
+video calls, with TLS and SRTP. An application uses the :doc:`PJSUA2 API
+</pjsua2/intro>` from Java or Kotlin, through the JNI binding that the build generates.
+The section has Java and Kotlin sample applications, and a command line sample.
 
 .. toctree::
    :maxdepth: 1
@@ -34,4 +21,18 @@ menu on the left (if you're on desktop).
    Common issues <issues>
 
 
-Hit the *Next* button to get started.
+Build platforms
+---------------
+
+PJSIP for Android is built on Linux or macOS, with the Android NDK. Android Studio is
+needed for the application, not for PJSIP. There are three ways to build it
+(:doc:`build_instructions`):
+
+- the GNU build, with ``./configure-android`` and ``make``, which the rest of this section
+  uses,
+- CMake, with the NDK's toolchain file, since release 2.18; pjproject's CI builds it for
+  every Android ABI,
+- the Android Archive (AAR) script, since release 2.18, experimental: it builds one
+  fixed configuration of PJSUA2 into a file that an application adds as a dependency.
+
+All the target and build platforms are in :doc:`/get-started/guidelines-platform`.

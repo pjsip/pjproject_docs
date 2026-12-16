@@ -1,5 +1,5 @@
-Build with CMake
-=======================================================================================
+Building PJSIP for Linux and macOS with CMake
+=============================================
 
 This page builds PJSIP with CMake. It follows the same steps as :doc:`build_gnu`, and the result
 is the same libraries and applications.
