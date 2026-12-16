@@ -254,6 +254,13 @@ Also for the content phase:
   `overview/license_pjsip`) and "All Samples" (`api/samples`, `samples/index`). The
   target sections' "Build with CMake" and "Build Instructions" pages were retitled
   ("Building PJSIP for iOS with CMake").
+- `get-started/posix/build_gnu` repeats what `build-systems/gnu` now covers, some of it
+  outdated: the `./configure --help` output of 2.13 (no `--disable-threads`,
+  `--with-mbedtls`, `--disable-lyra`), `make dep` (not needed with GCC and Clang since
+  2.18, PR #5245), the `pkgconfig.py` fallback (no longer used by `configure`), and the
+  make targets, `user.mak` and `make install`. Likewise `windows/build_vs` has the
+  configuration table that `build-systems/visual-studio` now has. To propose: replace
+  those parts with links to the reference pages.
 - `get-started/android/sip-client-overview` says little beyond the section's index page
   (its "Task outline" points to the menu and a Next button). Candidate to merge into the
   index.
