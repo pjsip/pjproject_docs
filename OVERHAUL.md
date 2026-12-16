@@ -186,9 +186,16 @@ The README was followed on Windows 10 from a fresh clone; `check` passes.
   path went past 260 characters in a deep directory.
 - On Windows, Sphinx builds on one core (parallel builds are POSIX only): full
   build and `check` take about 10 minutes.
-- Not yet tested: the Doxygen install on macOS (from the `.dmg`) and running the
-  Linux binary. Run `setup` on a Mac and on Linux x86_64 and check that it reports
-  Doxygen 1.9.8.
+- Not yet tested: the Doxygen install on macOS (from the `.dmg`). Run `setup` on a
+  Mac and check that it reports Doxygen 1.9.8.
+
+## Linux setup (tested 2026-12-16)
+
+Ubuntu 26.04 x86_64, Python 3.14, from a fresh clone: `setup` checked out the
+submodule and installed Doxygen 1.9.8 (the official Linux build); `check` passes
+in 3.5 minutes on 16 cores. pjproject at the pin built in a worktree
+(`README.md`, "Testing the example programs"), and the PJSUA-LIB Getting Started
+program built with `tools/examples.mk` and ran.
 
 ## Placeholders to write
 

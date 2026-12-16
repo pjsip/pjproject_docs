@@ -31,6 +31,7 @@ see [CLAUDE.md](CLAUDE.md).
 - [Which pjproject the docs describe](#which-pjproject-the-docs-describe)
 - [Moving, renaming or removing a page](#moving-renaming-or-removing-a-page)
 - [Pages converted from pjproject files](#pages-converted-from-pjproject-files)
+- [Testing the example programs](#testing-the-example-programs)
 - [Publishing](#publishing)
   - [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)
 
@@ -267,15 +268,45 @@ python tools/docs.py sync-status
 
 ## Testing the example programs
 
-A page shows exactly the code that was built and run. To extract a page's code
-blocks into files, one per block:
+A page shows exactly the code that was built and run. This needs a C and C++
+compiler, Make, and the OpenSSL headers (for TLS and SRTP). On Debian and Ubuntu:
+
+```sh
+sudo apt install build-essential libssl-dev
+```
+
+The PJSUA2 bindings also need SWIG and the language's toolchain (a JDK, .NET, or
+the Python headers); the Get Started pages for the bindings list them.
+
+Build pjproject at the pin in a tree of its own, outside this repository. A Git
+worktree of the submodule gives one without a second clone:
+
+```sh
+git -C docs/source/pjproject worktree add --detach "$PWD/../pjproject-pin" HEAD
+cd ../pjproject-pin
+./configure --disable-video --disable-libwebrtc
+make dep && make
+```
+
+`configure` enables TLS and SRTP when it finds OpenSSL ("OpenSSL library found,
+SSL support enabled"). When the pin moves, update the tree with
+`git checkout --detach <new pin>` in it, and build again.
+
+To extract a page's code blocks into files, one per block:
 
 ```sh
 python tools/docs.py extract pjsua2/using/presence /tmp/ex --lang cpp
 ```
 
-Build a C or C++ one against a configured and built pjproject tree with
-`tools/examples.mk` (the comment at its top shows how), and run it.
+Build a C or C++ one with `tools/examples.mk`, and run it:
+
+```sh
+cd /tmp/ex
+make -f /path/to/pjproject_docs/tools/examples.mk PJDIR=/path/to/pjproject-pin presence-3
+./presence-3
+```
+
+A block that is a snippet, not a complete program, does not build on its own.
 
 
 ## Publishing

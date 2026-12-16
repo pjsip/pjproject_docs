@@ -30,7 +30,8 @@ docs overhaul in progress, its plan and status, is in `OVERHAUL.md`.
 
 ## Starting a session
 
-Run `python tools/docs.py setup` first (`py tools/docs.py setup` on Windows). It
+Run `python tools/docs.py setup` first (`python3` on Linux and macOS if there is no
+`python`, `py` on Windows). It
 checks out the pjproject submodule at its pin, which the API reference and every
 check of PJSIP's behaviour need, and installs the pinned packages and Doxygen in
 `.venv`. It is quick when everything is already there. Then read `OVERHAUL.md` for
@@ -129,9 +130,10 @@ maintenance, not value.
 A complete program on a page is built and run before the page is staged, and the
 page shows exactly the code that ran:
 
-- Build pjproject at the pin in a separate tree (a copy of the submodule, or a
-  checkout of the pinned commit), configured with the features the program needs
-  (OpenSSL for TLS and SRTP). Extract the page's blocks with
+- Build pjproject at the pin in a separate tree (a worktree of the submodule, as
+  `README.md` shows, or a checkout of the pinned commit; a copied submodule has no
+  working `.git`), configured with the features the program needs (OpenSSL for
+  TLS and SRTP). Extract the page's blocks with
   `python tools/docs.py extract`, and build C and C++ ones with
   `tools/examples.mk` (see the comment at its top). For the bindings, build them
   as the Get Started pages say.
@@ -153,6 +155,11 @@ page shows exactly the code that ran:
 
 Changes to pjproject's header comments are documentation work. Changes to its
 code are not: report them instead (`OVERHAUL.md` lists those found).
+
+- Commit comment fixes on the submodule's `docs-overhaul` branch (`OVERHAUL.md`,
+  "Phase 3"). `setup` leaves the submodule at the pin on a detached HEAD: first run
+  `git -C docs/source/pjproject checkout docs-overhaul`, and check that the pin is
+  the branch's tip.
 
 - A header comment is the specification. Do not rewrite it to match what the
   implementation does today: the code may cover only part of what the comment
