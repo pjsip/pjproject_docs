@@ -82,11 +82,12 @@ retrieval systems). Write every page for both:
 
 Most readers arrive from a search engine, so titles and URLs matter:
 
-- The page title (the first heading, which also becomes the HTML title) is
-  descriptive and contains the words people search for, including "PJSIP" and the
-  platform or feature: "PJSIP for Android features", not "Features". Each title
-  is unique. To shorten a menu entry, give it a title in the toctree; never
-  shorten the page title for the menu.
+- The page title (the first heading) becomes the HTML title, with
+  "— PJSIP documentation" appended, so it need not contain "PJSIP". It is
+  descriptive and unique: it names the platform or feature people search for,
+  "Android features" or "Building PJSIP for iOS with CMake", not "Features" or
+  "Build with CMake", which other pages share. To shorten a menu entry, give it a
+  title in the toctree; never shorten the page title for the menu.
 - The file name is the URL. Use lowercase, descriptive words separated by hyphens
   (`dns-srv-failover.rst`). Search engines read an underscore as part of a word.
 - URLs are permanent. A moved or renamed page loses some ranking even with a

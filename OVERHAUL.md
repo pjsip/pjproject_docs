@@ -231,7 +231,9 @@ Ubuntu 26.04 x86_64, Python 3.14, from a fresh clone: `setup` checked out the
 submodule and installed Doxygen 1.9.8 (the official Linux build); `check` passes
 in 3.5 minutes on 16 cores. pjproject at the pin built in a worktree
 (`README.md`, "Testing the example programs"), and the PJSUA-LIB Getting Started
-program built with `tools/examples.mk` and ran.
+program built with `tools/examples.mk` and ran. Android: NDK r30 (the zip from
+dl.google.com, no Android Studio) builds PJSIP at the pin on Linux with
+`configure-android` and with CMake (arm64-v8a, no SSL, Oboe or SWIG).
 
 ## Placeholders to write
 
@@ -248,10 +250,12 @@ Also for the content phase:
   `CLAUDE.md` to it. Decide whether the site needs a page on working on the docs,
   or a link to `README.md` is enough. Remove or regenerate the writing guide's
   outdated list of label locations.
-- `get-started/guidelines-platform` (Target and build platforms): reorganize under
-  "Target platforms" and "Build platforms" headings, with the table, instead of one
-  heading per platform, whose names now show in the menu next to the target
-  sections.
+- Page titles that are not unique (the HTML title adds "— PJSIP documentation", so
+  "PJSIP" need not be in the heading, but each title must be unique): "Build with
+  CMake" (the Android, iOS, Mac/Linux/Unix and Windows pages), "Build Instructions"
+  (iOS, Mac/Linux/Unix, Windows), "Overview" (`overview/intro`,
+  `overview/license_pjsip`), "All Samples" (`api/samples`, `samples/index`). To
+  propose with the target sections.
 
 ## Kept for the end
 
