@@ -408,8 +408,12 @@ digits to the remote party.
 
 Implementing an inband DTMF detector
 -------------------------------------
-Currently PJMEDIA lacks built-in tone detection routine. If a tone-detection
-routine is available, integrating it into the framework is straightforward:
+PJMEDIA has no built-in inband DTMF detector. Its tone detector, since 2.18 (:pr:`5013`),
+is for call-progress tones such as ringback or busy: it reports once, when all the
+frequencies it watches are present, rather than each digit (see
+:cpp:any:`pjmedia_tone_detector_port_create()` and
+:cpp:any:`pjsua_tone_detector_create()`). If a DTMF detection routine is available,
+integrating it into the framework is straightforward:
 
 #. Wrap the routine as :doc:`PJMEDIA Port </api/generated/pjmedia/group/group__PJMEDIA__PORT>`
    so that it can be plugged into the media framework. The implementation would be similar to

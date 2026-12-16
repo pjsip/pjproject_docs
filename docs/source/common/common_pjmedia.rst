@@ -33,6 +33,8 @@ Some audio processing algorithms implemented in PJMEDIA.
 - :doc:`Packet Lost Concealment (PLC) </api/generated/pjmedia/group/group__PJMED__PLC>`
 - :doc:`Resampling Algorithm </api/generated/pjmedia/group/group__PJMEDIA__RESAMPLE>`
 - :doc:`Tone/DTMF Generator </api/generated/pjmedia/group/group__PJMEDIA__MF__DTMF__TONE__GENERATOR>`
+- :doc:`Call-progress tone detector </api/generated/pjmedia/group/group__PJMEDIA__TONE__DETECT>`,
+  such as ringback or busy tones, since 2.18 (:pr:`5013`)
 - :doc:`WAV file playback </api/generated/pjmedia/group/group__PJMEDIA__FILE__PLAY>`,
   :doc:`playlist </api/generated/pjmedia/group/group__PJMEDIA__WAV__PLAYLIST>`, and
   :doc:`recorder </api/generated/pjmedia/group/group__PJMEDIA__FILE__REC>`
@@ -85,6 +87,7 @@ audio/video frames end-to-end from audio device to the network/transport.
 - :doc:`Null Port </api/generated/pjmedia/group/group__PJMEDIA__NULL__PORT>`
 - :doc:`Resampling Port </api/generated/pjmedia/group/group__PJMEDIA__RESAMPLE__PORT>`
 - :doc:`Multi-frequency/DTMF Tone Generator </api/generated/pjmedia/group/group__PJMEDIA__MF__DTMF__TONE__GENERATOR>`
+- :doc:`Call-progress Tone Detector </api/generated/pjmedia/group/group__PJMEDIA__TONE__DETECT>`
 - :doc:`Audio Stream </api/generated/pjmedia/group/group__PJMED__STRM>`
 - :doc:`Video Stream </api/generated/pjmedia/group/group__PJMED__VID__STRM>`
 - :doc:`WAV File Playback </api/generated/pjmedia/group/group__PJMEDIA__FILE__PLAY>`

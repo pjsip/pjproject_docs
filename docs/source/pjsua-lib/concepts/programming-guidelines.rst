@@ -54,6 +54,11 @@ For example, to print the description of a failed call's error:
 
 .. code-block:: c
 
+   pjsua_transport_config tp_cfg;
+   pj_status_t status;
+
+   pjsua_transport_config_default(&tp_cfg);
+   tp_cfg.port = 5060;
    status = pjsua_transport_create(PJSIP_TRANSPORT_UDP, &tp_cfg, NULL);
    if (status != PJ_SUCCESS) {
        char errmsg[PJ_ERR_MSG_SIZE];
@@ -104,9 +109,13 @@ its callbacks to run in any of these threads.
 With :cpp:any:`pjsua_config::thread_cnt` set to 0, the library creates no worker thread,
 and the application polls it with :cpp:any:`pjsua_handle_events()`; the callbacks then
 run in the thread that polls. This suits an application with an event loop of its own.
-For example, in an application's own loop:
+For example, in an application's own loop, which runs until the application sets
+``quit``:
 
 .. code-block:: c
+
+   pjsua_config cfg;
+   pj_status_t status;
 
    pjsua_config_default(&cfg);
    cfg.thread_cnt = 0;             /* no worker thread: the application polls */

@@ -112,13 +112,30 @@ Call :cpp:any:`pj::AudDevManager::setCaptureDev()` and
 Echo cancellation
 -----------------
 
-When the microphone hears the speaker, the other side hears its own voice back. The
-echo canceller removes it, with its settings in :cpp:any:`pj::MediaConfig`:
-``ecTailLen``, the length of echo it removes, 200 ms by default, and ``ecOptions``, the
-algorithm, 0 for the default one. A device with echo cancellation of its own, such as
-Core Audio's voice processing unit on iOS, uses that instead.
-:cpp:any:`pj::AudDevManager::setEcOptions()` changes the settings at any time, and a tail
-length of 0 disables the echo canceller. See :doc:`/guides/audio/echo-cancellation`.
+When the microphone hears the speaker, the other side hears its own voice back. An echo
+canceller removes it, with its settings in :cpp:any:`pj::MediaConfig`: ``ecTailLen``,
+the length of echo it removes, 200 ms by default, where 0 means no echo cancellation; and
+``ecOptions``, the algorithm, 0 for the default one.
+
+Each time the library opens the sound device, it uses one of two echo cancellers:
+
+- **The device's own**, if the device has one (``PJMEDIA_AUD_DEV_CAP_EC`` in its
+  ``caps``): Core Audio's voice processing unit on iOS, and on macOS where it is
+  available. Put ``PJMEDIA_ECHO_USE_SW_ECHO`` in ``ecOptions`` to use the software one
+  instead.
+- **PJMEDIA's software echo canceller**, otherwise.
+
+:cpp:any:`pj::AudDevManager::setEcOptions()` saves new settings for the next time the
+device opens, and applies them at once if the device is open:
+
+- **Software echo canceller:** it is recreated with the new settings.
+- **The device's own:** a tail length of 0 turns it off, and any other length turns it
+  on. A device that cannot set the tail length, such as Core Audio, then throws
+  ``PJMEDIA_EAUD_INVCAP``, although its echo canceller is on.
+
+A change between the two kinds, with ``PJMEDIA_ECHO_USE_SW_ECHO``, takes effect only the
+next time the device opens. :cpp:any:`pj::AudDevManager::getEcTail()` returns the saved
+tail length, not the device's state. See :doc:`/guides/audio/echo-cancellation`.
 
 
 Device settings

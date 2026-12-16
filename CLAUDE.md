@@ -139,6 +139,10 @@ page shows exactly the code that ran:
   (apart from times, ports and addresses).
 - Snippets that are not complete programs still compile: put them in a function
   in a scratch file with the headers they need, and build it without warnings.
+- Every variable a snippet uses is declared in it, or the text before it says what
+  the variable is and where it comes from ("``call_slot``, the call's slot from
+  ``pjsua_call_get_conf_port()``"). A variable the scratch file has to supply is
+  one the reader has to guess.
 - Programs talk to themselves or to a local address (127.0.0.1, or a second
   account in the same program), never to a public server such as a public STUN
   server, which would reveal the machine's public IP address.

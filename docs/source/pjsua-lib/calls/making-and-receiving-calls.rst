@@ -477,7 +477,9 @@ give the direction of each stream in :cpp:any:`pjsua_call_setting::media_dir`, s
 
 .. code-block:: c
 
+   pj_str_t uri = pj_str("sip:bob@example.com");
    pjsua_call_setting call_opt;
+   pjsua_call_id call_id;
 
    pjsua_call_setting_default(&call_opt);
    call_opt.flag |= PJSUA_CALL_SET_MEDIA_DIR;

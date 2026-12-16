@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide, batches 1 to 3 of 5 done |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide, batches 1 to 4 of 5 done |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -139,6 +139,10 @@ the actual behaviour):
   without SDP, not for an initial INVITE without SDP.
 - `OnDtmfDigitParam::duration` is always `PJSUA_UNKNOWN_DTMF_DURATION`, since the
   callback is called at the start of the digit.
+- `pjmedia_snd_port_set_ec()` (so `pjsua_set_ec()` and `setEcOptions()`) with a
+  device's own echo canceller and a nonzero tail turns the canceller on, then returns
+  `PJMEDIA_EAUD_INVCAP` if the device cannot set the tail length, as Core Audio
+  cannot.
 
 ## PJSUA-LIB Guide
 
@@ -156,7 +160,7 @@ until batch 2).
 | 1. Introduction, features, getting started, Which API to use | done |
 | 2. Concepts, initialization and transports, accounts | done |
 | 3. Calls | done |
-| 4. Media | not started |
+| 4. Media | done |
 | 5. Presence, network and security, logging | not started |
 
 `guides/internals/` (threads-init-shutdown, group-lock, pjsip-developer-guide) stays in
@@ -165,7 +169,7 @@ threads-init-shutdown and links to it.
 
 ## Next
 
-The PJSUA-LIB Guide, batch 4 (above). Then the other placeholders (`python tools/docs.py check` lists them), the known
+The PJSUA-LIB Guide, batch 5 (above). Then the other placeholders (`python tools/docs.py check` lists them), the known
 broken references, the pjproject pull request (delete the submodule's `PR.md`
 first), and phase 4.
 
