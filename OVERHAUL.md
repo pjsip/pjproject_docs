@@ -80,7 +80,7 @@ after the maintainer confirms. For each library:
   submitted to pjproject as one pull request. Comment fixes found while writing
   the guides are separate commits on the same branch (the rules are in
   `CLAUDE.md`, "Editing pjproject").
-- The pin points to that branch (pjproject `53fef026b`, moved with each comment fix), so
+- The pin points to that branch (pjproject `454decceb`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -168,16 +168,20 @@ until batch 2).
 Guides; `concepts/programming-guidelines` covers the PJSUA-LIB use of
 threads-init-shutdown and links to it.
 
-Header comment candidates found in batch 5, not changed (to ask the maintainer; the
-guide pages describe the actual behaviour):
+Header comments found in batch 5:
 
-- `pjsua_logging_config::cb`: "called for log messages on input verbosity level", but
-  `log_writer()` in `pjsua_core.c` passes it only the lines up to `console_level`.
-- `pjsua_callback::on_incoming_subscribe`: "Any code other than 200 and 202 will be
-  treated as 200" contradicts the same comment's rejection with a non-2xx code, which
-  the code does for 300 and above. It also says to call `pjsua_pres_notify()`
-  "IMMEDIATELY" after setting 202, but the subscription is accepted only after the
-  callback returns, so the NOTIFY must come after that.
+- `pjsua_logging_config::cb`: said "called for log messages on input verbosity level",
+  but `log_writer()` in `pjsua_core.c` passes it only the lines up to `console_level`,
+  instead of writing them to the console. Comment fixed.
+- `pjsua_callback::on_incoming_subscribe`: issues, not to be fixed (maintainer,
+  2026-12-16); the presence page describes the actual behaviour:
+  - "Any code other than 200 and 202 will be treated as 200" (meaning any other 2xx),
+    but `pjsua_pres.c` accepts with the code as given and sends the first NOTIFY only
+    for exactly 200, so a 201 is answered with 201 and no NOTIFY. A 1xx code fails
+    the 2xx assertion in `pjsip_evsub_accept()` and ends the subscription.
+  - It says to call `pjsua_pres_notify()` with PENDING "IMMEDIATELY" after setting
+    202, but the 202 is sent only after the callback returns, so the NOTIFY must come
+    after that.
 
 ## Example programs
 
