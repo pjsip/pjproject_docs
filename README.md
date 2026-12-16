@@ -268,7 +268,8 @@ python tools/docs.py sync-status
 
 ## Testing the example programs
 
-A page shows exactly the code that was built and run. This needs a C and C++
+The Getting Started pages of the guides show complete programs, built and run as
+shown here; the other pages use snippets, which must compile. Both need a C and C++
 compiler, Make, and the OpenSSL headers (for TLS and SRTP). On Debian and Ubuntu:
 
 ```sh
@@ -285,7 +286,7 @@ worktree of the submodule gives one without a second clone:
 git -C docs/source/pjproject worktree add --detach "$PWD/../pjproject-pin" HEAD
 cd ../pjproject-pin
 ./configure --disable-video --disable-libwebrtc
-make dep && make
+make
 ```
 
 `configure` enables TLS and SRTP when it finds OpenSSL ("OpenSSL library found,
@@ -295,18 +296,19 @@ SSL support enabled"). When the pin moves, update the tree with
 To extract a page's code blocks into files, one per block:
 
 ```sh
-python tools/docs.py extract pjsua2/using/presence /tmp/ex --lang cpp
+python tools/docs.py extract pjsua-lib/getting-started /tmp/ex --lang c
 ```
 
 Build a C or C++ one with `tools/examples.mk`, and run it:
 
 ```sh
 cd /tmp/ex
-make -f /path/to/pjproject_docs/tools/examples.mk PJDIR=/path/to/pjproject-pin presence-3
-./presence-3
+make -f /path/to/pjproject_docs/tools/examples.mk PJDIR=/path/to/pjproject-pin getting-started-1
+./getting-started-1
 ```
 
-A block that is a snippet, not a complete program, does not build on its own.
+A snippet does not build on its own: put it in a function in a scratch file with the
+headers it needs, and build that file with `tools/examples.mk` in the same way.
 
 
 ## Publishing

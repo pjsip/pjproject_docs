@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide, batches 1 to 4 of 5 done |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -149,8 +149,9 @@ the actual behaviour):
 Written in five batches, mirroring the PJSUA2 Guide (agreed 2026-12-15): 1.
 introduction, features, getting started, and the "Which API to use" page; 2. concepts,
 initialization and transports, accounts; 3. calls; 4. media; 5. presence, network and
-security, and logging. Where a PJSUA2 page has a tested program, the PJSUA-LIB page does
-the same in C. `api/pjsua-lib/` is the API reference only, as for PJSUA2: its concepts
+security, and logging. Batches 1 to 4 followed the PJSUA2 pages, with a tested program in
+C where the PJSUA2 page has one; batch 5 uses snippets only (see "Example programs"
+below). `api/pjsua-lib/` is the API reference only, as for PJSUA2: its concepts
 page moved to `pjsua-lib/concepts/overview`, and its usage page was split into Getting
 Started and `concepts/programming-guidelines` (both concept pages are "partly written"
 until batch 2).
@@ -161,15 +162,47 @@ until batch 2).
 | 2. Concepts, initialization and transports, accounts | done |
 | 3. Calls | done |
 | 4. Media | done |
-| 5. Presence, network and security, logging | not started |
+| 5. Presence, network and security, logging | done |
 
 `guides/internals/` (threads-init-shutdown, group-lock, pjsip-developer-guide) stays in
 Guides; `concepts/programming-guidelines` covers the PJSUA-LIB use of
 threads-init-shutdown and links to it.
 
+Header comment candidates found in batch 5, not changed (to ask the maintainer; the
+guide pages describe the actual behaviour):
+
+- `pjsua_logging_config::cb`: "called for log messages on input verbosity level", but
+  `log_writer()` in `pjsua_core.c` passes it only the lines up to `console_level`.
+- `pjsua_callback::on_incoming_subscribe`: "Any code other than 200 and 202 will be
+  treated as 200" contradicts the same comment's rejection with a non-2xx code, which
+  the code does for 300 and above. It also says to call `pjsua_pres_notify()`
+  "IMMEDIATELY" after setting 202, but the subscription is accepted only after the
+  callback returns, so the NOTIFY must come after that.
+
+## Example programs
+
+Decided 2026-12-16: a complete program must keep building as pjproject changes, and a
+reader needs only the structure of an application (initialization, start, accounts,
+shutdown) and where each snippet goes in it. So the guides have complete programs only
+on their Getting Started pages; every other page uses snippets that say where they go,
+and the text says what a program's output would show. The rule is in `CLAUDE.md`,
+"Example programs". The PJSUA-LIB life cycle section has the label
+`pjsua_lib_life_cycle` for the snippets to point to.
+
+The PJSUA-LIB batch 5 pages follow it. These pages still have complete programs, left as
+they are for now (the maintainer chose not to convert them yet):
+
+- PJSUA-LIB Guide: `calls/making-and-receiving-calls`, `calls/call-quality`.
+- PJSUA2 Guide: `using/call`, `call-quality`, `media_audio`, `media_video`, `presence`,
+  `nat-traversal`, `tls-srtp`, `network-changes`, `logging`.
+- The lower layers' `api/*/using` pages (PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA, PJSIP),
+  each the only worked example of its library.
+- `get-started/posix/using` and `get-started/cmake/using`, whose programs test the build,
+  and `guides/internals/threads-init-shutdown` and `guides/video/video-best-practices`.
+
 ## Next
 
-The PJSUA-LIB Guide, batch 5 (above). Then the other placeholders (`python tools/docs.py check` lists them), the known
+The other placeholders (`python tools/docs.py check` lists them), the known
 broken references, the pjproject pull request (delete the submodule's `PR.md`
 first), and phase 4.
 

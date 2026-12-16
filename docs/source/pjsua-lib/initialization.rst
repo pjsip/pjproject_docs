@@ -11,6 +11,8 @@ PJSIP release, and gives the release that added a recent feature.
     :depth: 2
 
 
+.. _pjsua_lib_life_cycle:
+
 The life cycle
 --------------
 

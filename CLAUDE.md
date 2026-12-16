@@ -121,30 +121,41 @@ Most readers arrive from a search engine, so titles and URLs matter:
 
 ## Example programs
 
-Prefer snippets. A complete program must keep building with every release, so use
-one only where it is the point of the page (getting started) or where its output
-shows what the text cannot, such as the order of call states or a call report. A
-program that only strings together calls the page already shows as snippets adds
-maintenance, not value.
+Use snippets. A complete program must keep building as pjproject changes, so a guide
+has one only on its Getting Started pages, where it shows the structure of an
+application: create, initialize, create transports, start, add accounts, run, destroy.
+Every other page uses snippets and says where each goes in that structure: in the
+settings before `pjsua_init()`, in a callback, after `pjsua_start()`, and so on (for
+PJSUA-LIB, a step of the life cycle in `pjsua-lib/initialization`, label
+`pjsua_lib_life_cycle`). What a program's output would show, such as the order of
+states or the steps of an operation, goes in the text. Pages that still have complete
+programs are listed in `OVERHAUL.md`.
 
-A complete program on a page is built and run before the page is staged, and the
-page shows exactly the code that ran:
+Snippets:
 
-- Build pjproject at the pin in a separate tree (a worktree of the submodule, as
-  `README.md` shows, or a checkout of the pinned commit; a copied submodule has no
-  working `.git`), configured with the features the program needs (OpenSSL for
-  TLS and SRTP). Extract the page's blocks with
-  `python tools/docs.py extract`, and build C and C++ ones with
-  `tools/examples.mk` (see the comment at its top). For the bindings, build them
-  as the Get Started pages say.
-- Run each program at least three times, and show output that every run gives
-  (apart from times, ports and addresses).
-- Snippets that are not complete programs still compile: put them in a function
-  in a scratch file with the headers they need, and build it without warnings.
+- Every snippet compiles: put it in a function in a scratch file with the headers it
+  needs, and build it without warnings (`tools/examples.mk`, as for a program).
 - Every variable a snippet uses is declared in it, or the text before it says what
   the variable is and where it comes from ("``call_slot``, the call's slot from
   ``pjsua_call_get_conf_port()``"). A variable the scratch file has to supply is
   one the reader has to guess.
+- A short excerpt of output, such as lines of the call report, may show a format. It
+  comes from a real run.
+
+A complete program on a Getting Started page is built and run before the page is
+staged, and the page shows exactly the code that ran:
+
+- Build pjproject at the pin in a separate tree (a worktree of the submodule, as
+  `README.md` shows, or a checkout of the pinned commit; a copied submodule has no
+  working `.git`), configured with the features the program needs (OpenSSL for
+  TLS and SRTP). Extract the page's blocks with `python tools/docs.py extract`, and
+  build C and C++ ones with `tools/examples.mk` (see the comment at its top). For
+  the bindings, build them as the Get Started pages say.
+- Run each program at least three times, and show output that every run gives
+  (apart from times, ports and addresses).
+
+Programs and output excerpts:
+
 - Programs talk to themselves or to a local address (127.0.0.1, or a second
   account in the same program), never to a public server such as a public STUN
   server, which would reveal the machine's public IP address.
