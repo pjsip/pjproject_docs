@@ -80,7 +80,7 @@ after the maintainer confirms. For each library:
   submitted to pjproject as one pull request. Comment fixes found while writing
   the guides are separate commits on the same branch (the rules are in
   `CLAUDE.md`, "Editing pjproject").
-- The pin points to that branch (pjproject `6196c64e5` since docs `34fae53`), so
+- The pin points to that branch (pjproject `53fef026b`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two

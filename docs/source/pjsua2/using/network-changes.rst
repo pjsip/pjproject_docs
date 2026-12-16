@@ -17,7 +17,8 @@ Reporting a change
 ------------------
 
 PJSIP does not watch the network. The application learns of a change from the system,
-and then calls :cpp:any:`pj::Endpoint::handleIpChange()`, once the new network is up:
+and then calls :cpp:any:`pj::Endpoint::handleIpChange()` on the endpoint, ``ep``, once the
+new network is up:
 
 .. code-block:: c++
 

@@ -333,7 +333,9 @@ these operations and a :cpp:any:`pj::CallVidSetStreamParam`:
   re-INVITE or UPDATE.
 - ``PJSUA_CALL_VID_STRM_SEND_KEYFRAME``: send a keyframe as soon as possible.
 
-For example, to switch the call to another camera:
+For example, to switch the call ``call`` to another camera, whose ID,
+``back_camera_id``, comes from :cpp:any:`pj::VidDevManager::enumDev2()` or
+:cpp:any:`pj::VidDevManager::lookupDev()`:
 
 .. code-block:: c++
 
@@ -347,7 +349,8 @@ For example, to switch the call to another camera:
 Previewing the camera
 ---------------------
 
-A :cpp:any:`pj::VideoPreview` shows a capture device in a window, without a call:
+A :cpp:any:`pj::VideoPreview` shows a capture device in a window, without a call. Here
+``cap_dev_id`` is the ID of a capture device (see `Video devices`_):
 
 .. code-block:: c++
 
@@ -378,7 +381,8 @@ platform's API instead.
 :cpp:any:`pj::VideoWindow::setWindow()` makes the video render into a window of the
 application's own, with renderers that support it, such as SDL on desktops and the
 Android renderer. In Java, Kotlin, C# and Python, this is the usual way to show video in
-the application's user interface. For example in C#, as in the C# sample of pjproject:
+the application's user interface. For example in C#, as in the C# sample of pjproject, to show a preview, ``preview``, in a
+Windows Forms panel, ``panel``:
 
 .. code-block:: c#
 
@@ -432,8 +436,8 @@ whose :cpp:any:`pj::Endpoint::onTimer()` runs in the library's worker thread. Se
 Video conferences
 -----------------
 
-To let two calls see each other, connect the incoming video of each to the outgoing
-video of the other:
+To let two calls, ``call1`` and ``call2``, see each other, connect the incoming video of
+each to the outgoing video of the other:
 
 .. code-block:: c++
 

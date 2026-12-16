@@ -141,7 +141,7 @@ with PJSUA2 objects:
 
 So delete every PJSUA2 object explicitly, rather than leave it to the garbage collector:
 with ``delete()`` in Java and Kotlin, and ``Dispose()`` in C#. For example, letting an
-account go out of scope is not enough; delete it:
+account, ``acc``, go out of scope is not enough; delete it:
 
 .. code-block:: java
 

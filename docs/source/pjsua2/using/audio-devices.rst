@@ -51,7 +51,8 @@ the system's default devices, ``PJMEDIA_AUD_DEFAULT_CAPTURE_DEV`` (-1) and
 An application usually lets the user choose the microphone and the speaker, which are
 often different devices, from the devices that can capture and those that can play. It
 saves each choice by driver and name rather than by ID, since the IDs can change from
-one run to the next, and looks the devices up again when it starts:
+one run to the next, and looks the devices up again when it starts, here from the saved
+strings ``mic_driver``, ``mic_name``, ``speaker_driver`` and ``speaker_name``:
 
 .. code-block:: c++
 

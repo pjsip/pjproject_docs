@@ -21,12 +21,19 @@ the sound device: audio sent to it is played on the speaker, and audio from it c
 from the microphone.
 
 A port sends audio to another with :cpp:any:`pj::AudioMedia::startTransmit()`, and stops
-with :cpp:any:`pj::AudioMedia::stopTransmit()`:
+with :cpp:any:`pj::AudioMedia::stopTransmit()`. For example, to play a WAV file player,
+``player`` (see `Playing a WAV file`_), on the speaker, and send the microphone to a
+call, ``call``:
 
 .. code-block:: c++
 
-   player.startTransmit(speaker);
-   mic.startTransmit(call_audio);
+   AudDevManager &mgr = Endpoint::instance().audDevManager();
+   AudioMedia &speaker = mgr.getPlaybackDevMedia();
+   AudioMedia &mic = mgr.getCaptureDevMedia();
+   AudioMedia call_audio = call->getAudioMedia(-1);
+
+   player.startTransmit(speaker);      /* the player to the speaker */
+   mic.startTransmit(call_audio);      /* the microphone to the call */
 
 Each connection goes one way, so a two-way flow takes two connections. The bridge mixes
 the audio of the ports that send to the same port, and copies the audio of a port that
@@ -84,8 +91,9 @@ Playing a WAV file
 ------------------
 
 :cpp:any:`pj::AudioMediaPlayer::createPlayer()` opens a WAV file, 16-bit PCM, A-law or
-µ-law, at any clock rate, and adds the player to the bridge. It plays while it is
-connected to a port:
+µ-law, at any clock rate, and adds the player to the bridge. The file must be mono, or
+have the bridge's channel count, :cpp:any:`pj::MediaConfig::channelCount` (1 by
+default). The player plays while it is connected to a port:
 
 .. code-block:: c++
 
@@ -151,6 +159,7 @@ repeated:
 
 .. code-block:: c++
 
+   AudioMedia &speaker = Endpoint::instance().audDevManager().getPlaybackDevMedia();
    ToneGenerator ringback;
    ringback.createToneGenerator();
 
@@ -197,8 +206,8 @@ Connecting to an AI service
 
 An :cpp:any:`pj::AudioMediaAiPort` connects the bridge to a real-time AI service over
 WebSocket, since 2.17 (:pr:`4870`), with a backend for the OpenAI Realtime API. The
-feature is experimental. Connected to a call's audio, both ways, it lets the AI service
-talk with the caller:
+feature is experimental. Connected to a call's audio, ``call_audio``, both ways, it lets
+the AI service talk with the caller; ``api_key`` holds the key of the service:
 
 .. code-block:: c++
 
@@ -432,11 +441,14 @@ Its output:
 Calls and conferences
 ---------------------
 
-The audio of a call is connected like any other port. To talk in a call, connect the
-microphone to the call, and the call to the speaker:
+The audio of a call is connected like any other port. To talk in a call, ``call``,
+connect the microphone to the call, and the call to the speaker:
 
 .. code-block:: c++
 
+   AudDevManager &mgr = Endpoint::instance().audDevManager();
+   AudioMedia &mic = mgr.getCaptureDevMedia();
+   AudioMedia &speaker = mgr.getPlaybackDevMedia();
    AudioMedia call_audio = call->getAudioMedia(-1);
    mic.startTransmit(call_audio);
    call_audio.startTransmit(speaker);
@@ -447,7 +459,8 @@ stream. Do this in :cpp:any:`pj::Call::onCallMediaState()`, when the audio is ac
 
 - **Two calls**: connect the second call in the same way, and the user talks with both,
   but they do not hear each other.
-- **A conference**: connect the two calls to each other as well, both ways:
+- **A conference**: connect the two calls to each other as well, both ways, with
+  ``call2_audio`` the audio of the second call:
 
   .. code-block:: c++
 

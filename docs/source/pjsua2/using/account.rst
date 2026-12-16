@@ -286,7 +286,8 @@ proxies. ``txOption.targetUri`` is its destination, and ``txOption`` may also ad
 and a body. :cpp:any:`pj::Account::onSendRequest()` reports the response. A request within
 a call, such as INFO, is sent with :cpp:any:`pj::Call::sendRequest()` instead.
 
-For example, to ask a server which methods it allows:
+For example, to ask a server which methods it allows, from the account ``acc`` created
+as above:
 
 .. code-block:: c++
 

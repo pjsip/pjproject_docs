@@ -101,7 +101,7 @@ parts. Its constructor sets the defaults, so an application sets only what it ch
   cancellation (``ecOptions`` and ``ecTailLen``, 200 ms by default) and the jitter buffer.
   See :doc:`/pjsua2/using/media` and :doc:`/pjsua2/using/audio-devices`.
 
-For example:
+For example, with ``ep`` the endpoint:
 
 .. code-block:: c++
 
@@ -127,7 +127,7 @@ A transport is a socket that sends and receives SIP messages. The application cr
 least one, between :cpp:any:`pj::Endpoint::libInit()` and
 :cpp:any:`pj::Endpoint::libStart()`, with :cpp:any:`pj::Endpoint::transportCreate()`,
 which takes the transport type and a :cpp:any:`pj::TransportConfig` and returns the
-transport's ID:
+transport's ID; here ``ep`` is the endpoint:
 
 .. code-block:: c++
 

@@ -17,7 +17,7 @@ SIP over TLS
 
 Create a TLS transport with :cpp:any:`pj::Endpoint::transportCreate()`, the type
 ``PJSIP_TRANSPORT_TLS``, and the TLS settings in the ``tlsConfig`` of the
-:cpp:any:`pj::TransportConfig`:
+:cpp:any:`pj::TransportConfig`; here ``ep`` is the endpoint:
 
 .. code-block:: c++
 
@@ -31,7 +31,7 @@ Create a TLS transport with :cpp:any:`pj::Endpoint::transportCreate()`, the type
 The transport listens on the port, 0 for any free one, and makes the outgoing TLS
 connections. A request goes over TLS when its destination says so: a ``sips:`` URI, or
 ``;transport=tls`` in the URI or in the first proxy. For an account, put it in the
-registrar and proxy addresses:
+registrar and proxy addresses of its :cpp:any:`pj::AccountConfig`, ``acc_cfg``:
 
 .. code-block:: c++
 

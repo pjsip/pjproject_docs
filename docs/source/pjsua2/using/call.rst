@@ -58,7 +58,8 @@ The callbacks run in the library's threads, the worker thread by default (see
 Making a call
 -------------
 
-To make a call, create a call object with the account that makes it, and call
+To make a call, create a call object with the account that makes it, here ``acc``, the
+application's :cpp:any:`pj::Account` object (see :doc:`account`), and call
 :cpp:any:`pj::Call::makeCall()` with the destination URI:
 
 .. code-block:: c++
@@ -89,7 +90,7 @@ Set a count to 0 to leave that media out: ``prm.opt.videoCount = 0`` and
 :cpp:any:`pj::CallOpParam`:
 
 - ``txOption``, a :cpp:any:`pj::SipTxOption`: headers and a body to add to the INVITE.
-  For example:
+  For example, in the ``prm`` above:
 
   .. code-block:: c++
 
@@ -496,6 +497,7 @@ callbacks. For example, a receive-only call:
 
 .. code-block:: c++
 
+   MyCall *call = new MyCall(acc);
    CallOpParam prm(true);
    prm.opt.flag |= PJSUA_CALL_SET_MEDIA_DIR;
    prm.opt.mediaDir.push_back(PJMEDIA_DIR_DECODING);   /* audio: recvonly */

@@ -87,7 +87,9 @@ Playing a WAV file
 ------------------
 
 :cpp:any:`pjsua_player_create()` opens a WAV file, 16-bit PCM, A-law or µ-law, at any
-clock rate, and adds the player to the bridge. It plays while it is connected to a port:
+clock rate, and adds the player to the bridge. The file must be mono, or have the
+bridge's channel count, :cpp:any:`pjsua_media_config::channel_count` (1 by default). The
+player plays while it is connected to a port:
 
 .. code-block:: c
 

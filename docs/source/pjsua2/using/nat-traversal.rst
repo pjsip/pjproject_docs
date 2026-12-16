@@ -54,7 +54,8 @@ STUN
 
 A STUN server (:rfc:`5389`) tells a client its public address. Set the servers in
 ``UaConfig::stunServer``: a list of domain names, host names or IP addresses, each with
-an optional port (3478 by default). The library resolves them and uses the first one
+an optional port (3478 by default), in the ``ep_cfg`` given to
+:cpp:any:`pj::Endpoint::libInit()`. The library resolves them and uses the first one
 that answers:
 
 .. code-block:: c++
@@ -92,7 +93,7 @@ from STUN (server reflexive) and an address on a TURN server (relayed), and both
 check the pairs and use the best one that works. Both sides must support ICE; with a
 side that does not, the call uses the addresses in the SDP, as without ICE.
 
-Enable ICE in the account:
+Enable ICE in the account's :cpp:any:`pj::AccountConfig`, ``acc_cfg``:
 
 .. code-block:: c++
 

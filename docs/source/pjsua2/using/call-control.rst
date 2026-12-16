@@ -15,6 +15,9 @@ which release added it.
 Putting a call on hold
 ----------------------
 
+In the snippets on this page, ``call`` points to the call's object, a subclass of
+:cpp:any:`pj::Call` (see :doc:`call`).
+
 :cpp:any:`pj::Call::setHold()` puts a call on hold with a re-INVITE whose SDP marks the
 streams ``sendonly``, or ``inactive`` if this side was not sending:
 

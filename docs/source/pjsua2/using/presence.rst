@@ -91,7 +91,8 @@ address in ``fromUri`` and the request in ``rdata``, and set ``code``:
   one with ``PJSIP_EVSUB_STATE_ACTIVE`` to accept or ``PJSIP_EVSUB_STATE_TERMINATED`` to
   reject. ``srvPres`` identifies the subscription in these calls.
 
-For the later decision:
+For the later decision, the account keeps ``srvPres`` in a member of its own,
+``pendingSub`` (a ``void *``), and ``acc`` is the account:
 
 .. code-block:: c++
 
@@ -119,7 +120,7 @@ Telling the account's presence
 :cpp:any:`pj::Account::setOnlineStatus()` sets the account's status, a
 :cpp:any:`pj::PresenceStatus`: ``status``, online or not, and optionally ``activity``,
 ``note`` and ``rpidId``. The library sends it in a NOTIFY to every subscriber. Until
-the application calls it, the account says it is offline.
+the application calls it, the account says it is offline. Here ``acc`` is the account:
 
 .. code-block:: c++
 
