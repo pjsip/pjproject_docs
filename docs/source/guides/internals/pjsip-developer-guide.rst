@@ -1,5 +1,5 @@
-PJSIP Guide
-==================
+PJSIP Developer's Guide (PDF)
+=============================
 
 The following are links to chapters in the `PJSIP Developer's Guide (pdf) <../../_static/PJSIP-Dev-Guide.pdf>`__. 
 The document explains core PJSIP concepts.

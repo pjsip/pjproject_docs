@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux) |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -57,8 +57,7 @@ Decisions so far:
 - PJSUA-LIB is the flagship API. Menu order: Get Started, PJSUA-LIB Guide, PJSUA2
   Guide, PJSIP Guide.
 - `guides/internals/threads-init-shutdown`, `pjsip-developer-guide` and `group-lock`
-  stay in Guides for now; the new guides link to them. When writing the PJSUA-LIB and
-  PJSIP Guides, decide whether their text moves into them.
+  stay in Guides; the PJSUA-LIB and PJSIP Guides link to them.
 - Builds stay incremental by default, with no automatic switch to a clean build;
   use `build --clean` when many pages changed. An incremental build costs 10 to
   15 s per changed page (Sphinx's C++ domain); a clean build with the API pages
