@@ -279,19 +279,20 @@ sudo apt install build-essential libssl-dev
 The PJSUA2 bindings also need SWIG and the language's toolchain (a JDK, .NET, or
 the Python headers); the Get Started pages for the bindings list them.
 
-Build pjproject at the pin in a tree of its own, outside this repository. A Git
-worktree of the submodule gives one without a second clone:
+Build pjproject in the submodule, which `setup` keeps at the pin. `-fPIC` is for the
+PJSUA2 bindings, whose libraries are shared:
 
 ```sh
-git -C docs/source/pjproject worktree add --detach "$PWD/../pjproject-pin" HEAD
-cd ../pjproject-pin
-./configure --disable-video --disable-libwebrtc
+cd docs/source/pjproject
+./configure --disable-video --disable-libwebrtc CFLAGS=-fPIC
 make
 ```
 
 `configure` enables TLS and SRTP when it finds OpenSSL ("OpenSSL library found,
-SSL support enabled"). When the pin moves, update the tree with
-`git checkout --detach <new pin>` in it, and build again.
+SSL support enabled"). The build's files are ignored by Git, and Doxygen and Sphinx
+skip them, so the docs build as from a clean checkout. When the pin moves (after
+`setup`), run `make` again. For a CMake build, put the build directory outside the
+submodule.
 
 To extract a page's code blocks into files, one per block:
 
@@ -303,7 +304,7 @@ Build a C or C++ one with `tools/examples.mk`, and run it:
 
 ```sh
 cd /tmp/ex
-make -f /path/to/pjproject_docs/tools/examples.mk PJDIR=/path/to/pjproject-pin getting-started-1
+make -f /path/to/pjproject_docs/tools/examples.mk PJDIR=/path/to/pjproject_docs/docs/source/pjproject getting-started-1
 ./getting-started-1
 ```
 

@@ -149,10 +149,11 @@ Snippets:
 A complete program on a Getting Started page is built and run before the page is
 staged, and the page shows exactly the code that ran:
 
-- Build pjproject at the pin in a separate tree (a worktree of the submodule, as
-  `README.md` shows, or a checkout of the pinned commit; a copied submodule has no
-  working `.git`), configured with the features the program needs (OpenSSL for
-  TLS and SRTP). Extract the page's blocks with `python tools/docs.py extract`, and
+- Build pjproject in the submodule, `docs/source/pjproject`, which `setup` keeps at
+  the pin (`README.md`, "Testing the example programs"), configured with the features
+  the program needs (OpenSSL for TLS and SRTP), and `CFLAGS=-fPIC` for the bindings.
+  The build's files are git-ignored, and Doxygen and Sphinx skip them. Put a CMake
+  build directory outside the submodule. Extract the page's blocks with `python tools/docs.py extract`, and
   build C and C++ ones with `tools/examples.mk` (see the comment at its top). For
   the bindings, build them as the Get Started pages say.
 - Run each program at least three times, and show output that every run gives
