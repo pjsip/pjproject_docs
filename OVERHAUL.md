@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index), except the Java and C# binding pages |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index, and the Java and C# binding pages, built and tested on Linux with make and CMake) |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -142,6 +142,10 @@ the actual behaviour):
   device's own echo canceller and a nonzero tail turns the canceller on, then returns
   `PJMEDIA_EAUD_INVCAP` if the device cannot set the tail length, as Core Audio
   cannot.
+- `pjsip-apps/src/swig/csharp/Makefile` writes `$(AR) $(LIBPJSUA2) $(AR_FLAGS)`, the
+  archive before the flags. That suits iOS, where `configure-iphone` sets `AR` to
+  `libtool -static ... -o`, but on desktop Linux GNU `ar` fails ("invalid option --
+  'j'"). The C# binding page sends desktop builds to CMake.
 
 ## PJSUA-LIB Guide
 
@@ -207,9 +211,7 @@ they are for now (the maintainer chose not to convert them yet):
 
 In this order (state as of 2026-12-16):
 
-1. The two placeholders left, `get-started/pjsua2-bindings/java` (partly written) and
-   the C# page (`python tools/docs.py check` lists them). Both bindings build and run
-   on Linux; test them as "Example programs" in `CLAUDE.md` says.
+1. Done 2026-12-17: the Java and C# binding pages (`get-started/pjsua2-bindings/`).
 2. To propose to the maintainer (not approved yet): make `get-started/posix/build_gnu`
    and `windows/build_vs` link to `build-systems/gnu` and `build-systems/visual-studio`
    instead of repeating them (see "Also for the content phase" below).

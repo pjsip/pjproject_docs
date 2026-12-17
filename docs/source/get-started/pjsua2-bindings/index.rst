@@ -34,7 +34,9 @@ Common Requirements
 
       ./configure CFLAGS="-fPIC"
 
-   Then rebuild pjproject.
+   Then rebuild pjproject. CMake does not need this: it builds position-independent
+   code by itself when a binding is enabled (``PJ_BUILD_SWIG_JAVA``,
+   ``PJ_BUILD_SWIG_PYTHON`` or ``PJ_BUILD_SWIG_CSHARP``).
 
 #. Install `SWIG <http://www.swig.org>`_
 
