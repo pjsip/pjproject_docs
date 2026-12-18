@@ -86,11 +86,16 @@ Let's use TLS in our demo as a good security practice. To install it:
 
     # in OpenSSL directory
     $ export ANDROID_NDK_ROOT=[your_android_ndk_path]
-    $ PATH=$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$ANDROID_NDK_ROOT/toolchains/arm-linux-androideabi-4.9/prebuilt/linux-x86_64/bin:$PATH
-    $ ./Configure android-arm64 -D__ANDROID_API__=29
+    $ PATH=$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
+    $ ./Configure android-arm64 -D__ANDROID_API__=23
     $ make
 
    There is no need to run **make install**.
+
+   Build it for the same API level as PJSIP: 23 is the default of ``./configure-android``
+   (``APP_PLATFORM``) and of CMake (``ANDROID_PLATFORM``). A library built for a higher level
+   may use functions that older devices do not have, and the application then fails to load
+   on them.
 
 4. Create a ``lib`` directory and copy the libraries to it:
 
