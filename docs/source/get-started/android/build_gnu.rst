@@ -55,9 +55,8 @@ section for building other targets.
      script with settings suitable for Android target. Standard ``./configure`` 
      options should be applicable to this script too.
    * Please check ``./configure-android --help`` for more info.
-   * Other customizations are similar to what is explained in 
-     :doc:`Building with GNU Tools/Autoconf </get-started/posix/build_gnu>` 
-     page.
+   * Other customizations are the same as for the GNU build in general; see
+     :doc:`/get-started/build-systems/gnu`.
 
 Specifying Android API level
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

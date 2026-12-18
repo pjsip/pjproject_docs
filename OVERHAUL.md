@@ -221,14 +221,47 @@ In this order (state as of 2026-12-18):
    (SwiftUI on PJSUA-LIB), `pjsip-apps/src/pjsua2/ios-swift-pjsua2`, and
    `build/apple/tests/tier2/Sources/App/main.swift` (a command-line Swift program on the
    framework, which the framework tests run on macOS).
-3. To propose to the maintainer (not approved yet): make `get-started/posix/build_gnu`
-   and `windows/build_vs` link to `build-systems/gnu` and `build-systems/visual-studio`
-   instead of repeating them (see "Also for the content phase" below).
+3. Done 2026-12-18 (maintainer's decision): one reference page per build system, and
+   one build page per target. The references: `build-systems/gnu`,
+   `build-systems/visual-studio`, and the CMake pages, moved from `get-started/cmake/`
+   to `get-started/build-systems/cmake/` (redirected). For Linux, macOS and Unix,
+   `posix/build_gnu` and `posix/build_cmake` were merged into `posix/build_instructions`
+   (what is specific to these systems, and the commands of each build system, linking to
+   the references) and removed, redirected to its sections; the XCFramework page is under
+   it. The 2.13 `--help` copy, `make dep`, the `pkgconfig.py` output and the outdated
+   host lists went with them.
+   To propose next: the same for Android, iOS and Windows (their `build_gnu`,
+   `build_cmake` and `build_vs` pages into the target's `build_instructions`).
+   Left for a session on Windows (maintainer, 2026-12-18), approved as follows:
+   `get-started/windows/build_vs`, the same way, linking to `build-systems/visual-studio`.
+   - Title: "Building PJSIP for Windows with Visual Studio" (URL kept; the menu entry
+     stays short). Keep the labels `windows_openssl` and `ffmpeg_windows`, which other
+     pages use.
+   - Replace with links to `build-systems/visual-studio`: the Visual Studio versions
+     warning (one line left), the six-configuration table, the output names, the
+     `BuildToolset` note, and "Debugging Sample Applications" (which also says
+     `debug.c`; the file is `pjsip-apps/src/samples/debug.cpp`).
+   - Keep, tidied: the requirements (Visual Studio 2022 with "Desktop development with
+     C++", Windows on ARM, :pr:`2807`); `config_site.h`, which must exist before
+     building; installing OpenSSL; video (DirectShow, SDL, libyuv, OpenH264, FFmpeg,
+     libx264, libvpx, their `config_site.h` lines and the `PJMEDIA_AUTO_LINK_*`
+     switches); the build steps (open `pjproject-vs14.sln`, pick `pjsua`, the platform,
+     and the configuration that matches the application's run-time library); the note
+     that there are no DLL projects.
+   - Remove as outdated: libx264 "tested with the latest from git (as of October
+     2011)", FFmpeg "releases from October 2011 onwards", the qt-project.org link
+     (use https://www.qt.io/).
+   - Build and test each step on Windows; check every fact against `build/vs` and
+     `pjsip-apps/build`.
+   - Since this was agreed, Linux and macOS moved to one build page per target (above).
+     Before writing, propose to the maintainer whether `windows/build_vs` and
+     `windows/build_cmake` should likewise merge into `windows/build_instructions`.
 4. The known broken references, the pjproject pull request (delete the submodule's
    `PR.md` first), and phase 4.
 
-The CMake pages (`get-started/cmake/`) stay as they are on `master`, including the
-full options list in `options.rst` (maintainer, 2026-12-16).
+The CMake pages stay as they are on `master`, including the full options list in
+`options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`
+on 2026-12-18.
 
 Found 2026-12-18, not fixed: pjproject still links to the retired trac wiki, in
 `tests/automated/README.txt` and in the `url` of `pjsip-apps/src/python/setup.py` and
@@ -280,13 +313,9 @@ Also for the content phase:
   `overview/license_pjsip`) and "All Samples" (`api/samples`, `samples/index`). The
   target sections' "Build with CMake" and "Build Instructions" pages were retitled
   ("Building PJSIP for iOS with CMake").
-- `get-started/posix/build_gnu` repeats what `build-systems/gnu` now covers, some of it
-  outdated: the `./configure --help` output of 2.13 (no `--disable-threads`,
-  `--with-mbedtls`, `--disable-lyra`), `make dep` (not needed with GCC and Clang since
-  2.18, PR #5245), the `pkgconfig.py` fallback (no longer used by `configure`), and the
-  make targets, `user.mak` and `make install`. Likewise `windows/build_vs` has the
-  configuration table that `build-systems/visual-studio` now has. To propose: replace
-  those parts with links to the reference pages.
+- `get-started/android/build_gnu` and `ios/build_gnu` ("Build with GNU tools
+  (configure-android)", "(configure-iphone)") may repeat `build-systems/gnu` as
+  `posix/build_gnu` did, and their titles are not unique: see "Next", item 3.
 - `get-started/android/sip-client-overview` says little beyond the section's index page
   (its "Task outline" points to the menu and a Next button). Candidate to merge into the
   index.

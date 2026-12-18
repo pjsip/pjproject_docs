@@ -69,7 +69,7 @@ With CMake
 ~~~~~~~~~~
 
 Turn on ``PJ_BUILD_SWIG_PYTHON`` when configuring PJSIP (see
-:doc:`/get-started/cmake/build_instructions` and :doc:`/get-started/cmake/options`); it
+:doc:`/get-started/build-systems/cmake/build_instructions` and :doc:`/get-started/build-systems/cmake/options`); it
 is not available for Android and iOS:
 
 .. code-block:: shell

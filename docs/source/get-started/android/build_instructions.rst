@@ -15,7 +15,7 @@ Kotlin applications. There are three ways to build it:
 * :doc:`build_gnu` uses ``./configure-android`` and ``make``. It is the established way, and
   what the rest of this guide was written with.
 * :doc:`build_cmake` uses CMake and the NDK's CMake toolchain file. It is newer; see
-  :doc:`/get-started/cmake/index`.
+  :doc:`/get-started/build-systems/cmake/index`.
 * :doc:`aar` (experimental) builds PJSUA2 into an Android Archive (AAR): one file that an
   application adds as a dependency. Its script is provided for reference purposes only, and
   builds one fixed configuration without all the customization options; for a customized build,

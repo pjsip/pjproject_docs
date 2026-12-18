@@ -14,7 +14,7 @@ There are two ways to build PJSIP for Windows with Microsoft Visual Studio:
   guide was written with. Since release 2.18, Visual Studio 2015 to 2019 are deprecated, and
   Visual Studio 2005 to 2012 are no longer supported.
 * :doc:`build_cmake` uses CMake to generate a Visual Studio solution and build it. It is newer,
-  tested on x64 with Visual Studio 2022; see :doc:`/get-started/cmake/index`.
+  tested on x64 with Visual Studio 2022; see :doc:`/get-started/build-systems/cmake/index`.
 
 Both build the same libraries and applications from source; pick one.
 

@@ -9,7 +9,7 @@ using it correctly and portably. It is part of the :doc:`PJLIB API Reference <in
 To build PJSIP, PJLIB included, follow the steps for your target platform in the Get
 Started section, starting from :doc:`/get-started/guidelines-platform`. To build an
 application with it, see :doc:`/get-started/posix/using`,
-:doc:`/get-started/windows/using` or :doc:`/get-started/cmake/using`. With the GNU build,
+:doc:`/get-started/windows/using` or :doc:`/get-started/build-systems/cmake/using`. With the GNU build,
 the library is ``pjlib/lib/libpj-<target>.a``, and pkg-config (``libpjproject``) gives
 the flags for all of PJSIP.
 

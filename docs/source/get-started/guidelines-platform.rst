@@ -31,41 +31,41 @@ are maintained but not built by CI.
    * - Android
      - Linux, macOS
      - - :doc:`GNU </get-started/build-systems/gnu>` (``configure-android``)
-       - :doc:`CMake </get-started/cmake/index>` (CI)
+       - :doc:`CMake </get-started/build-systems/cmake/index>` (CI)
        - :doc:`AAR script </get-started/android/aar>` (experimental)
      - :doc:`/get-started/android/index`
    * - iOS
      - macOS, with Xcode
      - - :doc:`GNU </get-started/build-systems/gnu>` (``configure-iphone``)
-       - :doc:`CMake </get-started/cmake/index>`
+       - :doc:`CMake </get-started/build-systems/cmake/index>`
        - no build: the prebuilt :doc:`XCFramework </get-started/ios/framework>`
      - :doc:`/get-started/ios/index`
    * - macOS
      - macOS
      - - :doc:`GNU </get-started/build-systems/gnu>` (CI)
-       - :doc:`CMake </get-started/cmake/index>` (CI)
+       - :doc:`CMake </get-started/build-systems/cmake/index>` (CI)
        - :doc:`XCFramework script </get-started/posix/framework>` (experimental)
      - :doc:`/get-started/posix/index`
    * - Linux
      - Linux
      - - :doc:`GNU </get-started/build-systems/gnu>` (CI)
-       - :doc:`CMake </get-started/cmake/index>` (CI)
+       - :doc:`CMake </get-started/build-systems/cmake/index>` (CI)
      - :doc:`/get-started/posix/index`
    * - Embedded Linux
      - Linux, cross-compiling
      - - :doc:`GNU </get-started/build-systems/gnu>` (``configure --host``)
-       - :doc:`CMake </get-started/cmake/index>` with a toolchain file (not validated)
+       - :doc:`CMake </get-started/build-systems/cmake/index>` with a toolchain file (not validated)
      - :doc:`/get-started/posix/index`
    * - Other Unix: FreeBSD, OpenBSD, Solaris
      - the target itself
      - - :doc:`GNU </get-started/build-systems/gnu>`
-       - :doc:`CMake </get-started/cmake/index>` (not validated)
+       - :doc:`CMake </get-started/build-systems/cmake/index>` (not validated)
      - :doc:`/get-started/posix/index`
    * - Windows
      - Windows
      - - :doc:`Visual Studio solution </get-started/build-systems/visual-studio>` (CI), for
          Win32, x64 and ARM64
-       - :doc:`CMake </get-started/cmake/index>` with Visual Studio 2022 (CI, x64)
+       - :doc:`CMake </get-started/build-systems/cmake/index>` with Visual Studio 2022 (CI, x64)
        - :doc:`MinGW-w64 </get-started/windows/mingw>` in MSYS2, with CMake (CI) or GNU
      - :doc:`/get-started/windows/index`
    * - Zephyr RTOS

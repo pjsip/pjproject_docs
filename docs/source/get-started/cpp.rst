@@ -264,7 +264,7 @@ before PJSUA-LIB and the rest of PJSIP's libraries, and with the C++ standard li
      	$(PJ_CXX) -o $@ $< $(PJ_CXXFLAGS) $(PJ_LDXXFLAGS) $(PJ_LDXXLIBS)
 
 - **CMake**: after ``cmake --install``, use ``find_package(Pj)`` and link the
-  ``Pj::pjsua2`` target; see :doc:`/get-started/cmake/using`.
+  ``Pj::pjsua2`` target; see :doc:`/get-started/build-systems/cmake/using`.
 - **Visual Studio**: add PJSIP's include directories and its library directory to the
   project; see :doc:`/get-started/windows/using`.
 

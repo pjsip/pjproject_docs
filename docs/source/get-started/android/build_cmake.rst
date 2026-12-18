@@ -8,7 +8,7 @@ applications use it the same way.
 
 .. note::
 
-   Supported since release 2.18. See :doc:`/get-started/cmake/index` for CMake in general.
+   Supported since release 2.18. See :doc:`/get-started/build-systems/cmake/index` for CMake in general.
 
 
 .. contents:: Configuration and build steps:
@@ -92,8 +92,8 @@ Use it without Oboe, or with an Oboe built as a static library.
      e.g. ``build-android-x86_64``.
    * Other libraries built for Android are found the same way, from their ``<Package>_ROOT``,
      e.g. ``-DOPUS_ROOT=...`` or ``-DOpenH264_ROOT=...``.
-   * More options, such as disabling a codec, are in :doc:`/get-started/cmake/options`.
-   * Everyday CMake commands are in :doc:`/get-started/cmake/build_instructions`.
+   * More options, such as disabling a codec, are in :doc:`/get-started/build-systems/cmake/options`.
+   * Everyday CMake commands are in :doc:`/get-started/build-systems/cmake/build_instructions`.
 
 Specifying Android API level
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

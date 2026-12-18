@@ -6,8 +6,8 @@ builds it; the result is the same libraries and applications as :doc:`build_vs`.
 
 .. note::
 
-   Supported since release 2.18. See :doc:`/get-started/cmake/index` for its status, and
-   :doc:`/get-started/cmake/build_instructions` for CMake in general.
+   Supported since release 2.18. See :doc:`/get-started/build-systems/cmake/index` for its status, and
+   :doc:`/get-started/build-systems/cmake/build_instructions` for CMake in general.
 
 .. contents:: Table of Contents
     :depth: 3
@@ -78,7 +78,7 @@ The following libraries are optional, but they will be used if they are found:
   Windows' own Schannel, which needs no library.
 * `Opus <https://opus-codec.org/>`__, and the video libraries below.
 
-Other optional libraries are listed in :doc:`/get-started/cmake/options`.
+Other optional libraries are listed in :doc:`/get-started/build-systems/cmake/options`.
 
 .. _windows_cmake_crt:
 
@@ -190,7 +190,7 @@ Configuration/customization is specified as ``-D<option>=<value>`` arguments, fo
 
    > cmake -LH -N cmake-build
 
-All the options are described in :doc:`/get-started/cmake/options`. The Windows-native ones:
+All the options are described in :doc:`/get-started/build-systems/cmake/options`. The Windows-native ones:
 
 .. list-table::
    :header-rows: 1
@@ -212,7 +212,7 @@ All the options are described in :doc:`/get-started/cmake/options`. The Windows-
 .. note::
 
    PJSIP's libraries are static with Visual Studio; ``-DBUILD_SHARED_LIBS=ON`` is not supported.
-   For a single DLL, use the SWIG bindings, see :doc:`/get-started/cmake/options`.
+   For a single DLL, use the SWIG bindings, see :doc:`/get-started/build-systems/cmake/options`.
 
 .. _windows_cmake_config_site:
 
@@ -412,4 +412,4 @@ configuration as built:
    > cmake --install cmake-build --config Release --prefix C:/pjsip
 
 Besides the headers, and the libraries in ``C:\pjsip\lib``, e.g. ``libpj-Release.lib``, this installs
-``pjsua``, and a CMake package for ``find_package(Pj)``; see :doc:`/get-started/cmake/using`.
+``pjsua``, and a CMake package for ``find_package(Pj)``; see :doc:`/get-started/build-systems/cmake/using`.

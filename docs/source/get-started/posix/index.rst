@@ -21,7 +21,7 @@ on Linux, by cross-compiling. There are three ways to build it (:doc:`build_inst
 
 - the GNU build, with ``./configure`` and ``make``, which works on every system here,
   including cross-compiling; pjproject's CI builds it on Linux and macOS,
-- CMake, since release 2.18; pjproject's CI builds it on Linux and macOS, and it is not
+- CMake, since release 2.16 (:pr:`4494`); pjproject's CI builds it on Linux and macOS, and it is not
   validated on other Unix systems or for cross-compiling,
 - on macOS, the XCFramework script, since release 2.18, experimental: it builds one
   fixed configuration into ``PJSIP.xcframework`` for an Xcode application.

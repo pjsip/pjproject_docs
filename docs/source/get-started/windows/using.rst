@@ -2,7 +2,7 @@ Using PJSIP in Windows applications
 =====================================================
 
 These steps use the libraries built with :doc:`build_vs`. For the libraries built with
-:doc:`build_cmake`, see :doc:`/get-started/cmake/using`.
+:doc:`build_cmake`, see :doc:`/get-started/build-systems/cmake/using`.
 
 #. Put these include directories in the include search path of your project:
 

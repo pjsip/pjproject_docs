@@ -23,7 +23,7 @@ No video device is built unless video is enabled with ``PJMEDIA_HAS_VIDEO``:
   DirectShow (:pr:`2589`). ``--disable-video`` also disables the detection of SDL,
   FFmpeg, Video4Linux, OpenH264, libyuv and libvpx.
 - **CMake:** the option ``PJMEDIA_WITH_VIDEO`` is on by default, see
-  :doc:`/get-started/cmake/build_instructions`.
+  :doc:`/get-started/build-systems/cmake/build_instructions`.
 - **Visual Studio, Android, iOS:** see the build instructions of the platform in Get
   Started.
 

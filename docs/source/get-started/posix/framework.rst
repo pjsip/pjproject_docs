@@ -6,7 +6,7 @@ PJSIP XCFramework (macOS, experimental)
    Building the framework for macOS is **experimental**, and
    :source:`build/apple/build-xcframework.sh` is provided for reference purposes only. The script
    builds one fixed configuration and does not provide all the customization options of PJSIP.
-   For a customized build, building PJSIP with :doc:`build_gnu` or :doc:`build_cmake` is still
+   For a customized build, building PJSIP with :ref:`the GNU build <posix_gnu>` or :ref:`CMake <posix_cmake>` is still
    recommended. The script, its configuration and the contents of the framework may change in
    future releases.
 

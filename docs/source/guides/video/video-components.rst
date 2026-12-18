@@ -253,7 +253,7 @@ handle the following:
 Where to look next
 ---------------------
 
-- :doc:`CMake build instructions </get-started/cmake/build_instructions>`
+- :doc:`CMake build instructions </get-started/build-systems/cmake/build_instructions>`
 - :doc:`POSIX (Linux/macOS) build instructions </get-started/posix/build_instructions>`
 - :doc:`Windows / Visual Studio build instructions </get-started/windows/build_instructions>`
 - :ref:`Adding FFmpeg support <guide_ffmpeg>`

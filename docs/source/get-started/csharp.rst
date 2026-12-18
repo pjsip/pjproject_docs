@@ -44,7 +44,7 @@ For .NET on Linux, macOS and Windows, with CMake
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Turn on ``PJ_BUILD_SWIG_CSHARP`` when configuring PJSIP (see
-:doc:`/get-started/cmake/build_instructions`), and choose the namespace of the classes
+:doc:`/get-started/build-systems/cmake/build_instructions`), and choose the namespace of the classes
 with ``PJSUA2_CSHARP_NAMESPACE``; its default, ``libpjsua2.maui``, is the one the MAUI
 sample uses:
 
@@ -121,7 +121,7 @@ copies them and the C# classes, in the namespace ``libpjsua2.maui``, into the sa
 ``Platforms/Android`` or ``Platforms/iOS`` directory, and does the same for the older
 Xamarin sample in ``pjsua2xamarin``. With CMake, ``PJ_BUILD_SWIG_CSHARP`` does the same
 when building for Android or iOS, into the MAUI project that ``PJSUA2_MAUI_DIR`` names
-(see :doc:`/get-started/cmake/options`).
+(see :doc:`/get-started/build-systems/cmake/options`).
 
 The sample's README, :source:`pjsip-apps/src/swig/csharp/pjsua2maui/README.md`, gives
 the steps to set up the .NET MAUI tools and run the app on each platform.

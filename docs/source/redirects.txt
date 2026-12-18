@@ -69,6 +69,8 @@ specific-guides/other/ios_push_notifications       get-started/ios/push-notifica
 get-started/coding-style                           contributing/coding-style
 get-started/general_guidelines                     get-started/getting
 get-started/guidelines-other                       get-started/guidelines-development
+get-started/posix/build_gnu                        get-started/posix/build_instructions#with-the-gnu-build
+get-started/posix/build_cmake                      get-started/posix/build_instructions#with-cmake
 specific-guides/build_int/mingw                    get-started/windows/mingw
 pjsua2/building                                    get-started/guidelines-api#by-programming-language
 pjsua2/general_concept                             pjsua2/concepts/classes-overview
@@ -122,3 +124,7 @@ api/pjmedia/pjmedia                                api/pjmedia/api-groups
 api/pjsip/ref                                      api/pjsip/api-groups
 api/pjsua-lib/ref                                  api/pjsua-lib/api-groups
 api/pjsua2/ref                                     api/pjsua2/api-groups
+get-started/cmake/index                            get-started/build-systems/cmake/index
+get-started/cmake/build_instructions               get-started/build-systems/cmake/build_instructions
+get-started/cmake/options                          get-started/build-systems/cmake/options
+get-started/cmake/using                            get-started/build-systems/cmake/using

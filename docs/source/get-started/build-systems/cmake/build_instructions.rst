@@ -18,7 +18,7 @@ G.722.1, libsrtp, libyuv, the resampler, WebRTC AEC and AEC3) are built from
 source by default. Everything else is optional and found with
 ``find_package()``: OpenSSL or another SSL backend, Opus, SDL2, OpenH264,
 libvpx, FFMPEG, ALSA, Video4Linux2, libuuid, libupnp, and others. See
-:doc:`options`.
+:doc:`/get-started/build-systems/cmake/options`.
 
 
 Quick Start
@@ -91,7 +91,7 @@ Options
 
 Features are selected with cache options passed as ``-D<option>=<value>``,
 e.g. ``-DPJLIB_WITH_SSL=gnutls`` or ``-DPJMEDIA_WITH_VIDEO=OFF``. The
-:doc:`options` page lists them all. Some common ones:
+:doc:`/get-started/build-systems/cmake/options` page lists them all. Some common ones:
 
 .. list-table::
    :header-rows: 1
@@ -110,6 +110,11 @@ e.g. ``-DPJLIB_WITH_SSL=gnutls`` or ``-DPJMEDIA_WITH_VIDEO=OFF``. The
      - e.g. ``-DPJMEDIA_WITH_OPUS_CODEC=OFF``
    * - A system copy of a bundled library
      - e.g. ``-DPJ_DEP_SRTP=system``
+
+By default, ``PJLIB_WITH_SSL`` is ``auto``: the first of OpenSSL, GnuTLS and
+Mbed TLS that is found, or no TLS without any; configure prints the choice as
+``-- [pjlib] SSL backend: openssl``. A backend asked for by name that cannot
+be used stops the configure.
 
 Dependencies and what got enabled
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -183,9 +188,9 @@ Platforms
 Linux and macOS
 ^^^^^^^^^^^^^^^
 
-See :doc:`/get-started/posix/build_cmake`, which covers the libraries to
-install, the I/O queue and TLS options, and on macOS, builds for the other
-architecture and universal binaries. For macOS applications, building PJSIP
+See :ref:`posix_cmake` in :doc:`/get-started/posix/build_instructions`, which
+covers the libraries to install, the I/O queue and TLS options, and on macOS,
+builds for the other architecture and universal binaries. For macOS applications, building PJSIP
 into ``PJSIP.xcframework`` (experimental) is described in
 :doc:`/get-started/posix/framework`.
 
@@ -242,7 +247,7 @@ Use a CMake toolchain file:
          -DCMAKE_BUILD_TYPE=Release
 
 This is not validated; the GNU build (``./configure --host=...``, see
-:doc:`/get-started/posix/build_gnu`) is the tested path.
+:doc:`/get-started/build-systems/gnu`) is the tested path.
 
 For an ARM target without an operating system (``CMAKE_SYSTEM_NAME``
 ``Generic``), :source:`cmake/toolchains/arm-none-eabi.cmake` configures with
@@ -299,7 +304,7 @@ installs:
   ``<prefix>/lib/pjproject/third_party/``;
 * ``pjsua`` under ``<prefix>/bin/``;
 * the CMake package under ``<prefix>/lib/cmake/Pj/``, and a pkg-config
-  file, ``<prefix>/lib/pkgconfig/libpjproject.pc``; see :doc:`using`.
+  file, ``<prefix>/lib/pkgconfig/libpjproject.pc``; see :doc:`/get-started/build-systems/cmake/using`.
 
 .. note::
 
@@ -370,7 +375,7 @@ Not available with CMake: ``--disable-small-filter`` /
 The Java, Python and C# bindings, built with ``make`` in
 :source:`pjsip-apps/src/swig`, are ``-DPJ_BUILD_SWIG_JAVA=ON``,
 ``-DPJ_BUILD_SWIG_PYTHON=ON`` and ``-DPJ_BUILD_SWIG_CSHARP=ON``; see
-:doc:`options`.
+:doc:`/get-started/build-systems/cmake/options`.
 
 
 Troubleshooting
@@ -386,7 +391,7 @@ directory and configure again.
 `config_site.h`_.
 
 **An option has no effect.** Option names are case-sensitive and a
-misspelled one is silently ignored. Check the name in :doc:`options`, or
+misspelled one is silently ignored. Check the name in :doc:`/get-started/build-systems/cmake/options`, or
 with ``cmake -LA -N cmake-build``.
 
 **Windows: "Could not create named generator Visual Studio ..."** The

@@ -57,8 +57,8 @@ See :doc:`CLI Manual </specific-guides/other/cli_cmd>` for commands available.
      Info-Base SDK to change the SDK version.
    * You may pass standard ``./configure`` options to this script too.
    * For more info, run ``./configure-iphone --help``
-   * Other customizations are similar to what is explained in 
-     :doc:`Building with GNU </get-started/posix/build_gnu>` page.
+   * Other customizations are the same as for the GNU build in general; see
+     :doc:`/get-started/build-systems/gnu`.
 
 Supporting multiple architectures (e.g. armv7, arm64)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

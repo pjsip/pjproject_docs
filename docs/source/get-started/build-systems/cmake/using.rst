@@ -5,7 +5,7 @@ Using PJSIP in CMake Projects
     :depth: 2
 
 
-After ``cmake --install`` (see :doc:`build_instructions`), another CMake
+After ``cmake --install`` (see :doc:`/get-started/build-systems/cmake/build_instructions`), another CMake
 project uses PJSIP with ``find_package(Pj)``.
 
 

@@ -4,7 +4,7 @@ Building PJSIP with GNU Autoconf and Make
 This page is the reference for the GNU build of PJSIP (``./configure`` and ``make``), which
 several target platforms use: Linux, macOS, other Unix systems, embedded Linux, Android,
 iOS, and Windows with MinGW-w64. The steps for each target are in its section:
-:doc:`/get-started/posix/build_gnu`, :doc:`/get-started/android/build_gnu`,
+:ref:`posix_gnu`, :doc:`/get-started/android/build_gnu`,
 :doc:`/get-started/ios/build_gnu` and :doc:`/get-started/windows/mingw`. The facts here are
 for pjproject ``master`` as of December 1, 2026; the release that added an option is given with it.
 

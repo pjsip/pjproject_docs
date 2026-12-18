@@ -10,7 +10,7 @@ targets.
    :maxdepth: 1
 
    GNU build (autoconf and make) <gnu>
-   CMake </get-started/cmake/index>
+   CMake </get-started/build-systems/cmake/index>
    Visual Studio <visual-studio>
 
 Which build system builds which target, with the steps for each. "CI" marks a build that
@@ -25,15 +25,15 @@ pjproject's continuous integration runs on every change:
      - CMake
      - Visual Studio
    * - Linux, macOS
-     - :doc:`yes </get-started/posix/build_gnu>` (CI)
-     - :doc:`yes </get-started/posix/build_cmake>`, since 2.16 (CI)
+     - :ref:`yes <posix_gnu>` (CI)
+     - :ref:`yes <posix_cmake>`, since 2.16 (CI)
      - no
    * - Other Unix
-     - :doc:`yes </get-started/posix/build_gnu>`
+     - :ref:`yes <posix_gnu>`
      - not validated
      - no
    * - Embedded Linux
-     - :doc:`yes </get-started/posix/build_gnu>`, with ``--host``
+     - :ref:`yes <posix_gnu>`, with ``--host``
      - with a toolchain file, not validated
      - no
    * - Android

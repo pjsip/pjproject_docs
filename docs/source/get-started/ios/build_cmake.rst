@@ -6,7 +6,7 @@ This page builds PJSIP for iOS and the iOS simulator with CMake. The result is t
 
 .. note::
 
-   Supported since release 2.18. See :doc:`/get-started/cmake/index` for CMake in general.
+   Supported since release 2.18. See :doc:`/get-started/build-systems/cmake/index` for CMake in general.
 
 
 .. contents:: Configuration and build steps:
@@ -78,8 +78,8 @@ see :ref:`ios_cmake_tls`.
      ``CMAKE_BUILD_TYPE`` and builds Debug by default; choose the configuration when building,
      e.g. ``cmake --build build-ios --config Release``. The libraries' names then end in the
      configuration, e.g. ``libpj-Release.a``.
-   * More options, such as disabling a codec, are in :doc:`/get-started/cmake/options`.
-   * Everyday CMake commands are in :doc:`/get-started/cmake/build_instructions`.
+   * More options, such as disabling a codec, are in :doc:`/get-started/build-systems/cmake/options`.
+   * Everyday CMake commands are in :doc:`/get-started/build-systems/cmake/build_instructions`.
 
 Configuring for the simulator
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
