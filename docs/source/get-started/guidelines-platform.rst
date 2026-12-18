@@ -8,9 +8,9 @@ cross-compiling for a phone or an embedded board. A **build system** does the bu
 the GNU build (``configure`` and ``make``), CMake, the Visual Studio solution, or Zephyr's
 own build. The pages for each build system are under :doc:`/get-started/build-systems/index`.
 
-The facts here are for pjproject ``master``. The CMake build of each target, the
-XCFrameworks and the Android Archive (AAR) are available since release 2.18; Zephyr RTOS
-first ships in the release after 2.18.
+The facts here are for pjproject ``master`` as of December 1, 2026. The CMake build of
+each target, the XCFrameworks and the Android Archive (AAR) are available since release
+2.18; Zephyr RTOS (:pr:`5406`) first ships in the release after 2.18.
 
 
 Target platforms
@@ -21,44 +21,57 @@ are maintained but not built by CI.
 
 .. list-table::
    :header-rows: 1
-   :widths: 16 18 46 20
+   :widths: 13 13 42 32
+   :class: fixed-widths
 
    * - Target
      - Built on
      - Build systems
-     - Guide
+     - Platform Guide
    * - Android
      - Linux, macOS
-     - GNU (``configure-android``); CMake (CI); the AAR script (experimental)
+     - - :doc:`GNU </get-started/build-systems/gnu>` (``configure-android``)
+       - :doc:`CMake </get-started/cmake/index>` (CI)
+       - :doc:`AAR script </get-started/android/aar>` (experimental)
      - :doc:`/get-started/android/index`
    * - iOS
      - macOS, with Xcode
-     - GNU (``configure-iphone``); CMake; or no build, with the prebuilt XCFramework
+     - - :doc:`GNU </get-started/build-systems/gnu>` (``configure-iphone``)
+       - :doc:`CMake </get-started/cmake/index>`
+       - no build: the prebuilt :doc:`XCFramework </get-started/ios/framework>`
      - :doc:`/get-started/ios/index`
    * - macOS
      - macOS
-     - GNU (CI); CMake (CI); the XCFramework script (experimental)
+     - - :doc:`GNU </get-started/build-systems/gnu>` (CI)
+       - :doc:`CMake </get-started/cmake/index>` (CI)
+       - :doc:`XCFramework script </get-started/posix/framework>` (experimental)
      - :doc:`/get-started/posix/index`
    * - Linux
      - Linux
-     - GNU (CI); CMake (CI)
+     - - :doc:`GNU </get-started/build-systems/gnu>` (CI)
+       - :doc:`CMake </get-started/cmake/index>` (CI)
      - :doc:`/get-started/posix/index`
    * - Embedded Linux
      - Linux, cross-compiling
-     - GNU (``configure --host``); CMake with a toolchain file (not validated)
+     - - :doc:`GNU </get-started/build-systems/gnu>` (``configure --host``)
+       - :doc:`CMake </get-started/cmake/index>` with a toolchain file (not validated)
      - :doc:`/get-started/posix/index`
    * - Other Unix: FreeBSD, OpenBSD, Solaris
      - the target itself
-     - GNU; CMake not validated
+     - - :doc:`GNU </get-started/build-systems/gnu>`
+       - :doc:`CMake </get-started/cmake/index>` (not validated)
      - :doc:`/get-started/posix/index`
    * - Windows
      - Windows
-     - Visual Studio solution (CI), for Win32, x64 and ARM64; CMake with Visual Studio
-       2022 (CI, x64); MinGW-w64 in MSYS2, with CMake (CI) or GNU
+     - - :doc:`Visual Studio solution </get-started/build-systems/visual-studio>` (CI), for
+         Win32, x64 and ARM64
+       - :doc:`CMake </get-started/cmake/index>` with Visual Studio 2022 (CI, x64)
+       - :doc:`MinGW-w64 </get-started/windows/mingw>` in MSYS2, with CMake (CI) or GNU
      - :doc:`/get-started/windows/index`
    * - Zephyr RTOS
      - Linux (the guide's steps are for Ubuntu)
-     - Zephyr's build (``west`` and CMake), with pjproject as a Zephyr module (CI)
+     - - :doc:`Zephyr's build </get-started/zephyr/setup>` (``west`` and CMake), with
+         pjproject as a Zephyr module (CI)
      - :doc:`/get-started/zephyr/index`
 
 Notes for each target:
@@ -121,10 +134,10 @@ port is done.
 No longer supported
 -------------------
 
-These platforms were supported in the past. Their old guides are on the PJSIP trac wiki:
+These platforms were supported in the past. Their guides were on the PJSIP trac wiki,
+which is retired. The copies below, from the Internet Archive, are obsolete and kept for
+reference only:
 
-- Symbian: https://trac.pjsip.org/repos/wiki/Getting-Started/Symbian
-- BlackBerry 10, supported from release 2.2:
-  https://trac.pjsip.org/repos/wiki/Getting-Started/BB10
-- Windows Mobile, based on Windows CE:
-  https://trac.pjsip.org/repos/wiki/Getting-Started/Windows-Mobile
+- Symbian: https://web.archive.org/web/20240715212708/https://trac.pjsip.org/repos/wiki/Getting-Started/Symbian
+- BlackBerry 10, supported from release 2.2: https://web.archive.org/web/20241104040322/https://trac.pjsip.org/repos/wiki/Getting-Started/BB10
+- Windows Mobile, based on Windows CE: https://web.archive.org/web/20240715233544/https://trac.pjsip.org/repos/wiki/Getting-Started/Windows-Mobile

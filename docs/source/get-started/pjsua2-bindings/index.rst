@@ -2,7 +2,7 @@ Building the PJSUA2 Language Bindings
 =====================================
 
 PJSUA2 is the C++ API of PJSIP. The PJSUA2 C++ library is built by default by the PJSIP
-build system for every platform in Get Started; it needs only the standard C++ library.
+build system for every platform in Building PJSIP; it needs only the standard C++ library.
 Python, Java and C# programs use PJSUA2 through bindings generated with
 `SWIG <https://www.swig.org>`__. This page lists what the three bindings need; each has
 its own page. For Android, the Java binding is built as part of the

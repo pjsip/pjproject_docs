@@ -221,6 +221,11 @@ In this order (state as of 2026-12-16):
 The CMake pages (`get-started/cmake/`) stay as they are on `master`, including the
 full options list in `options.rst` (maintainer, 2026-12-16).
 
+Found 2026-12-18, not fixed: pjproject still links to the retired trac wiki, in
+`tests/automated/README.txt` and in the `url` of `pjsip-apps/src/python/setup.py` and
+`setup-vc.py`. The docs' trac links now point to Internet Archive copies, marked
+obsolete.
+
 ## Windows setup (tested 2026-12-02)
 
 The README was followed on Windows 10 from a fresh clone; `check` passes.

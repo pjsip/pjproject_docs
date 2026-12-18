@@ -19,8 +19,8 @@ and run, and each page shows its output.
    Java and Kotlin <java-kotlin>
    C# <csharp>
 
-To build PJSIP and the PJSUA2 C++ library for your platform, see :doc:`Get Started
-</get-started/getting>`; for the Python, Java and C# bindings, see
-:doc:`/get-started/pjsua2-bindings/index`. Larger sample applications in each language are
-listed in :doc:`/api/pjsua2/samples`. After the first program,
+To build PJSIP and the PJSUA2 C++ library for your platform, see
+:doc:`/get-started/building`; for the Python, Java and C# bindings, see
+:doc:`/get-started/pjsua2-bindings/index`. Larger sample applications in each language
+are listed in :doc:`/api/pjsua2/samples`. After the first program,
 :doc:`/pjsua2/concepts/index` explains the classes and rules it relies on.

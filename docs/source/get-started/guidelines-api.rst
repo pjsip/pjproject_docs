@@ -1,10 +1,12 @@
 .. _which_api_to_use:
 
-Which PJSIP API to Use: PJSUA-LIB, PJSUA2 or the Lower Layers
-==============================================================
+Choosing a PJSIP API and Programming Language
+=============================================
 
-PJSIP offers three levels of API for an application. This page compares them, for any
-PJSIP release; each has its own guide.
+PJSIP offers three levels of API for an application, in several programming languages.
+This page shows which API each language uses, on which target platforms, and where its
+first program is, then compares the APIs; each API has its own guide. It applies to the
+current PJSIP release.
 
 .. raw:: html
     :file: ../overview/architecture.svg
@@ -28,6 +30,49 @@ PJSIP release; each has its own guide.
      - C
      - Applications that are not SIP user agents, that need only one of the libraries,
        or that must be as small as possible.
+
+
+By programming language
+-----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 22 40 20
+
+   * - Language
+     - API
+     - Target platforms
+     - First program
+   * - C
+     - PJSUA-LIB, or the lower layers
+     - Every target: Linux, macOS and other Unix systems, Windows, Android, iOS, and
+       Zephyr RTOS
+     - :doc:`/pjsua-lib/getting-started`
+   * - C++
+     - PJSUA2 (C++11 or later), or PJSUA-LIB
+     - Linux, macOS and other Unix systems, Windows, Android, and iOS (from
+       Objective-C++)
+     - :doc:`/pjsua2/getting-started/cpp`
+   * - Python
+     - PJSUA2, through its binding
+     - Linux, macOS, and Windows (with MinGW)
+     - :doc:`/pjsua2/getting-started/python`
+   * - Java and Kotlin
+     - PJSUA2, through its binding
+     - Android, and a desktop JVM on Linux, macOS and Windows
+     - :doc:`/pjsua2/getting-started/java-kotlin`
+   * - C#
+     - PJSUA2, through its binding
+     - .NET on Linux, macOS and Windows, and .NET MAUI on Android and iOS
+     - :doc:`/pjsua2/getting-started/csharp`
+   * - Swift and Objective-C
+     - PJSUA-LIB
+     - iOS, with the PJSIP XCFramework, since 2.18
+     - :doc:`/get-started/ios/framework`
+
+Python, Java, Kotlin and C# use PJSUA2 through bindings that SWIG generates, which are
+built for the language after PJSIP itself (:doc:`/get-started/pjsua2-bindings/index`).
+Other languages that can call C, such as Rust, use PJSUA-LIB.
 
 
 PJSUA-LIB, the main API

@@ -1,5 +1,5 @@
-iPhone/iOS
-*****************************************
+PJSIP on iOS
+************
 
 This section builds PJSIP for iPhone and iPad applications, and for the iOS simulator.
 An application uses :doc:`PJSUA-LIB </pjsua-lib/intro>` from C, Objective-C or Swift, or

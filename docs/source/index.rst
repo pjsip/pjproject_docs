@@ -19,18 +19,25 @@ PJSIP Project Online Documentation
    
 .. toctree::
    :maxdepth: 1
-   :name: get_started_toc
-   :caption: Get Started
+   :name: building_toc
+   :caption: Building PJSIP
 
-   get-started/getting
-   Target and build platforms <get-started/guidelines-platform>
-   get-started/android/index
+   Get Started <get-started/building>
+   Android <get-started/android/index>
    iOS <get-started/ios/index>
-   get-started/posix/index
-   get-started/windows/index
+   Linux, macOS and Unix <get-started/posix/index>
+   Windows <get-started/windows/index>
    Zephyr RTOS <get-started/zephyr/index>
    Build systems <get-started/build-systems/index>
-   Start developing <get-started/start-developing>
+
+.. toctree::
+   :maxdepth: 1
+   :name: developing_toc
+   :caption: Developing with PJSIP
+
+   Get Started <get-started/guidelines-api>
+   PJSUA2 bindings <get-started/pjsua2-bindings/index>
+   Development guidelines <get-started/guidelines-development>
 
 .. toctree::
    :maxdepth: 1

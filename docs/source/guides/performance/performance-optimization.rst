@@ -148,4 +148,5 @@ configurable from :cpp:any:`pjsua_config::max_calls` (default is 4). When
 increasing the limit, compile time options :c:macro:`PJSUA_MAX_CALLS` and
 :c:macro:`PJ_IOQUEUE_MAX_HANDLES` also needs to be changed accordingly (set the
 later to approximately 3 times :c:macro:`PJSUA_MAX_CALLS`).
-More info can be found `here <https://trac.pjsip.org/repos/wiki/FAQ#pjsua-lib-perf>`__.
+An older answer is in the `FAQ of the retired PJSIP trac wiki
+<https://web.archive.org/web/20241217191228/https://trac.pjsip.org/repos/wiki/FAQ#pjsua-lib-perf>`__, archived by the Internet Archive. It is obsolete.

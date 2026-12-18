@@ -8,7 +8,7 @@ together: the endpoint, the modules, dialogs and INVITE sessions, SDP, the media
 registration and shutdown. It is part of the :doc:`PJSIP Guide </pjsip-guide/index>`.
 
 The sample was added in PJSIP 2.18 (:pr:`5284`). This page describes it as it is in
-pjproject ``master``, after the Zephyr port (:pr:`5406`), which first ships in the release
+pjproject ``master`` as of December 1, 2026, after the Zephyr port (:pr:`5406`), which first ships in the release
 after 2.18. In 2.18 its build settings are named ``EMBUA_`` rather than
 ``CONFIG_EMBUA_``, the server address, user name and password are constants in the source,
 and the self-call test and the jitter buffer, memory and log level settings do not exist.

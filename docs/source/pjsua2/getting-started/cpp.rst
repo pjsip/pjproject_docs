@@ -4,8 +4,8 @@ Getting Started with PJSUA2 in C++
 PJSUA2 is a C++ library, and C++ is the language its API is written in: the other
 languages use the same classes through bindings. This page shows a first PJSUA2 program
 in C++, how to register with a SIP server, how to build an application, and what is
-specific to C++. To build PJSIP, which includes the PJSUA2 library, see :doc:`Get Started
-</get-started/getting>` for your platform.
+specific to C++. To build PJSIP, which includes the PJSUA2 library, see
+:doc:`/get-started/building` for your platform.
 
 .. contents:: Table of Contents
     :depth: 2

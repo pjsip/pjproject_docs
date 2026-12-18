@@ -4,7 +4,7 @@ Getting Started with PJSUA-LIB
 PJSUA-LIB is PJSIP's high-level C API. This page shows a first PJSUA-LIB program, how to
 register with a SIP server, how to build an application, and what to know about the C
 API. It is part of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`. To build PJSIP, which
-includes PJSUA-LIB, see :doc:`Get Started </get-started/getting>` for your platform.
+includes PJSUA-LIB, see :doc:`/get-started/building` for your platform.
 
 .. contents:: Table of Contents
     :depth: 2

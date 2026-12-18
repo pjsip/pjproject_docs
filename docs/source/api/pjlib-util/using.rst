@@ -7,9 +7,9 @@ rules for using it. It applies to applications written directly against PJLIB-UT
 application on PJSUA-LIB or PJSUA2 gets PJLIB-UTIL initialized by them.
 
 PJLIB-UTIL is built with the rest of PJSIP; follow the steps for your target platform in
-the Get Started section, starting from :doc:`/get-started/guidelines-platform`. With the
-GNU build, the library is ``pjlib-util/lib/libpjlib-util-<target>.a``, and it is linked
-before PJLIB. pkg-config (``libpjproject``) gives the flags for all of PJSIP.
+Building PJSIP, starting from :doc:`/get-started/building`. With the GNU build, the
+library is ``pjlib-util/lib/libpjlib-util-<target>.a``, and it is linked before PJLIB.
+pkg-config (``libpjproject``) gives the flags for all of PJSIP.
 
 
 A minimal PJLIB-UTIL program

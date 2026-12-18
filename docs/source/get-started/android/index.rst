@@ -1,5 +1,5 @@
-Android
-*****************************************
+PJSIP on Android
+****************
 
 This section builds PJSIP for Android, and Android SIP applications with it: voice and
 video calls, with TLS and SRTP. An application uses the :doc:`PJSUA2 API

@@ -11,7 +11,7 @@ by using **pjsua** and looping the microphone to the speaker in the conference b
          $ ./pjsua
 
     - for mobile platforms, *pjsua CLI* sample app usually needs to be built manually 
-      (check :any:`get_started_toc` wiki of the platform, e.g: 
+      (check :any:`building_toc` wiki of the platform, e.g: 
       :doc:`/get-started/android/index`,  or :doc:`/get-started/ios/index`, 
       run it on the device and start a telnet session to *pjsua CLI* app running on the device 
       from desktop console, e.g:

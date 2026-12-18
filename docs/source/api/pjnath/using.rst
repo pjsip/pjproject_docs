@@ -7,10 +7,10 @@ rules for using it. It applies to applications written directly against PJNATH; 
 application on PJSUA-LIB or PJSUA2 gets PJNATH initialized by them, and configures NAT
 traversal through their settings instead.
 
-PJNATH is built with the rest of PJSIP; follow the steps for your target platform in the
-Get Started section, starting from :doc:`/get-started/guidelines-platform`. With the GNU
-build, the library is ``pjnath/lib/libpjnath-<target>.a``, linked before PJLIB-UTIL and
-PJLIB. pkg-config (``libpjproject``) gives the flags for all of PJSIP.
+PJNATH is built with the rest of PJSIP; follow the steps for your target platform in
+Building PJSIP, starting from :doc:`/get-started/building`. With the GNU build, the
+library is ``pjnath/lib/libpjnath-<target>.a``, linked before PJLIB-UTIL and PJLIB.
+pkg-config (``libpjproject``) gives the flags for all of PJSIP.
 
 
 A minimal PJNATH program

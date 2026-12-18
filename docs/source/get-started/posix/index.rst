@@ -1,5 +1,5 @@
-Mac/Linux/Unix
-*****************************************
+PJSIP on Linux, macOS and Unix
+******************************
 
 This section builds PJSIP for Linux, macOS and other Unix systems such as FreeBSD, and for
 embedded Linux by cross-compiling. It then shows how to build an application with the

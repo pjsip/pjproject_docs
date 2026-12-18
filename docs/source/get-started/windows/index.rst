@@ -1,5 +1,5 @@
-Windows
-*****************************************
+PJSIP on Windows
+****************
 
 This section builds PJSIP for Windows desktop applications, 32-bit (Win32), x64 and
 ARM64, and shows how to use the libraries in an application, and common issues.

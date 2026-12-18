@@ -3,6 +3,17 @@
   white-space: normal;
 }
 
-table colgroup col {
+/* Columns size to their content, except in a table with the class
+   fixed-widths, which keeps the widths given by :widths:. */
+table:not(.fixed-widths) colgroup col {
   width: auto !important;
+}
+
+table.fixed-widths {
+  width: 100%;
+}
+
+/* The content area is up to 1000px wide (the theme's is 800px). */
+.wy-nav-content {
+  max-width: 1000px;
 }

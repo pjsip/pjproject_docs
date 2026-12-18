@@ -113,6 +113,9 @@ Most readers arrive from a search engine, so titles and URLs matter:
 - Do not copy lists that pjproject can print, such as every `configure` or CMake
   option: say how to list them (`./configure --help`, `cmake -LH -N <build-dir>`) and
   give one example. A copied list goes out of date.
+- trac.pjsip.org is retired; its pages moved to this site. Link a trac page that did
+  not move to its Internet Archive copy (`web.archive.org`), and say in the text that
+  it is obsolete: what the docs link to there is obsolete.
 - Keep the features datasheet complete. When a page covers a feature or an RFC that
   `overview/features.rst` and its pages (`overview/features_*.rst`, and the
   `common/common_*.rst` files they include) do not list, check it in the source and add

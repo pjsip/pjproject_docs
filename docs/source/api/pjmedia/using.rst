@@ -8,13 +8,13 @@ PJSUA2 gets the media endpoint, the conference bridge and the streams created by
 and uses PJMEDIA directly mainly to write its own media ports (see
 :doc:`/guides/audio/custom-audio-stream-port`).
 
-PJMEDIA is built with the rest of PJSIP; follow the steps for your target platform in the
-Get Started section, starting from :doc:`/get-started/guidelines-platform`. With the GNU
-build, the libraries are ``libpjmedia-codec-<target>.a``,
-``libpjmedia-videodev-<target>.a``, ``libpjmedia-audiodev-<target>.a`` and
-``libpjmedia-<target>.a`` in ``pjmedia/lib``, linked in this order, before PJNATH and
-PJLIB-UTIL, then the third-party libraries in ``third_party/lib`` (such as Speex, GSM and
-libsrtp), then PJLIB. pkg-config (``libpjproject``) gives the flags for all of PJSIP.
+PJMEDIA is built with the rest of PJSIP; follow the steps for your target platform in
+Building PJSIP, starting from :doc:`/get-started/building`. With the GNU build, the
+libraries are ``libpjmedia-codec-<target>.a``, ``libpjmedia-videodev-<target>.a``,
+``libpjmedia-audiodev-<target>.a`` and ``libpjmedia-<target>.a`` in ``pjmedia/lib``,
+linked in this order, before PJNATH and PJLIB-UTIL, then the third-party libraries in
+``third_party/lib`` (such as Speex, GSM and libsrtp), then PJLIB. pkg-config
+(``libpjproject``) gives the flags for all of PJSIP.
 
 
 A minimal PJMEDIA program

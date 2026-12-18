@@ -9,9 +9,9 @@ application on PJSUA-LIB or PJSUA2 gets the endpoint, the transports and the mod
 created by them, and uses PJSIP directly mainly to add its own module or to build custom
 messages (see :doc:`/guides/sip/customizing-sip-messages`).
 
-PJSIP is built with the rest of PJSIP; follow the steps for your target platform in the
-Get Started section, starting from :doc:`/get-started/guidelines-platform`. With the GNU
-build, the libraries are ``libpjsip-ua-<target>.a``, ``libpjsip-simple-<target>.a`` and
+PJSIP is built with the rest of PJSIP; follow the steps for your target platform in
+Building PJSIP, starting from :doc:`/get-started/building`. With the GNU build, the
+libraries are ``libpjsip-ua-<target>.a``, ``libpjsip-simple-<target>.a`` and
 ``libpjsip-<target>.a`` in ``pjsip/lib``, linked in this order, before PJMEDIA (which
 PJSIP-UA needs for SDP), PJNATH, PJLIB-UTIL, the third-party libraries and PJLIB.
 pkg-config (``libpjproject``) gives the flags for all of PJSIP.

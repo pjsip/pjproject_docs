@@ -98,7 +98,8 @@ Linking to documentation section
 Links to sections in the menu:
 
 - :any:`overview_toc`
-- :any:`get_started_toc`
+- :any:`building_toc`
+- :any:`developing_toc`
 - :any:`pjsua2_toc`
 - :any:`specific_guides_toc`
 
@@ -126,7 +127,6 @@ Use ``:any:`` or ``:doc:`` to link to a page.
 Sample linking to getting started pages:
 
 - :doc:`/get-started/android/index`
-- :doc:`/get-started/ios/index`
 - :doc:`/get-started/ios/index`
 - :doc:`/get-started/posix/index`
 - :doc:`/get-started/windows/index`
