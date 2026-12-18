@@ -286,7 +286,6 @@ PJSUA2 bindings, whose libraries are shared:
 cd docs/source/pjproject
 ./configure --disable-video --disable-libwebrtc CFLAGS=-fPIC
 make clean
-make dep
 make
 ```
 

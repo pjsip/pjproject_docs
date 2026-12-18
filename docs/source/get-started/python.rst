@@ -42,7 +42,7 @@ Requirements
 - PJSIP built for the platform (see :doc:`/get-started/guidelines-platform`). With GNU
   make, build it with ``-fPIC``: ``./configure CFLAGS=-fPIC``, or
   ``export CFLAGS += -fPIC`` in ``user.mak``; after changing it, rebuild from clean
-  (``make clean``, then ``make dep`` and ``make``). CMake builds position-independent
+  (``make clean``, then ``make``). CMake builds position-independent
   code by itself when a binding is enabled. On Windows, use MinGW-w64 (see
   :doc:`/get-started/windows/mingw`); some video features, such as the DirectShow
   renderer, may not work there.

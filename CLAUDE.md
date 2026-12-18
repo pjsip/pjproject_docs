@@ -128,9 +128,10 @@ Most readers arrive from a search engine, so titles and URLs matter:
 
 ## Example programs
 
-Use snippets. A complete program must keep building as pjproject changes, so a guide
-has one only on its Getting Started pages, where it shows the structure of an
-application: create, initialize, create transports, start, add accounts, run, destroy.
+Use snippets. A complete program must keep building as pjproject changes, so there is
+one only on the Getting Started pages (the language pages in "Developing with PJSIP",
+`get-started/c`, `cpp`, `python`, `java-kotlin` and `csharp`, and the PJSIP Guide's),
+where it shows the structure of an application: create, initialize, create transports, start, add accounts, run, destroy.
 Every other page uses snippets and says where each goes in that structure: in the
 settings before `pjsua_init()`, in a callback, after `pjsua_start()`, and so on (for
 PJSUA-LIB, a step of the life cycle in `pjsua-lib/initialization`, label

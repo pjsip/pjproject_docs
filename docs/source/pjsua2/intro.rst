@@ -44,7 +44,7 @@ The guide goes from a first program to each part of the API:
   :doc:`presence and messaging <using/presence>`, :doc:`network and security
   <using/network-security>`, and :doc:`logging <using/logging>`.
 
-The examples are in C++; the getting started page of each language shows how the same
+The examples are in C++; :ref:`each language's page <by_language>` shows how the same
 code looks in it. The reference of every class is in the :doc:`PJSUA2 API reference
 </api/pjsua2/index>`, and ready-to-run applications are in :doc:`/api/pjsua2/samples`.
 This guide follows PJSIP's current source; a feature added in a recent release says

@@ -36,11 +36,11 @@ merges and deletions are agreed with the maintainer before any change.
 | Section | Status |
 |---|---|
 | Overview | kept as it was; caption shortened to "Overview" |
-| Get Started | done: Getting PJSIP; Target and build platforms; the targets (Android, iOS, Mac/Linux/Unix, Windows, Zephyr RTOS), each to state its build platforms; Build systems (GNU, CMake, Visual Studio); Start developing (Which API to use, PJSUA2 bindings, Development guidelines). Mac/Linux/Unix stays one target for now |
+| Get Started | done, split into two menu groups (2026-12-18). Building PJSIP: Get Started (`get-started/building`, with Getting PJSIP and Target and build platforms under it), the targets (Android, iOS, Linux, macOS and Unix, Windows, Zephyr RTOS; page titles "PJSIP on ..."), Build systems (GNU, CMake, Visual Studio). Developing with PJSIP: Get Started (`guidelines-api`, "Choosing a PJSIP API and Programming Language", with a table by language), one page per language with its first program and, for the bindings, the binding's build (`get-started/c`, `cpp`, `python`, `java-kotlin`, `csharp`, and `swift-objc`, a placeholder), Development guidelines. The PJSUA-LIB and PJSUA2 Guides no longer have Getting started entries; their introductions link to the language pages |
 | Guides | done: replaces most of "Specific Guides", nine subsections, hyphenated file names; Porting (`guides/porting/`: Porting PJLIB, and Audio, video and codecs) added in the content phase, after Performance |
-| PJSUA-LIB Guide | done (placeholders): after Get Started. PJSUA-LIB is Teluu's main API, the flagship and reference API. Chapters mirror the PJSUA2 Guide: Introduction, Getting started (simple_pjsua.c), Concepts, Initialization and transports, Accounts, Calls, Media (incl. video), Presence and messaging, Network and security, Logging |
+| PJSUA-LIB Guide | done (placeholders): after Get Started. PJSUA-LIB is Teluu's main API, the flagship and reference API. Chapters mirror the PJSUA2 Guide: Introduction, Getting started (simple_pjsua.c; moved to `get-started/c`, 2026-12-18), Concepts, Initialization and transports, Accounts, Calls, Media (incl. video), Presence and messaging, Network and security, Logging |
 | PJSIP Guide | done (placeholders): after the PJSUA2 Guide; for embedded targets such as Zephyr, an advanced audience. Introduction, and Getting started with `embedded_ua.c`; then pointers to the API reference |
-| PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language, Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
+| PJSUA2 Guide | done: about programming with PJSUA2 only (building is in Get Started); Getting started per language (moved to Developing with PJSIP, 2026-12-18), Concepts, chapters, Calls, Media, Network and security subsections; placeholders for the new pages |
 | Troubleshooting | done: its own section after Guides: Logging and diagnostics; Audio problems and Video problems (symptoms, then a Checks subsection); Network problems (ICE negotiation failure, Blocked networks). Descriptive titles, hyphenated file names |
 | Reference | first step of the content phase, structure and content together (other pages link to it). Starting proposal: caption "Reference"; PJSUA-LIB first; one page per library (merge the `ref` pages); samples on one page; pjsua page with the CLI manual under it (`samples/pjsua-cli-manual`); descriptive titles. The CLI manual is the last page in `specific-guides/` |
 | Contributing | done: Coding style, Writing the docs (the writing guide, moved in). How to submit changes to pjproject and run its tests belongs in pjproject, not here; it is out of scope for now. Note: pjproject's PR template asks contributors to read a CONTRIBUTING document that does not exist |
@@ -191,7 +191,8 @@ Header comments found in batch 5:
 Decided 2026-12-16: a complete program must keep building as pjproject changes, and a
 reader needs only the structure of an application (initialization, start, accounts,
 shutdown) and where each snippet goes in it. So the guides have complete programs only
-on their Getting Started pages; every other page uses snippets that say where they go,
+on their Getting Started pages (since 2026-12-18 the language pages in Developing with
+PJSIP, and the PJSIP Guide's); every other page uses snippets that say where they go,
 and the text says what a program's output would show. The rule is in `CLAUDE.md`,
 "Example programs". The PJSUA-LIB life cycle section has the label
 `pjsua_lib_life_cycle` for the snippets to point to.
@@ -209,13 +210,16 @@ they are for now (the maintainer chose not to convert them yet):
 
 ## Next
 
-In this order (state as of 2026-12-16):
+In this order (state as of 2026-12-18):
 
-1. Done 2026-12-17: the Java and C# binding pages (`get-started/pjsua2-bindings/`).
-2. To propose to the maintainer (not approved yet): make `get-started/posix/build_gnu`
+1. Done 2026-12-17: the Java and C# binding pages. Done 2026-12-18: Get Started split
+   into Building PJSIP and Developing with PJSIP, with one page per language (the
+   binding pages merged into them; see "Phase 2").
+2. To write: the Swift and Objective-C page (`get-started/swift-objc`, a placeholder).
+3. To propose to the maintainer (not approved yet): make `get-started/posix/build_gnu`
    and `windows/build_vs` link to `build-systems/gnu` and `build-systems/visual-studio`
    instead of repeating them (see "Also for the content phase" below).
-3. The known broken references, the pjproject pull request (delete the submodule's
+4. The known broken references, the pjproject pull request (delete the submodule's
    `PR.md` first), and phase 4.
 
 The CMake pages (`get-started/cmake/`) stay as they are on `master`, including the
