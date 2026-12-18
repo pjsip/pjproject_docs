@@ -1,5 +1,5 @@
-CMake
-*****************************************
+Building PJSIP with CMake
+*************************
 
 PJSIP can be built with CMake 3.28 or newer, as an alternative to the GNU
 build (``./configure && make``) and the Visual Studio solution. The CMake

@@ -10,7 +10,7 @@ libraries.
    :caption: Table of Contents
 
    Building PJSIP <build_instructions>
-   using
+   Using PJSIP in an application <using>
 
 
 Build platforms

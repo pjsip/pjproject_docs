@@ -205,7 +205,7 @@ they are for now (the maintainer chose not to convert them yet):
   `nat-traversal`, `tls-srtp`, `network-changes`, `logging`.
 - The lower layers' `api/*/using` pages (PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA, PJSIP),
   each the only worked example of its library.
-- `get-started/posix/using` and `get-started/cmake/using`, whose programs test the build,
+- `get-started/posix/using` and `get-started/build-systems/cmake/using`, whose programs test the build,
   and `guides/internals/threads-init-shutdown` and `guides/video/video-best-practices`.
 
 ## Next

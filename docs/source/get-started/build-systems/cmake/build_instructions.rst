@@ -1,5 +1,5 @@
-Build Instructions with CMake
-=======================================================================================
+CMake Build Instructions and Options for PJSIP
+==============================================
 
 .. contents:: Table of Contents
     :depth: 2
