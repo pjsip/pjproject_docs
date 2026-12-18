@@ -230,8 +230,38 @@ In this order (state as of 2026-12-18):
    the references) and removed, redirected to its sections; the XCFramework page is under
    it. The 2.13 `--help` copy, `make dep`, the `pkgconfig.py` output and the outdated
    host lists went with them.
-   To propose next: the same for Android, iOS and Windows (their `build_gnu`,
-   `build_cmake` and `build_vs` pages into the target's `build_instructions`).
+   Android and iOS keep their GNU and CMake pages (maintainer, 2026-12-18): unlike the
+   Unix ones, they are specific to the target, and merging would cost URLs and titles.
+   Done 2026-12-18 instead: what applies to both builds moved out of the GNU page into
+   the target's `build_instructions`, the pages were retitled ("Building PJSIP for
+   Android with the GNU Build (configure-android)", the same for iOS with
+   configure-iphone; short menu entries), and wrong or outdated text was fixed.
+   - Android, tested on Linux with NDK r28c, OpenSSL 3.4.1 and Oboe 1.9.3 (both builds,
+     arm64-v8a): the copy of third party libraries moved to `android/build_instructions`
+     (label `android_copy_3rd_party_libs`); OpenSSL, built static as `requirements`
+     says, needs no copy (the old `cp $OPENSSL_DIR/lib/*.so` failed); `--with-ssl`;
+     `make` without `make dep`; 16 KB pages need nothing with NDK r28 (checked: 0x4000
+     alignment), flags only with r27 (:pr:`4068` only changed the old `android_sample`).
+   - iOS, not run (no Mac): TLS and video moved, text unchanged, to
+     `ios/build_instructions` (labels `ios_openssl`, `videotoolbox`, new `ios_video`);
+     the GNU page keeps its `configure-iphone` steps for them (new label `ios_gnu_tls`).
+     Removed: the home-made XCFramework (`lipo`, armv7), Bitcode (deprecated in Xcode
+     14), the libyuv notes for 2.5.1 and 2.5.5, `make dep`. Facts checked in the source:
+     VideoToolbox is off with the GNU build unless `config_site.h` sets it, on with CMake.
+   To do on a Mac (left as it was, unverified):
+   - Write `ios/using` ("Using PJSIP in an iOS Application"), from the GNU page's "Using
+     PJSIP in your application" and the CMake page's "Running the sample application":
+     running ipjsua, the Xcode project setup, permissions, `PJ_AUTOCONF=1`, the Swift
+     bridging header (or move it to `swift-objc`). Move video capture orientation there
+     from `ios/build_instructions`.
+   - Requirements: whether Command Line Tools are enough (the CMake page says they are
+     not), and the old download link.
+   - TLS: OpenSSL 1.1.x with `iPhoneOS11.3.sdk`, the `/Users/teluu` path, the OpenSSL wiki
+     link, the configure output with `aconfigure: WARNING`, the Xcode 3 steps ("Group &
+     Files"); whether the GNU build picks the Network framework by itself; "experimental".
+   - "Supporting multiple architectures (e.g. armv7, arm64)", `IPHONESDK`, the simulator
+     commands, the OpenH264 example (`/Users/me/opt`).
+   - Run every command of `ios/build_gnu` and `ios/build_cmake`.
    Left for a session on Windows (maintainer, 2026-12-18), approved as follows:
    `get-started/windows/build_vs`, the same way, linking to `build-systems/visual-studio`.
    - Title: "Building PJSIP for Windows with Visual Studio" (URL kept; the menu entry
@@ -253,9 +283,10 @@ In this order (state as of 2026-12-18):
      (use https://www.qt.io/).
    - Build and test each step on Windows; check every fact against `build/vs` and
      `pjsip-apps/build`.
-   - Since this was agreed, Linux and macOS moved to one build page per target (above).
-     Before writing, propose to the maintainer whether `windows/build_vs` and
-     `windows/build_cmake` should likewise merge into `windows/build_instructions`.
+   - Since this was agreed, Android and iOS kept their pages, with what applies to both
+     builds moved to the target's `build_instructions` (above). Before writing, propose
+     to the maintainer whether to do the same for `windows/build_vs` and
+     `windows/build_cmake`.
 4. The known broken references, the pjproject pull request (delete the submodule's
    `PR.md` first), and phase 4.
 

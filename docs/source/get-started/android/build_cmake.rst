@@ -205,20 +205,8 @@ removed. Keep your application's own sources in another package, or in a subpack
 
 Copy third party native libraries
 -----------------------------------------------------
-As with :doc:`build_gnu`, third party libraries that are shared libraries must be packaged with the
-application. Follow :ref:`android_copy_3rd_party_libs`; with the setup in :doc:`requirements`:
-
-* **Oboe**: copy ``liboboe.so``, which the Oboe AAR has as a shared library only.
-* **OpenSSL**: nothing to copy, as it was built as static libraries.
-* **libc++_shared.so**: nothing to copy, CMake has done it.
-
-To check what ``libpjsua2.so`` needs, run the NDK's ``llvm-readelf``; every library listed that is
-not part of Android has to be in ``jniLibs/<ARCH>``:
-
-.. code-block:: shell
-
-   $ $ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/*/bin/llvm-readelf -d \
-         build-android/pjsip-apps/src/swig/libpjsua2.so | grep NEEDED
+Copy the third party libraries that are shared libraries to the application, as described in
+:ref:`android_copy_3rd_party_libs`.
 
 
 .. _android_cmake_gradle:

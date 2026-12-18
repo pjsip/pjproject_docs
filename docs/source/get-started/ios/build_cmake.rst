@@ -2,7 +2,8 @@ Building PJSIP for iOS with CMake
 =================================
 
 This page builds PJSIP for iOS and the iOS simulator with CMake. The result is the same as
-:doc:`build_gnu`, and the sample applications use it the same way.
+:doc:`build_gnu`, and the sample applications use it the same way. TLS and video, which apply to
+both builds, are described in :doc:`build_instructions`.
 
 .. note::
 
@@ -143,7 +144,8 @@ It does not support DTLS-SRTP. Or use OpenSSL built for iOS, as described in :re
    $ cmake -B build-ios ... -DPJLIB_WITH_SSL=openssl -DOPENSSL_ROOT_DIR=/path/to/openssl-ios
 
 ``-DPJLIB_WITH_SSL=openssl`` makes configure fail if OpenSSL cannot be used, rather than building
-without TLS. As with :doc:`build_gnu`, add ``libssl.a`` and ``libcrypto.a`` to the application.
+without TLS. Then add ``libssl.a`` and ``libcrypto.a`` to the application, as described in
+:ref:`ios_openssl`.
 
 Other libraries
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

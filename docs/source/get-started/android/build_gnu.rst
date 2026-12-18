@@ -1,10 +1,10 @@
-Build with GNU tools (configure-android)
-=========================================
+Building PJSIP for Android with the GNU Build (configure-android)
+=================================================================
 
 In this section, we will configure and build PJSIP as a native library for Android, and
 :doc:`PJSUA2 API </api/pjsua2/index>` Java/JNI interface that can be used by Android Java and
 Kotlin applications, using ``./configure-android`` and ``make``. See :doc:`build_cmake` for
-the CMake alternative.
+the CMake alternative, and :doc:`/get-started/build-systems/gnu` for the GNU build in general.
 
 
 .. contents:: Configuration and build steps:
@@ -39,7 +39,7 @@ page, run the configure commands below, replacing the Android NDK path with the 
 
    $ cd /path/to/pjproject
    $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.0.12916984
-   $ ./configure-android -with-ssl=$OPENSSL_DIR --with-oboe=$OBOE_DIR
+   $ ./configure-android --with-ssl=$OPENSSL_DIR --with-oboe=$OBOE_DIR
 
 Using the default setting will build NDK's default target architecture (currently **arm64-v8a**). See next
 section for building other targets.
@@ -116,13 +116,14 @@ Supporting 16 KB page sizes (Android 15)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 As described in `Android official doc <https://developer.android.com/guide/practices/page-sizes>`__,
 Android from version 15 onwards supports devices that are configured to use a page size of 16 KB
-(16 KB devices).
+(16 KB devices). This applies to the 64-bit architectures only.
 
-In order for PJSIP to support flexible page sizes (both 4 and 16 KB), you need to use NDK r27 or later and apply https://github.com/pjsip/pjproject/pull/4068. Alternatively, you can manually specify the build flags to the configure script:
+With NDK r28 or later, nothing is needed: the NDK builds for 16 KB pages by default. With NDK r27,
+specify the build flags to the configure script:
 
 .. code-block:: shell
 
-    CFLAGS="-D__BIONIC_NO_PAGE_SIZE_MACRO" LDFLAGS="-Wl,-z,max-page-size=16384" ./configure-android
+    CFLAGS="-D__BIONIC_NO_PAGE_SIZE_MACRO" LDFLAGS="-Wl,-z,max-page-size=16384" ./configure-android ...
 
 
 Verifying configuration
@@ -154,7 +155,7 @@ Now we can build PJSIP with:
 
 .. code-block:: shell
 
-   $ make dep && make clean && make
+   $ make
 
 
 
@@ -186,49 +187,16 @@ This produces the following artefacts:
     ├── jniLibs/<ARCH>
     │   ├── libpjsua2.so
     │   └── libc++_shared.so
-    ├── java/org/pjsip/pjsua2
-    │   └── *.java
+    ├── java/org/pjsip
+    │   ├── pjsua2/*.java
+    │   ├── PjCamera*.java
+    │   └── PjAudioDevInfo.java (with Oboe)
 
-
-.. _android_copy_3rd_party_libs:
 
 Copy third party native libraries
 -----------------------------------------------------
-You need to manually copy third party native libraries that are used by PJSIP to **jniLibs/$ARCH** 
-directory of the Android application so that they are packaged with the application. So far we have added OpenSSL and Oboe
-as our dependencies, so we will copy them. Follow the steps below.
-
-1. Go to the directory of your Android application (the directory that has
-   ``build.gradle`` file and that needs the native libs), for example :source:`pjsip-apps/src/swig/java/android/pjsua2/`.
-2. Set the arch which you want to copy.
-
-   .. code-block:: shell
-
-      # Replace ARCH with arm64-v8a, x86_64, or whatever arch
-      $ export ARCH=arm64-v8a
-      $ cd src/main/jniLibs/$ARCH
-
-3. Copy OpenSSL libs:
-
-   .. code-block:: shell
-
-      $ cp -v $OPENSSL_DIR/lib/*.so .
-      '/home/whoever/Android/openssl-3.4.0/lib/libcrypto.so' -> './libcrypto.so'
-      '/home/whoever/Android/openssl-3.4.0/lib/libssl.so' -> './libssl.so'
-
-4. Copy Oboe libs:
-
-   .. code-block:: shell
-
-      $ cp -v $OBOE_DIR/prefab/modules/oboe/libs/android.$ARCH/*.so .
-      '/home/whoever/Android/oboe-1.9....oid.arm64-v8a/liboboe.so' -> './liboboe.so'
-
-5. Check the libraries to be packaged:
-
-   .. code-block:: shell
-
-      $ ls
-      libcrypto.so  libc++_shared.so  liboboe.so  libpjsua2.so  libssl.so
+Copy the third party libraries that are shared libraries to the application, as described in
+:ref:`android_copy_3rd_party_libs`.
 
 
 What's next

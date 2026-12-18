@@ -395,7 +395,7 @@ distributions still ship 2.28 (e.g. Ubuntu 24.04).
 See also the platform-specific OpenSSL install pages:
 
 - :any:`windows_openssl` (Windows)
-- :any:`ios_openssl` (iOS / iPhone)
+- :ref:`OpenSSL <ios_openssl>` (iOS / iPhone)
 - :any:`android_openssl` (Android)
 
 For building Mbed TLS and PJSIP with it, see :ref:`guide_mbedtls`.
