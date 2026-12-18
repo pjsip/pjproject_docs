@@ -210,7 +210,20 @@ they are for now (the maintainer chose not to convert them yet):
 
 ## Next
 
-In this order (state as of 2026-12-18):
+State as of 2026-12-18, everything committed and pushed on `docs-overhaul`. Where to
+pick up, by machine:
+
+- **Mac:** item 2 (the Swift and Objective-C page) and the iOS to-do list in item 3,
+  including the new `ios/using` page. Run `setup` first and check that it reports
+  Doxygen 1.9.8 ("Windows setup", last point).
+- **Windows:** `windows/build_vs`, as approved in item 3; propose the
+  `build_vs`/`build_cmake` question first.
+- **Any machine:** item 4.
+
+Each session reads `CLAUDE.md` first: proposals before changes, and the maintainer's
+"go" before starting each one.
+
+In this order:
 
 1. Done 2026-12-17: the Java and C# binding pages. Done 2026-12-18: Get Started split
    into Building PJSIP and Developing with PJSIP, with one page per language (the
@@ -242,6 +255,17 @@ In this order (state as of 2026-12-18):
      says, needs no copy (the old `cp $OPENSSL_DIR/lib/*.so` failed); `--with-ssl`;
      `make` without `make dep`; 16 KB pages need nothing with NDK r28 (checked: 0x4000
      alignment), flags only with r27 (:pr:`4068` only changed the old `android_sample`).
+     `requirements` now builds OpenSSL for API 23, the level `configure-android` and
+     CMake default to (it said 29); both builds then need no symbol missing at API 23
+     (checked with `llvm-nm`; only weak ones: `getentropy` and two MediaCodec functions
+     of API 28).
+   - To test Android on Linux without Android Studio: the NDK zip
+     (`https://dl.google.com/android/repository/android-ndk-r28c-linux.zip`), the Oboe
+     AAR from Google's Maven (`com/google/oboe/oboe/1.9.3/oboe-1.9.3.aar`, unzipped),
+     OpenSSL built as `requirements` says, SWIG and a JDK from the distribution. Build in
+     a `git worktree` of the submodule outside the repository, one per build system, so
+     that the submodule's own build is kept; remove the worktrees afterwards. The sample
+     applications need the Android SDK and Gradle and were not built.
    - iOS, not run (no Mac): TLS and video moved, text unchanged, to
      `ios/build_instructions` (labels `ios_openssl`, `videotoolbox`, new `ios_video`);
      the GNU page keeps its `configure-iphone` steps for them (new label `ios_gnu_tls`).
@@ -344,9 +368,8 @@ Also for the content phase:
   `overview/license_pjsip`) and "All Samples" (`api/samples`, `samples/index`). The
   target sections' "Build with CMake" and "Build Instructions" pages were retitled
   ("Building PJSIP for iOS with CMake").
-- `get-started/android/build_gnu` and `ios/build_gnu` ("Build with GNU tools
-  (configure-android)", "(configure-iphone)") may repeat `build-systems/gnu` as
-  `posix/build_gnu` did, and their titles are not unique: see "Next", item 3.
+- Done 2026-12-18: `get-started/android/build_gnu` and `ios/build_gnu` were retitled;
+  they do not repeat `build-systems/gnu` (see "Next", item 3).
 - `get-started/android/sip-client-overview` says little beyond the section's index page
   (its "Task outline" points to the menu and a Next button). Candidate to merge into the
   index.
