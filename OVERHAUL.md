@@ -215,7 +215,12 @@ In this order (state as of 2026-12-18):
 1. Done 2026-12-17: the Java and C# binding pages. Done 2026-12-18: Get Started split
    into Building PJSIP and Developing with PJSIP, with one page per language (the
    binding pages merged into them; see "Phase 2").
-2. To write: the Swift and Objective-C page (`get-started/swift-objc`, a placeholder).
+2. Left for a session on a Mac (maintainer, 2026-12-18): the Swift and Objective-C page
+   (`get-started/swift-objc`, a placeholder with the outline), whose program has to be
+   built and run with Swift and the XCFramework. Material: `pjsip-apps/src/pjsua/ios-swift`
+   (SwiftUI on PJSUA-LIB), `pjsip-apps/src/pjsua2/ios-swift-pjsua2`, and
+   `build/apple/tests/tier2/Sources/App/main.swift` (a command-line Swift program on the
+   framework, which the framework tests run on macOS).
 3. To propose to the maintainer (not approved yet): make `get-started/posix/build_gnu`
    and `windows/build_vs` link to `build-systems/gnu` and `build-systems/visual-studio`
    instead of repeating them (see "Also for the content phase" below).
