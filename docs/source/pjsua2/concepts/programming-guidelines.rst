@@ -16,7 +16,7 @@ Callbacks
 The endpoint, accounts, calls and buddies report their events through virtual methods,
 named ``on...()``. To receive an event, the application subclasses the class and
 overrides the method, as ``MyAccount`` and ``MyCall`` do in
-:doc:`/pjsua2/getting-started/index`: for example
+:doc:`/get-started/cpp`: for example
 :cpp:any:`pj::Account::onIncomingCall()`, :cpp:any:`pj::Call::onCallState()` or
 :cpp:any:`pj::Buddy::onBuddyState()`. Each callback gets a parameter object, such as
 :cpp:any:`pj::OnCallStateParam`, with the details of the event.
@@ -91,7 +91,7 @@ did not create. For them:
   called :cpp:any:`pj::Endpoint::libCreate()`, and it must call
   :cpp:any:`pj::Endpoint::libHandleEvents()` for the callbacks to run.
 
-:doc:`/pjsua2/getting-started/python` does both.
+:doc:`/get-started/python` does both.
 
 A thread that the application creates itself, or that a language runtime creates, must
 be registered with :cpp:any:`pj::Endpoint::libRegisterThread()` before it calls PJSUA2.
@@ -123,7 +123,7 @@ the library needs:
   transaction completes; destroying the library before deleting the accounts makes this
   safe. See :doc:`/pjsua2/using/endpoint`.
 
-The programs in :doc:`/pjsua2/getting-started/index` follow this order.
+The first programs on :ref:`each language's page <by_language>` follow this order.
 
 
 .. _gc_problems:
@@ -149,8 +149,9 @@ account, ``acc``, go out of scope is not enough; delete it:
 
 The opposite problem also exists: the garbage collector may delete an object that the
 library still uses, such as a call that the application answered and then forgot. Keep
-a reference to every PJSUA2 object until it is deleted, as the programs in
-:doc:`/pjsua2/getting-started/index` keep their calls in a list.
+a reference to every PJSUA2 object until it is deleted, as the first programs in
+:doc:`Python </get-started/python>`, :doc:`Java and Kotlin </get-started/java-kotlin>`
+and :doc:`C# </get-started/csharp>` keep their calls in a list.
 
 Python deletes an object when its last reference goes away, so ``del`` deletes it at
 once if nothing else refers to it.

@@ -6,7 +6,7 @@ goes wrong, and which a bug report needs. This page explains how a PJSUA-LIB app
 sets the log's detail, sends it to a file or to its own code, and adds its own lines, in
 C. It is part of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`, and applies to the
 current PJSIP release. Its snippets go into an application built as in
-:doc:`getting-started`; each says where in :ref:`the life cycle <pjsua_lib_life_cycle>`
+:doc:`/get-started/c`; each says where in :ref:`the life cycle <pjsua_lib_life_cycle>`
 it belongs.
 
 .. contents:: Table of Contents

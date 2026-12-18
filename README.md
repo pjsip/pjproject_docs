@@ -268,7 +268,7 @@ python tools/docs.py sync-status
 
 ## Testing the example programs
 
-The Getting Started pages of the guides show complete programs, built and run as
+The Getting Started pages show complete programs, built and run as
 shown here; the other pages use snippets, which must compile. Both need a C and C++
 compiler, Make, and the OpenSSL headers (for TLS and SRTP). On Debian and Ubuntu:
 
@@ -277,7 +277,7 @@ sudo apt install build-essential libssl-dev
 ```
 
 The PJSUA2 bindings also need SWIG and the language's toolchain (a JDK, .NET, or
-the Python headers); the Get Started pages for the bindings list them.
+the Python headers); the language pages in Developing with PJSIP list them.
 
 Build pjproject in the submodule, which `setup` keeps at the pin. `-fPIC` is for the
 PJSUA2 bindings, whose libraries are shared:
@@ -285,8 +285,14 @@ PJSUA2 bindings, whose libraries are shared:
 ```sh
 cd docs/source/pjproject
 ./configure --disable-video --disable-libwebrtc CFLAGS=-fPIC
+make clean
+make dep
 make
 ```
+
+`make clean` matters when the tree was built before with other flags: `make` does not
+rebuild what is up to date, so a library built without `-fPIC` would stay, and the
+bindings would fail to link.
 
 `configure` enables TLS and SRTP when it finds OpenSSL ("OpenSSL library found,
 SSL support enabled"). The build's files are ignored by Git, and Doxygen and Sphinx
@@ -297,7 +303,7 @@ submodule.
 To extract a page's code blocks into files, one per block:
 
 ```sh
-python tools/docs.py extract pjsua-lib/getting-started /tmp/ex --lang c
+python tools/docs.py extract get-started/c /tmp/ex --lang c
 ```
 
 Build a C or C++ one with `tools/examples.mk`, and run it:

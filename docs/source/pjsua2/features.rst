@@ -102,7 +102,7 @@ Application support
 -------------------
 
 - One API in C++, Python, Java, Kotlin and C#, generated from the C++ headers with SWIG
-  (:doc:`getting-started/index`).
+  (:ref:`by_language`).
 - Saving and loading the configuration of the endpoint and accounts as JSON
   (:doc:`concepts/programming-guidelines`).
 - Logging to the console, a file or the application (:doc:`using/logging`).

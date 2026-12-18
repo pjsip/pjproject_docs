@@ -368,7 +368,7 @@ a second later:
        return (status == PJ_SUCCESS) ? 0 : 1;
    }
 
-It is built like the program in :doc:`/pjsua-lib/getting-started`, and uses port 50060
+It is built like the program in :doc:`/get-started/c`, and uses port 50060
 for the same reason. Its output:
 
 .. code-block:: text

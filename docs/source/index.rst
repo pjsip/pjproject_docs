@@ -36,7 +36,12 @@ PJSIP Project Online Documentation
    :caption: Developing with PJSIP
 
    Get Started <get-started/guidelines-api>
-   PJSUA2 bindings <get-started/pjsua2-bindings/index>
+   C <get-started/c>
+   C++ <get-started/cpp>
+   Python <get-started/python>
+   Java and Kotlin <get-started/java-kotlin>
+   C# <get-started/csharp>
+   Swift and Objective-C <get-started/swift-objc>
    Development guidelines <get-started/guidelines-development>
 
 .. toctree::
@@ -46,7 +51,6 @@ PJSIP Project Online Documentation
 
    Introduction <pjsua-lib/intro>
    Features <pjsua-lib/features>
-   Getting started <pjsua-lib/getting-started>
    Concepts <pjsua-lib/concepts/index>
    Initialization and transports <pjsua-lib/initialization>
    Accounts and registration <pjsua-lib/accounts>
@@ -63,7 +67,6 @@ PJSIP Project Online Documentation
 
    Introduction <pjsua2/intro>
    Features <pjsua2/features>
-   Getting started <pjsua2/getting-started/index>
    Concepts <pjsua2/concepts/index>
    Endpoint and transports <pjsua2/using/endpoint>
    Accounts and registration <pjsua2/using/account>

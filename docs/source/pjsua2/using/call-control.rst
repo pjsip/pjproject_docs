@@ -3,10 +3,10 @@ PJSUA2 Call Control: Hold, Transfer and DTMF
 
 This page explains how a PJSUA2 application controls a call while it runs: putting it on
 hold and resuming it, sending and receiving DTMF, transferring it, following redirection,
-and sending re-INVITE, UPDATE and other requests, in C++; the other languages use the
-same classes (see :doc:`/pjsua2/getting-started/index`). It builds on
-:doc:`call`, and applies to the current PJSIP release; a feature added recently says
-which release added it.
+and sending re-INVITE, UPDATE and other requests, in C++; the other languages use the same
+classes (see :ref:`each language's page <by_language>`). It builds on :doc:`call`, and
+applies to the current PJSIP release; a feature added recently says which release added
+it.
 
 .. contents:: Table of Contents
     :depth: 2

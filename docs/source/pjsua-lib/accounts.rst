@@ -92,7 +92,7 @@ so: :cpp:any:`pjsua_acc_add_local()` adds an account for a transport, whose ID U
 transport's address, such as ``<sip:192.168.1.19:5060>``, with a ``transport``
 parameter for TCP and TLS, and which sends its requests through that transport. Its
 priority is one lower than the default, so an account with the same settings is
-preferred for incoming requests. :doc:`getting-started` uses one.
+preferred for incoming requests. :doc:`/get-started/c` uses one.
 
 :cpp:any:`pjsua_acc_get_info()` returns the account's state as a
 :cpp:any:`pjsua_acc_info`: its ID, URI, whether it is the default account, and its
@@ -124,7 +124,7 @@ The account registers as soon as it is added, unless
 in :cpp:any:`pjsua_callback::on_reg_state2`: the response's status code and reason phrase
 in ``info->cbparam->code`` and ``info->cbparam->reason``, or an error in
 ``info->cbparam->status``, and in ``info->renew`` whether it was a registration or an
-unregistration. :doc:`getting-started` shows such a callback. :cpp:any:`pjsua_acc_info`
+unregistration. :doc:`/get-started/c` shows such a callback. :cpp:any:`pjsua_acc_info`
 has the registration's state: ``has_registration``, ``status``, ``status_text`` and
 ``expires``. To register over TCP or TLS, add the ``transport`` parameter to the
 registrar's URI (``sip:example.com;transport=tcp``), with a transport of that type

@@ -75,7 +75,7 @@ whatever was created when a step fails:
        return status;
    }
 
-:doc:`getting-started` has a complete program, and
+:doc:`/get-started/c` has a complete program, and
 :doc:`concepts/programming-guidelines` explains error handling.
 
 To run PJSUA-LIB again in the same process, call :cpp:any:`pjsua_create()` again after

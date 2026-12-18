@@ -6,7 +6,7 @@ its IP address changes, and the registrations, connections and calls of a PJSUA-
 application stop working until the library is told. This page explains how, in C. It is
 part of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`, applies to the current PJSIP
 release, and gives the release that added a recent feature. Its snippets go into an
-application built as in :doc:`/pjsua-lib/getting-started`; each says where in :ref:`the
+application built as in :doc:`/get-started/c`; each says where in :ref:`the
 life cycle <pjsua_lib_life_cycle>` it belongs. For the details, mobile
 tuning and how each platform reports a change, see
 :doc:`/guides/network/ip-address-change`.

@@ -2,9 +2,9 @@ Getting Started with PJSUA2 in Python
 =====================================
 
 PJSUA2's Python module, ``pjsua2``, is generated with SWIG from the C++ API, so a Python
-application uses the same classes, methods and fields as the C++ one. This page links to
-the instructions for building the module, and shows a first PJSUA2 program in Python, how
-to register with a SIP server, and what is specific to Python.
+application uses the same classes, methods and fields as the C++ one. This page builds the
+module, and shows a first PJSUA2 program in Python, how to register with a SIP server,
+and what is specific to Python.
 
 .. contents:: Table of Contents
     :depth: 2
@@ -13,7 +13,90 @@ to register with a SIP server, and what is specific to Python.
 Building the Python module
 --------------------------
 
-To build and install the ``pjsua2`` module, see :doc:`/get-started/pjsua2-bindings/python`.
+This section builds the ``pjsua2`` module with SWIG, with GNU make or CMake, on Linux,
+macOS, or Windows with MinGW-w64. The module has two parts: ``pjsua2.py``, which SWIG
+generates from the C++ API, and the extension module ``_pjsua2`` that it imports, which
+holds PJSIP.
+
+
+Requirements
+~~~~~~~~~~~~
+
+- SWIG and the Python development files. On Debian and Ubuntu:
+
+  .. code-block:: shell
+
+     sudo apt-get install swig python3-dev
+
+  On Windows, in MinGW-w64 with MSYS2:
+
+  .. code-block:: shell
+
+     pacman -S swig python python-setuptools
+
+  .. note::
+     Make sure there is no other Python installation, to avoid conflicts.
+
+  For other platforms, see https://www.swig.org/download.html.
+
+- PJSIP built for the platform (see :doc:`/get-started/guidelines-platform`). With GNU
+  make, build it with ``-fPIC``: ``./configure CFLAGS=-fPIC``, or
+  ``export CFLAGS += -fPIC`` in ``user.mak``; after changing it, rebuild from clean
+  (``make clean``, then ``make dep`` and ``make``). CMake builds position-independent
+  code by itself when a binding is enabled. On Windows, use MinGW-w64 (see
+  :doc:`/get-started/windows/mingw`); some video features, such as the DirectShow
+  renderer, may not work there.
+
+The GNU make and CMake builds were tested on Linux (Ubuntu 24.04) with SWIG 4.2 and
+Python 3.12, at the PJSIP commit these docs describe, without ``make install``; the
+macOS and Windows builds were not.
+
+
+With GNU make
+~~~~~~~~~~~~~
+
+.. code-block:: shell
+
+   cd pjsip-apps/src/swig/python
+   make
+   make install
+
+This installs the module in the user's ``site-packages`` directory. In a
+**virtualenv**, run ``python setup.py install`` instead of ``make install``.
+
+
+With CMake
+~~~~~~~~~~
+
+Turn on ``PJ_BUILD_SWIG_PYTHON`` when configuring PJSIP (see
+:doc:`/get-started/cmake/build_instructions` and :doc:`/get-started/cmake/options`); it
+is not available for Android and iOS:
+
+.. code-block:: shell
+
+   cmake -S . -B build -DPJ_BUILD_SWIG_PYTHON=ON
+   cmake --build build
+
+CMake builds the module for the first Python 3 it finds, which needs its development
+files; to choose another one, add ``-DPython3_EXECUTABLE=/path/to/python3``. The module
+is in ``build/pjsip-apps/src/swig/python``: ``pjsua2.py`` and the extension, such as
+``_pjsua2.cpython-312-x86_64-linux-gnu.so``. It is used from there, without installing
+it:
+
+.. code-block:: shell
+
+   PYTHONPATH=build/pjsip-apps/src/swig/python python3 myapp.py
+
+
+Checking that the module loads
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: shell
+
+   $ python3 -c "import pjsua2"
+
+No output means that the module loads. A ``ModuleNotFoundError`` means that Python
+does not find it: install it, or add its directory to ``PYTHONPATH``.
 
 
 A first program

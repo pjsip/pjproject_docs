@@ -6,7 +6,7 @@ and, above all, media: the addresses it sees are private, and the NAT drops pack
 does not expect. This page explains the settings that deal with this, in C. It is part
 of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`, applies to the current PJSIP release,
 and gives the release that added a recent feature. Its snippets go into an application
-built as in :doc:`/pjsua-lib/getting-started`; each says where in :ref:`the life cycle
+built as in :doc:`/get-started/c`; each says where in :ref:`the life cycle
 <pjsua_lib_life_cycle>` it belongs. For the background, see
 :doc:`/guides/network/nat-traversal-introduction` and
 :doc:`/guides/network/getting-around-nat`.

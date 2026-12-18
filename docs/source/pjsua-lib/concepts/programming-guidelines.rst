@@ -27,7 +27,7 @@ library waits for it, so:
   for the same reason.
 
 A callback may call PJSUA-LIB, for example to answer a call in
-:cpp:any:`pjsua_callback::on_incoming_call`, as :doc:`/pjsua-lib/getting-started` does.
+:cpp:any:`pjsua_callback::on_incoming_call`, as :doc:`/get-started/c` does.
 
 
 Error handling
@@ -37,7 +37,7 @@ Most functions return a ``pj_status_t``: ``PJ_SUCCESS`` (0) when they succeed, a
 error code otherwise. Check it after every call that can fail. To show an error:
 
 - :cpp:any:`pjsua_perror()` logs a message, the operation and the error's description,
-  as the ``CHECK()`` macro of :doc:`/pjsua-lib/getting-started` does.
+  as the ``CHECK()`` macro of :doc:`/get-started/c` does.
 - :cpp:any:`pj_strerror()` writes the error's description to a buffer of
   :c:macro:`PJ_ERR_MSG_SIZE` characters.
 

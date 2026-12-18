@@ -14,6 +14,7 @@ current PJSIP release.
 .. list-table::
    :header-rows: 1
    :widths: 20 30 50
+   :class: fixed-widths
 
    * - API
      - Languages
@@ -26,14 +27,39 @@ current PJSIP release.
      - C++, and Python, Java, Kotlin and C# through bindings
      - SIP user agents in C++ with classes and exceptions, or in one of the binding
        languages, such as Android apps in Java or Kotlin.
-   * - :doc:`PJSIP, PJMEDIA and PJNATH </pjsip-guide/index>`
+   * - :doc:`PJSIP </pjsip-guide/index>`
      - C
-     - Applications that are not SIP user agents, that need only one of the libraries,
-       or that must be as small as possible.
+     - Applications that are not SIP user agents, such as proxies and servers, or that
+       must be as small as possible: the SIP stack.
+   * - :doc:`PJMEDIA </api/pjmedia/index>`
+     - C
+     - Media without SIP or with another signaling: RTP and RTCP, SDP, codecs, audio and
+       video devices, and the conference bridge.
+   * - :doc:`PJNATH </api/pjnath/index>`
+     - C
+     - NAT traversal on its own, without SIP: STUN, TURN and ICE.
+   * - :doc:`PJLIB-UTIL </api/pjlib-util/index>`
+     - C
+     - Utilities: the DNS resolver, the text scanner, HTTP and WebSocket clients, and
+       JSON and XML parsers.
+   * - :doc:`PJLIB </api/pjlib/index>`
+     - C
+     - The portable base library: operating system abstraction, memory pools, network
+       I/O and data structures.
 
+
+.. _by_language:
 
 By programming language
 -----------------------
+
+Each language has a Getting Started page, in this menu, with the same first program: it
+creates the library, a UDP transport on port 50060 and an account, calls its own address,
+``sip:127.0.0.1:50060``, answers the call, talks for a second and hangs up. It uses the
+computer's sound device and needs no SIP server. Every version has been built and run,
+and each page shows its output. The page also shows how to build an application in the
+language, or the language's binding, how to register with a SIP server, and what is
+specific to the language.
 
 .. list-table::
    :header-rows: 1
@@ -47,31 +73,31 @@ By programming language
      - PJSUA-LIB, or the lower layers
      - Every target: Linux, macOS and other Unix systems, Windows, Android, iOS, and
        Zephyr RTOS
-     - :doc:`/pjsua-lib/getting-started`
+     - :doc:`/get-started/c`
    * - C++
      - PJSUA2 (C++11 or later), or PJSUA-LIB
      - Linux, macOS and other Unix systems, Windows, Android, and iOS (from
        Objective-C++)
-     - :doc:`/pjsua2/getting-started/cpp`
+     - :doc:`/get-started/cpp`
    * - Python
      - PJSUA2, through its binding
      - Linux, macOS, and Windows (with MinGW)
-     - :doc:`/pjsua2/getting-started/python`
+     - :doc:`/get-started/python`
    * - Java and Kotlin
      - PJSUA2, through its binding
      - Android, and a desktop JVM on Linux, macOS and Windows
-     - :doc:`/pjsua2/getting-started/java-kotlin`
+     - :doc:`/get-started/java-kotlin`
    * - C#
      - PJSUA2, through its binding
      - .NET on Linux, macOS and Windows, and .NET MAUI on Android and iOS
-     - :doc:`/pjsua2/getting-started/csharp`
+     - :doc:`/get-started/csharp`
    * - Swift and Objective-C
      - PJSUA-LIB
      - iOS, with the PJSIP XCFramework, since 2.18
-     - :doc:`/get-started/ios/framework`
+     - :doc:`/get-started/swift-objc`
 
 Python, Java, Kotlin and C# use PJSUA2 through bindings that SWIG generates, which are
-built for the language after PJSIP itself (:doc:`/get-started/pjsua2-bindings/index`).
+built for the language after PJSIP itself, as each language's page shows.
 Other languages that can call C, such as Rust, use PJSUA-LIB.
 
 
@@ -106,7 +132,7 @@ of PJLIB's pools and strings, and it can save and load its configuration as JSON
 needs C++11 or later.
 
 Through SWIG, the same API is available in Python, Java, Kotlin and C#; see
-:doc:`/get-started/pjsua2-bindings/index`. A C++ application can still call PJSUA-LIB
+:ref:`by_language`. A C++ application can still call PJSUA-LIB
 and the lower layers, for example to register a custom PJSIP module or media port; an
 application in a binding language cannot, and is limited to what PJSUA2 provides.
 

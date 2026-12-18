@@ -2,9 +2,9 @@ PJSUA2 Call Quality and Statistics
 ==================================
 
 This page explains how a PJSUA2 application measures the media quality of a call: the
-codec and addresses of each stream, the RTP and RTCP statistics (packets, loss, jitter
-and round-trip time), the jitter buffer, and the call report that PJSUA-LIB writes, in
-C++; the other languages use the same classes (see :doc:`/pjsua2/getting-started/index`).
+codec and addresses of each stream, the RTP and RTCP statistics (packets, loss, jitter and
+round-trip time), the jitter buffer, and the call report that PJSUA-LIB writes, in C++;
+the other languages use the same classes (see :ref:`each language's page <by_language>`).
 It builds on :doc:`call`, and applies to the current PJSIP release.
 
 .. contents:: Table of Contents

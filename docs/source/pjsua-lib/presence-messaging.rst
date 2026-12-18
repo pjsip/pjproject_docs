@@ -6,7 +6,7 @@ presence it watches, tells its own presence to those who watch it, and exchanges
 messages. This page explains these in C. It is part of the :doc:`PJSUA-LIB Guide
 </pjsua-lib/intro>`, applies to the current PJSIP release, and gives the release that
 added a recent feature. Its snippets go into an application built as in
-:doc:`getting-started`; each says where in :ref:`the life cycle <pjsua_lib_life_cycle>`
+:doc:`/get-started/c`; each says where in :ref:`the life cycle <pjsua_lib_life_cycle>`
 it belongs.
 
 .. contents:: Table of Contents

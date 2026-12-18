@@ -2,11 +2,11 @@ Audio Devices in PJSUA2
 =======================
 
 A PJSUA2 application plays and captures audio with a sound device, which
-:cpp:any:`pj::AudDevManager` manages. This page explains how to list and choose the
-sound devices, when the sound device is open, how to run without one, and the echo
-cancellation and device settings, in C++; the other languages use the same classes (see
-:doc:`/pjsua2/getting-started/index`). It applies to the current PJSIP release; a
-feature added recently says which release added it.
+:cpp:any:`pj::AudDevManager` manages. This page explains how to list and choose the sound
+devices, when the sound device is open, how to run without one, and the echo cancellation
+and device settings, in C++; the other languages use the same classes (see :ref:`each
+language's page <by_language>`). It applies to the current PJSIP release; a feature added
+recently says which release added it.
 
 .. contents:: Table of Contents
     :depth: 2

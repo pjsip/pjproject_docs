@@ -1,12 +1,12 @@
 Handling Network Changes in PJSUA2
 ==================================
 
-When the device moves to another network, as a phone does between Wi-Fi and cellular,
-its IP address changes, and the registrations, connections and calls of a PJSUA2
-application stop working until the library is told. This page explains how, in C++;
-the other languages use the same classes (see :doc:`/pjsua2/getting-started/index`). It
-applies to the current PJSIP release; a feature added recently says which release added
-it. For the details, mobile tuning and how each platform reports a change, see
+When the device moves to another network, as a phone does between Wi-Fi and cellular, its
+IP address changes, and the registrations, connections and calls of a PJSUA2 application
+stop working until the library is told. This page explains how, in C++; the other
+languages use the same classes (see :ref:`each language's page <by_language>`). It applies
+to the current PJSIP release; a feature added recently says which release added it. For
+the details, mobile tuning and how each platform reports a change, see
 :doc:`/guides/network/ip-address-change`.
 
 .. contents:: Table of Contents

@@ -2,11 +2,11 @@ NAT Traversal in PJSUA2: STUN, TURN, ICE and UPnP
 =================================================
 
 A PJSUA2 application behind a NAT or a firewall needs help to receive SIP requests and,
-above all, media: the addresses it sees are private, and the NAT drops packets it does
-not expect. This page explains the settings that deal with this, in C++; the other
-languages use the same classes (see :doc:`/pjsua2/getting-started/index`). It applies
-to the current PJSIP release; a feature added recently says which release added it.
-For the background, see :doc:`/guides/network/nat-traversal-introduction` and
+above all, media: the addresses it sees are private, and the NAT drops packets it does not
+expect. This page explains the settings that deal with this, in C++; the other languages
+use the same classes (see :ref:`each language's page <by_language>`). It applies to the
+current PJSIP release; a feature added recently says which release added it. For the
+background, see :doc:`/guides/network/nat-traversal-introduction` and
 :doc:`/guides/network/getting-around-nat`.
 
 .. contents:: Table of Contents

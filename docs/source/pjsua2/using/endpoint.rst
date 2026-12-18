@@ -5,9 +5,9 @@ The endpoint, :cpp:any:`pj::Endpoint`, is the PJSUA2 library itself: an applicat
 creates one endpoint, configures and starts the library through it, and creates the SIP
 transports on it before it creates accounts and makes calls. This page explains the
 endpoint's life cycle, its settings, its transports, its callbacks and its utilities, in
-C++; the other languages use the same classes (see :doc:`/pjsua2/getting-started/index`).
-It applies to the current PJSIP release; a feature added recently says which release
-added it.
+C++; the other languages use the same classes (see :ref:`each language's page
+<by_language>`). It applies to the current PJSIP release; a feature added recently says
+which release added it.
 
 .. contents:: Table of Contents
     :depth: 2
@@ -64,7 +64,7 @@ In code:
        std::cout << "Error: " << err.info() << std::endl;
    }
 
-:doc:`/pjsua2/getting-started/cpp` has a complete program.
+:doc:`/get-started/cpp` has a complete program.
 
 Every method that can fail throws :cpp:any:`pj::Error`; see
 :doc:`/pjsua2/concepts/programming-guidelines`.

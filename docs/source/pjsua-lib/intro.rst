@@ -45,7 +45,7 @@ How this guide is organized
 The guide goes from a first program to each part of the API:
 
 - :doc:`features`: what PJSUA-LIB can do, with links to where each feature is explained.
-- :doc:`getting-started`: a first program, how to register with a SIP server, and how to
+- :doc:`/get-started/c`: a first program, how to register with a SIP server, and how to
   build an application.
 - :doc:`Concepts <concepts/index>`: the objects and their IDs, the callbacks, and the
   rules about threads, memory and errors that every application follows.

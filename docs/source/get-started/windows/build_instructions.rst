@@ -22,5 +22,6 @@ Both build the same libraries and applications from source; pick one.
 
    For building with MinGW-w64, see :any:`/get-started/windows/mingw`.
 
-To build the PJSUA2 bindings for Python, Java or C#, see
-:doc:`/get-started/pjsua2-bindings/index`.
+To build the PJSUA2 binding for Python, Java or C#, see the page of the language:
+:doc:`Python </get-started/python>`,
+:doc:`Java and Kotlin </get-started/java-kotlin>` or :doc:`C# </get-started/csharp>`.

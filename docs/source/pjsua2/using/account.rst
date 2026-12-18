@@ -1,12 +1,12 @@
 PJSUA2 Accounts and Registration
 ================================
 
-An account, :cpp:any:`pj::Account`, is a SIP identity of a PJSUA2 application: the SIP
-URI that it puts in the From header of its requests, with the registrar, credentials and
+An account, :cpp:any:`pj::Account`, is a SIP identity of a PJSUA2 application: the SIP URI
+that it puts in the From header of its requests, with the registrar, credentials and
 proxies that go with it. This page explains how to create accounts, register them with a
-SIP server, receive their events, and modify and delete them, in C++; the other
-languages use the same classes (see :doc:`/pjsua2/getting-started/index`). It applies
-to the current PJSIP release; a feature added recently says which release added it.
+SIP server, receive their events, and modify and delete them, in C++; the other languages
+use the same classes (see :ref:`each language's page <by_language>`). It applies to the
+current PJSIP release; a feature added recently says which release added it.
 
 .. contents:: Table of Contents
     :depth: 2
@@ -68,7 +68,7 @@ overrides the callbacks it needs:
        }
    };
 
-``MyCall`` is the call class of :doc:`/pjsua2/getting-started/cpp`. The destructor calls
+``MyCall`` is the call class of :doc:`/get-started/cpp`. The destructor calls
 :cpp:any:`pj::Account::shutdown()` first, as the :cpp:any:`pj::Account` documentation
 asks of a subclass: the base class's destructor would also call it, but only after the
 subclass's part of the object was gone, while a callback might still run on it.
@@ -117,7 +117,7 @@ name-addr form, with a display name, as any URI given to PJSUA2 may:
 An account with no registrar, like this one, only gives the From header of the requests
 that it sends. Others reach it by the address of the application, and to say so, its ID
 URI may be that address: ``sip:192.168.1.19:5060``, with no user part, as in
-:doc:`/pjsua2/getting-started/cpp`. PJSUA-LIB calls such an account a local or userless
+:doc:`/get-started/cpp`. PJSUA-LIB calls such an account a local or userless
 account (``pjsua_acc_add_local()``); in PJSUA2 it is an ordinary account whose ID URI
 has no user part.
 

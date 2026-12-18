@@ -1,12 +1,12 @@
 TLS and SRTP in PJSUA2
 ======================
 
-A PJSUA2 application secures its SIP signaling with TLS and its media with SRTP. This
-page explains both, in C++; the other languages use the same classes (see
-:doc:`/pjsua2/getting-started/index`). It applies to the current PJSIP release; a
-feature added recently says which release added it. PJSIP needs a TLS library for both,
-OpenSSL, GnuTLS, Mbed TLS or the platform's own; see :doc:`/guides/security/ssl-tls` for
-the choice and the build, and :doc:`/guides/security/srtp` for SRTP in all API layers.
+A PJSUA2 application secures its SIP signaling with TLS and its media with SRTP. This page
+explains both, in C++; the other languages use the same classes (see :ref:`each language's
+page <by_language>`). It applies to the current PJSIP release; a feature added recently
+says which release added it. PJSIP needs a TLS library for both, OpenSSL, GnuTLS, Mbed TLS
+or the platform's own; see :doc:`/guides/security/ssl-tls` for the choice and the build,
+and :doc:`/guides/security/srtp` for SRTP in all API layers.
 
 .. contents:: Table of Contents
     :depth: 2

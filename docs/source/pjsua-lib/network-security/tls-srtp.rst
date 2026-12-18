@@ -4,7 +4,7 @@ TLS and SRTP in PJSUA-LIB
 A PJSUA-LIB application secures its SIP signaling with TLS and its media with SRTP. This
 page explains both, in C. It is part of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`,
 applies to the current PJSIP release, and gives the release that added a recent feature.
-Its snippets go into an application built as in :doc:`/pjsua-lib/getting-started`; each
+Its snippets go into an application built as in :doc:`/get-started/c`; each
 says where in :ref:`the life cycle <pjsua_lib_life_cycle>` it belongs. PJSIP needs a TLS library for both, OpenSSL, GnuTLS, Mbed TLS or the platform's own; see
 :doc:`/guides/security/ssl-tls` for the choice and the build, and
 :doc:`/guides/security/srtp` for SRTP in all API layers.

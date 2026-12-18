@@ -1,10 +1,12 @@
-Getting Started with PJSUA-LIB
-==============================
+Getting Started with PJSUA-LIB in C
+===================================
 
 PJSUA-LIB is PJSIP's high-level C API. This page shows a first PJSUA-LIB program, how to
 register with a SIP server, how to build an application, and what to know about the C
-API. It is part of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`. To build PJSIP, which
-includes PJSUA-LIB, see :doc:`/get-started/building` for your platform.
+API. The :doc:`PJSUA-LIB Guide </pjsua-lib/intro>` then covers the API in detail. To
+build PJSIP, which includes PJSUA-LIB, see :doc:`/get-started/building` for your
+platform. An application that uses only the lower layers, PJSIP, PJMEDIA and PJNATH,
+starts with :doc:`/pjsip-guide/getting-started` instead.
 
 .. contents:: Table of Contents
     :depth: 2
@@ -158,8 +160,8 @@ The library's lines at the top are logged by :cpp:any:`pjsua_create()`, before
 :cpp:any:`pjsua_init()` applies the log level; the rest are the program's own. At the
 default log level, 4, PJSUA-LIB also logs every SIP message and a report of each call
 when the call ends: the codec of each stream, and the packets, loss, jitter and
-round-trip time in each direction. These help in troubleshooting; see :doc:`logging` and
-:doc:`calls/call-quality`.
+round-trip time in each direction. These help in troubleshooting; see :doc:`/pjsua-lib/logging` and
+:doc:`/pjsua-lib/calls/call-quality`.
 
 How it works:
 
@@ -167,7 +169,7 @@ How it works:
   settings in :cpp:any:`pjsua_config`, :cpp:any:`pjsua_logging_config` and the media
   settings (NULL for the defaults), the transports are created, and
   :cpp:any:`pjsua_start()` starts it. Each settings structure is filled with its
-  ``_default()`` function first. See :doc:`initialization`.
+  ``_default()`` function first. See :doc:`/pjsua-lib/initialization`.
 - :cpp:any:`pjsua_acc_add_local()` adds an account for the transport, whose address it
   takes as its SIP URI, with no registration.
 - The program learns about events through the callbacks in :cpp:any:`pjsua_config::cb`,
@@ -179,7 +181,7 @@ How it works:
 - The audio of a call goes nowhere until the application connects it, here to the
   sound device, which is slot 0 of the conference bridge: the call's slot to the
   speaker, and the microphone to the call. Both ends of this call use the same device,
-  so for a second the microphone is heard in the speaker. See :doc:`media/audio-media`.
+  so for a second the microphone is heard in the speaker. See :doc:`/pjsua-lib/media/audio-media`.
   On a machine with no sound device, call :cpp:any:`pjsua_set_null_snd_dev()` after
   :cpp:any:`pjsua_init()`.
 - The callbacks run in the library's worker thread, while ``main()`` waits.
@@ -231,7 +233,7 @@ The account registers when it is added, refreshes the registration, and unregist
 when it is deleted or the library is destroyed. :cpp:any:`pjsua_acc_add()` copies the
 settings, so ``acc_cfg`` and its strings need not outlive the call. A registration that
 fails is reported too: with no server at the registrar's address, the callback prints
-``Registration: 503 Service Unavailable``. See :doc:`accounts` for the account settings.
+``Registration: 503 Service Unavailable``. See :doc:`/pjsua-lib/accounts` for the account settings.
 
 :source:`pjsip-apps/src/samples/simple_pjsua.c` is a complete program that registers,
 answers incoming calls and calls the URL given on its command line, in about 300 lines.
@@ -282,11 +284,11 @@ What to know about the C API
   makes one from a C string, without copying it.
 - **Objects are IDs.** Accounts, calls, transports, buddies and conference bridge ports
   are small integers, not pointers. An ID is reused once its object is gone: a call ID is
-  free again after the call is disconnected. See :doc:`concepts/overview`.
+  free again after the call is disconnected. See :doc:`/pjsua-lib/concepts/overview`.
 - **Callbacks run in the library's threads,** the worker thread by default. Keep them
   short, and protect the application's own data that they share with other threads.
   Threads that the application creates must be registered with
   :cpp:any:`pj_thread_register()` before they call PJSUA-LIB. See
-  :doc:`concepts/programming-guidelines`.
+  :doc:`/pjsua-lib/concepts/programming-guidelines`.
 
-Next, :doc:`concepts/index` explains the objects and rules that this program relies on.
+Next, :doc:`/pjsua-lib/concepts/index` explains the objects and rules that this program relies on.

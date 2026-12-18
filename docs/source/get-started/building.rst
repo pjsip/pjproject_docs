@@ -21,7 +21,8 @@ describe each step. It applies to the current PJSIP release.
 #. **For the build systems themselves**, the GNU build (``configure`` and ``make``),
    CMake and Visual Studio, with their options: :doc:`build-systems/index`.
 #. **To program in Python, Java, Kotlin or C#**, also build the PJSUA2 binding for the
-   language: :doc:`pjsua2-bindings/index`.
+   language, as its page in :any:`developing_toc` shows: :doc:`Python <python>`,
+   :doc:`Java and Kotlin <java-kotlin>` or :doc:`C# <csharp>`.
 
 Then continue with :doc:`guidelines-api`, to choose the API and the programming language
 of your application, and to write a first program.

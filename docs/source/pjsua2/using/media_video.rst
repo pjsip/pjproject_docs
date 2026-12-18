@@ -4,8 +4,8 @@ Working with Video Media in PJSUA2
 A PJSUA2 application makes video calls with the same calls as audio ones, with a video
 stream added. This page explains the video devices, the account's video settings, video
 calls, the preview of the camera, video windows and video events, in C++; the other
-languages use the same classes (see :doc:`/pjsua2/getting-started/index`). It applies to
-the current PJSIP release; a feature added recently says which release added it.
+languages use the same classes (see :ref:`each language's page <by_language>`). It applies
+to the current PJSIP release; a feature added recently says which release added it.
 
 Video needs a PJSIP built with it: ``#define PJMEDIA_HAS_VIDEO 1`` in ``config_site.h``,
 with a video codec such as OpenH264, and capture and render devices for the platform;

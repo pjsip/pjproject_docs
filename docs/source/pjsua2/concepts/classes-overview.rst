@@ -3,8 +3,8 @@ PJSUA2 Classes Overview
 
 The classes of PJSUA2, PJSIP's C++ API for SIP user agents, and how they fit together.
 They are in the ``pj`` namespace, declared in ``<pjsua2.hpp>``, and the Python, Java,
-Kotlin and C# bindings have the same classes (see :doc:`/pjsua2/getting-started/index`).
-:doc:`/api/pjsua2/api-groups` lists every class in the API reference.
+Kotlin and C# bindings have the same classes (see :ref:`each language's page
+<by_language>`). :doc:`/api/pjsua2/api-groups` lists every class in the API reference.
 
 .. contents:: Table of Contents
     :depth: 2

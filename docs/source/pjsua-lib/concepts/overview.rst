@@ -4,7 +4,7 @@ PJSUA-LIB Objects, Callbacks and Configuration
 This page explains the building blocks of a PJSUA-LIB application: the library's life
 cycle, its objects and their IDs, the callbacks, the settings structures, and the layers
 it builds on. It is part of the :doc:`PJSUA-LIB Guide </pjsua-lib/intro>`;
-:doc:`/pjsua-lib/getting-started` shows them in a complete program, and
+:doc:`/get-started/c` shows them in a complete program, and
 :doc:`/api/pjsua-lib/api-groups` lists the whole API.
 
 .. contents:: Table of Contents

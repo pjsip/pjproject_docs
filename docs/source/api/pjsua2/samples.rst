@@ -3,7 +3,8 @@ PJSUA2 Samples
 
 The applications built on PJSUA2, in C++ and through the SWIG bindings, in
 :sourcedir:`pjsip-apps/src`. To build the bindings, see
-:doc:`/get-started/pjsua2-bindings/index`.
+the page of the language: :doc:`Python </get-started/python>`,
+:doc:`Java and Kotlin </get-started/java-kotlin>` or :doc:`C# </get-started/csharp>`.
 
 .. list-table::
    :header-rows: 1

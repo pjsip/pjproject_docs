@@ -32,8 +32,10 @@ How this guide is organized
 The guide goes from a first program to each part of the API:
 
 - :doc:`features`: what PJSUA2 can do, with links to where each feature is explained.
-- :doc:`Getting started <getting-started/index>`: the same first program in C++,
-  Python, Java, Kotlin and C#, how to build it, and what is specific to each language.
+- Getting started, in :any:`developing_toc`: the same first program in
+  :doc:`C++ </get-started/cpp>`, :doc:`Python </get-started/python>`,
+  :doc:`Java and Kotlin </get-started/java-kotlin>` and :doc:`C# </get-started/csharp>`,
+  how to build it, and what is specific to each language.
 - :doc:`Concepts <concepts/index>`: the main classes, and the rules about threads,
   object lifetime and errors that every application follows.
 - The parts of the API, in the order an application uses them:

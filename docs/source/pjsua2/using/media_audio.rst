@@ -4,9 +4,9 @@ Working with Audio Media in PJSUA2
 The audio of a PJSUA2 application flows through a conference bridge, between audio media
 objects: the sound device, calls, WAV file players and recorders, tone generators, and
 ports of the application's own. This page explains how to connect them, and how to use
-each kind, in C++; the other languages use the same classes (see
-:doc:`/pjsua2/getting-started/index`). It applies to the current PJSIP release; a feature
-added recently says which release added it.
+each kind, in C++; the other languages use the same classes (see :ref:`each language's
+page <by_language>`). It applies to the current PJSIP release; a feature added recently
+says which release added it.
 
 .. contents:: Table of Contents
     :depth: 2

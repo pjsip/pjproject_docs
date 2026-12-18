@@ -4,8 +4,8 @@ Codecs in PJSUA2
 The codecs of a PJSUA2 application encode and decode the audio and video of its calls.
 This page explains how to list them, set their priorities, which decide the codec of a
 call, and change their parameters, in C++; the other languages use the same classes (see
-:doc:`/pjsua2/getting-started/index`). It applies to the current PJSIP release; a feature
-added recently says which release added it.
+:ref:`each language's page <by_language>`). It applies to the current PJSIP release; a
+feature added recently says which release added it.
 
 .. contents:: Table of Contents
     :depth: 2

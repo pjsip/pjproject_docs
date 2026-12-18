@@ -2,10 +2,10 @@ Logging in PJSUA2
 =================
 
 PJSIP writes a log of what it does, which is the first thing to look at when something
-goes wrong, and which a bug report needs. This page explains how a PJSUA2 application
-sets the log's detail, sends it to a file or to its own code, and adds its own lines, in
-C++; the other languages use the same classes (see
-:doc:`/pjsua2/getting-started/index`). It applies to the current PJSIP release.
+goes wrong, and which a bug report needs. This page explains how a PJSUA2 application sets
+the log's detail, sends it to a file or to its own code, and adds its own lines, in C++;
+the other languages use the same classes (see :ref:`each language's page <by_language>`).
+It applies to the current PJSIP release.
 
 .. contents:: Table of Contents
     :depth: 2

@@ -47,7 +47,8 @@ And projects that use them:
 - The test programs of each library: ``pjlib_test``, ``pjlib_util_test``, ``pjnath_test``,
   ``pjmedia_test``, ``pjsip_test``, ``pjsua2_test``.
 - The PJSUA2 bindings: ``swig_java_pjsua2`` and ``swig_csharp_pjsua2``, with the C#
-  sample ``SimplePjsua2CS`` (:doc:`/get-started/pjsua2-bindings/index`).
+  sample ``SimplePjsua2CS`` (:doc:`/get-started/java-kotlin`,
+  :doc:`/get-started/csharp`).
 - ``python_pjsua``, the old Python module on PJSUA-LIB, and the WinRT projects of pjsua
   for Windows Phone 8 and UWP.
 
