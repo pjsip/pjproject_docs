@@ -58,20 +58,22 @@ at compile time via :c:macro:`PJMEDIA_CONF_BACKEND`:
    * - Backend (``PJMEDIA_CONF_BACKEND`` value)
      - When to use
    * - :c:macro:`PJMEDIA_CONF_SERIAL_BRIDGE_BACKEND` (``1``)
-     - **Default.** Mixing bridge running on a single clock
-       thread. Comfortably covers typical SIP-client workloads on
+     - **Default when PJSIP is built without threads** (and, before
+       2.18, the default everywhere). Mixing bridge running on a single
+       clock thread. Comfortably covers typical SIP-client workloads on
        modern CPUs with common codecs (G.711, Opus) — multiple
        concurrent calls fit easily. The per-tick CPU only becomes
        a bottleneck at large participant counts (tens of ports).
        For benchmark numbers see
        :doc:`/guides/performance/media-performance-mips`.
    * - :c:macro:`PJMEDIA_CONF_PARALLEL_BRIDGE_BACKEND` (``2``)
-     - Mixing bridge with multiple worker threads. Intended for
-       **server-type endpoints** (conference servers, SFU/MCU,
+     - **Default since 2.18** (:pr:`5297`) **when PJSIP has threads.**
+       Mixing bridge with multiple worker threads. The worker threads
+       are for **server-type endpoints** (conference servers, SFU/MCU,
        IVR farms) where a single bridge hosts many concurrent
        participants and the per-tick mixing CPU exceeds one core.
-       Typical SIP client apps do not need this. Auto-selected
-       when ``PJMEDIA_CONF_THREADS`` is defined.
+       With ``PJMEDIA_CONF_THREADS`` of 1, the default on iOS and
+       Android, it mixes in the get-frame thread without workers.
    * - :c:macro:`PJMEDIA_CONF_SWITCH_BOARD_BACKEND` (``0``)
      - Drop-in replacement for the bridge that **handles encoded
        audio frames** end-to-end (no decode-mix-encode cycle), at
@@ -83,23 +85,25 @@ at compile time via :c:macro:`PJMEDIA_CONF_BACKEND`:
        Auto-selected when ``PJMEDIA_CONF_USE_SWITCH_BOARD`` is
        defined. See :doc:`/guides/audio/switchboard` for the full feature list.
 
-Default is serial. To pick a different backend, define one input
-macro in your ``config_site.h`` — the auto-selection in
-``pjmedia/include/pjmedia/config.h`` does the rest:
+Since 2.18 (:pr:`5297`), the default is the parallel backend when PJSIP
+has threads, and the serial backend without threads; before, it was
+serial. To pick a different backend, define ``PJMEDIA_CONF_BACKEND`` (or
+``PJMEDIA_CONF_USE_SWITCH_BOARD``) in your ``config_site.h`` — the
+auto-selection in ``pjmedia/include/pjmedia/config.h`` is:
 
 .. code-block:: c
 
    #ifndef PJMEDIA_CONF_BACKEND
-   #   if defined(PJMEDIA_CONF_USE_SWITCH_BOARD) && PJMEDIA_CONF_USE_SWITCH_BOARD != 0
-   #       define PJMEDIA_CONF_BACKEND  PJMEDIA_CONF_SWITCH_BOARD_BACKEND
-   #   elif defined(PJMEDIA_CONF_THREADS)
-   #       define PJMEDIA_CONF_BACKEND  PJMEDIA_CONF_PARALLEL_BRIDGE_BACKEND
+   #   if defined(PJMEDIA_CONF_USE_SWITCH_BOARD) && PJMEDIA_CONF_USE_SWITCH_BOARD!=0
+   #       define PJMEDIA_CONF_BACKEND PJMEDIA_CONF_SWITCH_BOARD_BACKEND
+   #   elif PJ_HAS_THREADS
+   #       define PJMEDIA_CONF_BACKEND PJMEDIA_CONF_PARALLEL_BRIDGE_BACKEND
    #   else
-   #       define PJMEDIA_CONF_BACKEND  PJMEDIA_CONF_SERIAL_BRIDGE_BACKEND
+   #       define PJMEDIA_CONF_BACKEND PJMEDIA_CONF_SERIAL_BRIDGE_BACKEND
    #   endif
    #endif
 
-Switchboard wins over parallel if both inputs happen to be defined.
+Switchboard wins over parallel if it is enabled.
 
 .. _enable_parallel_conf_bridge:
 
@@ -112,6 +116,9 @@ file and doesn't depend on the auto-selection precedence:
 
    #define PJMEDIA_CONF_BACKEND   PJMEDIA_CONF_PARALLEL_BRIDGE_BACKEND
    #define PJMEDIA_CONF_THREADS   4
+
+(Since 2.18 both are the defaults when PJSIP has threads, except
+that ``PJMEDIA_CONF_THREADS`` is 1 on iOS and Android.)
 
 The *backend* choice is compile-time only, but the *thread count*
 can also be overridden at runtime — at any API level (PJSUA2,
@@ -126,7 +133,9 @@ The parallel backend's thread count is the **total** number of
 conference threads including the get-frame thread, set in two places:
 
 - **Compile time** — :c:macro:`PJMEDIA_CONF_THREADS` in
-  ``config_site.h`` is the default value baked into the binary.
+  ``config_site.h`` is the default value baked into the binary: since
+  2.18, 4 by default, and 1 on iOS, Android and builds without
+  threads.
 - **Runtime** — three equivalent fields, one per API level. Each
   forwards into the next, and each defaults to the compile-time
   ``PJMEDIA_CONF_THREADS`` value if not set:
@@ -146,24 +155,30 @@ conference threads including the get-frame thread, set in two places:
   (``PJMEDIA_CONF_BACKEND == PJMEDIA_CONF_PARALLEL_BRIDGE_BACKEND``)
   — backend choice itself remains compile-time.
 
-Note that the *serial backend* is selected only when
-``PJMEDIA_CONF_THREADS`` is **undefined** at compile time; defining
-it (even as ``1``) selects the *parallel* backend per the
-auto-selection logic above — ``1`` then means "parallel backend
-with no extra workers" rather than the serial backend. Available
-since PJSIP 2.16 (:pr:`4241`).
+The parallel backend is available since PJSIP 2.16 (:pr:`4241`).
+Before 2.18, the *serial backend* was selected only when
+``PJMEDIA_CONF_THREADS`` was **undefined** at compile time, and
+defining it (even as ``1``) selected the *parallel* backend. Since
+2.18 the backend no longer depends on ``PJMEDIA_CONF_THREADS``, and
+``1`` means "parallel backend with no extra workers".
 
 Two simple rules: **don't exceed the host's physical core count**
 (mixing is compute-bound; oversubscribing cores burns context
 switches), and **don't count hyper-threads as full cores** (the
 realistic uplift is smaller than the logical-thread count suggests).
 
-**Thread priority asymmetry.** Only the get-frame thread *attempts*
-to run at elevated priority — ``pjmedia_clock`` calls
-``pj_thread_set_prio`` to the OS maximum, and sound-device threads
-typically get OS-level audio priority. The parallel-backend pool
-workers, by contrast, are created with default priority and no
-priority bump.
+**Thread priority.** The get-frame thread *attempts* to run at
+elevated priority — ``pjmedia_clock`` calls ``pj_thread_set_prio`` to
+the OS maximum, and sound-device threads typically get OS-level audio
+priority. Since 2.18 (:pr:`5271`), the parallel-backend workers also
+run at the highest priority by default
+(:c:macro:`PJMEDIA_CONF_THREAD_PRIO_MAX`), set with
+:cpp:any:`pjmedia_conf_param::worker_thread_prio`,
+:cpp:any:`pjsua_media_config::conf_thread_prio` or
+:cpp:any:`pj::MediaConfig::confThreadPrio`; 0 leaves them at the
+priority the OS assigns. Workers that are not fewer than the processor
+cores may starve the rest of the application, in which case use a lower
+priority. Before 2.18, the workers ran at the default priority.
 
 The bump itself can silently fail. On Linux, raising thread
 priority beyond default requires ``CAP_SYS_NICE`` (effectively root
@@ -181,10 +196,10 @@ their internal clock with ``options = 0``. Disabling it from a
 PJSUA app would require either patching the library or driving
 PJMEDIA directly.
 
-Net effect on a typical non-root server deployment: nothing runs at
-elevated priority anyway. On a heavily loaded host the pool workers
-(and the clock thread when its bump didn't take) can be preempted
-by other application threads. Size with margin if the deployment is
+Net effect on a typical non-root Linux server deployment: nothing runs
+at elevated priority anyway, as the priority raises fail. On a heavily
+loaded host the workers and the clock thread can then be preempted by
+other application threads. Size with margin if the deployment is
 CPU-tight.
 
 The only published reference point from PR :pr:`4241` is **8 threads
@@ -279,7 +294,7 @@ below apply there.)
 the clock thread inside ``get_frame()``):
 ``startTransmit`` / ``stopTransmit``, ``AudioMedia*`` registration /
 unregistration through subclass constructors and destructors, and
-since :pr:`4916` also PJMEDIA's :cpp:any:`pjmedia_conf_adjust_conn_level`
+since 2.17 (:pr:`4916`) also PJMEDIA's :cpp:any:`pjmedia_conf_adjust_conn_level`
 (routed as ``PJMEDIA_CONF_OP_ADJUST_CONN_LEVEL``), which neither PJSUA-LIB
 nor PJSUA2 wraps.
 
@@ -310,13 +325,17 @@ the queued ops are synchronous:
   then removed before the clock thread has serviced either op,
   :cpp:any:`pjmedia_conf_remove_port` runs **synchronously** and
   frees the slot
-  immediately (:pr:`4253`, since 2.16, in response to :issue:`4706`).
+  immediately (:pr:`4253`, since 2.16).
   This is the path that lets a bridge with no clock (e.g. when no
   sound device is attached, so no one is pumping ``get_frame()``)
   still drain its slots — without it, slots would fill up and never
   be freed. On older versions (pre-2.16) the slot ID could be reused
   unexpectedly in this scenario; if you target those, wait for the
-  add op-completion before queuing the remove.
+  add op-completion before queuing the remove. As of 2.18, a slot ID
+  can also be given to a new port while the removal of its previous
+  port is still queued (:issue:`4706`); an application that tracks
+  ports by slot ID should wait for the removal's op-completion
+  callback before reusing its record of the slot.
 - **Reading state while ops are pending.** Several read-side
   functions —
   :cpp:any:`pjmedia_conf_get_port_count`,
@@ -477,10 +496,10 @@ Custom port lifecycle
 .. important::
 
    **Backward-compatibility considerations when upgrading from
-   PJSIP < 2.15.1.** Before :pr:`3928`, bridge port operations
+   PJSIP < 2.15.** Before :pr:`3928`, bridge port operations
    were synchronous: freeing a custom port's pool right after
    ``pjmedia_conf_remove_port`` was safe because the removal had
-   already completed when the call returned. From 2.15.1 onwards
+   already completed when the call returned. From 2.15 onwards
    removals are queued in the common case (with a synchronous
    fast-path exception covered in :ref:`asynchronous_operations`
    above), so any custom port that doesn't already follow one of

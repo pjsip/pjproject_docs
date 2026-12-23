@@ -153,7 +153,8 @@ and conference bridge, so that the master port will drive the media clock instea
 A master clock port uses an internal thread to drive the media flow, so it should provide better timing
 on most platforms.
 
-Fortunately, using PJSUA/PJSUA2 API this is made simple by instantiating extra audio device :issue:`2077`.
+Fortunately, using PJSUA/PJSUA2 API this is made simple by instantiating extra audio device
+(since 2.8, :issue:`2077`).
 
 .. note::
    Some sound device features will be unavailable on extra audio device:
@@ -161,7 +162,9 @@ Fortunately, using PJSUA/PJSUA2 API this is made simple by instantiating extra a
    - auto close on idle
    - stereo mode
 
-***Update***: since 2.15, there is a simpler & better approach, see :pr:`4149`.
+**Update:** since 2.15, there is a simpler and better approach: a software clock in
+the sound port (:pr:`4149`), enabled with
+:cpp:any:`pjsua_media_config::snd_use_sw_clock` (:cpp:any:`pj::MediaConfig::sndUseSwClock` in PJSUA2).
 
 Another less common problem with the sound device is when the total number of
 samples played and/or recorded by the sound device does not match the requested

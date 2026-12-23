@@ -10,7 +10,7 @@ The audio pipeline, the conference bridge and audio processing.
 
    Audio media flow <audio-media-flow>
    Conference bridge <conference-bridge>
-   switchboard
+   Switchboard <switchboard>
    Jitter buffer <jitter-buffer>
    Echo cancellation (AEC) <echo-cancellation>
    audio-frame-manipulation

@@ -1,10 +1,10 @@
-Jitter buffer features and operations
-=======================================
+Jitter Buffer Features and Operations in PJMEDIA
+================================================
 
 .. contents:: Table of Contents
     :depth: 3
 
-The main function of a jitter buffer is to ensure that it's user receive
+The main function of a jitter buffer is to ensure that its user receives
 continuous flow of incoming frames regardless of the
 jitter in the incoming packet arrival time. 
 
@@ -37,15 +37,10 @@ The jitter buffer handles the receipt of duplicate or old
 frames.
 
 A duplicate frame is a frame which has the same frame number of an
-existing frame in it's buffer. In this case, the handling depends on the
-value of *discarded* argument in :cpp:any:`pjmedia_jbuf_put_frame2()` function:
-
-- PJ_TRUE, jitter buffer will ignore the duplicate frame and
-  set the *discarded* argument of :cpp:any:`pjmedia_jbuf_put_frame2()` to non-zero. 
-- PJ_FALSE, the jitter buffer will override the old frame with this newer
-  frame, and set the *discarded* argument of :cpp:any:`pjmedia_jbuf_put_frame2()`
-  to FALSE.
-- if NULL, then PJ_FALSE is assumed.
+existing frame in its buffer. The jitter buffer ignores the duplicate frame,
+keeping the frame it already has, and sets the *discarded* argument of
+:cpp:any:`pjmedia_jbuf_put_frame2()` to ``PJ_TRUE``. The *discarded* argument
+is output only, and may be NULL.
 
 An old frame (which sequence number is older than what has been played)
 is always discarded, and *discarded* argument of
@@ -126,19 +121,19 @@ a frame with calculations as follow:
         PJMEDIA_JBUF_PRO_DISC_T1 = 2000ms
         PJMEDIA_JBUF_PRO_DISC_T2 = 10000ms
         PJMEDIA_JBUF_PRO_DISC_MIN_BURST = 1
-        PJMEDIA_JBUF_PRO_DISC_MIN_BURST = 100
+        PJMEDIA_JBUF_PRO_DISC_MAX_BURST = 100
       */
 
-  At this point, the target time is ``2000 + (8000 * 3/99) = 2242`` msec
-  or discard rate is
-  ``target_time / overflow = 2242 / 7 = 320`` ms per frame. So the jitter
-  buffer will discard a frame with timestamp 320ms (or frame to be played
-  320ms later). There are also few notes: 
+  Here the burst level is the optimal latency, 3 frames, so the target
+  time is ``2000 + (8000 * (3-1)/99) = 2161`` msec or discard rate is
+  ``target_time / overflow = 2161 / 7 = 308`` ms per frame. So the jitter
+  buffer will discard a frame with timestamp 308ms (or frame to be played
+  308ms later). There are also few notes: 
   
   - If the frame with that timestamp is not available in the jitter buffer yet, the calculation
     will be done again later. If the burst level is changed when the
     calculation is redone, the frame to discard may be changed too (no
-    longer frame with timestamp 320ms).
+    longer frame with timestamp 308ms).
   - If the scheduled frame timestamp
     is lower than :c:macro:`PJMEDIA_JBUF_DISC_MIN_GAP` (i.e: 200ms), the jitter
     buffer will use :c:macro:`PJMEDIA_JBUF_DISC_MIN_GAP` instead, so the discard

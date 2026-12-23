@@ -1,4 +1,4 @@
-Switchboard
+Audio Switchboard: a Conference Bridge Replacement
 ==========================================================
 Audio switchboard is drop-in (compile-time) replacement for the 
 :doc:`Conference Bridge </api/generated/pjmedia/group/group__PJMEDIA__CONF>`.

@@ -83,7 +83,8 @@ Creating and wiring it
             16);      // bits per sample
    port->createPort("my_audio_port", fmt);
 
-   // Wire to a call's audio media, in either or both directions:
+   // Wire to a call's audio media (callAudio, e.g. from
+   // Call::getAudioMedia()), in either or both directions:
    port->startTransmit(callAudio);   // we feed the call
    callAudio.startTransmit(*port);   // we receive the call's audio
 
@@ -105,9 +106,9 @@ Sample
 ~~~~~~
 
 A working PJSUA2 example lives at
-:sourcedir:`pjsip-apps/src/samples/pjsua2_demo.cpp` (search for
+:source:`pjsip-apps/src/samples/pjsua2_demo.cpp` (search for
 ``MyAudioMediaPort``). The Python equivalent is in
-:sourcedir:`pjsip-apps/src/swig/python/test.py`.
+:source:`pjsip-apps/src/swig/python/test.py`.
 
 
 C / PJSUA-LIB / PJMEDIA alternatives
@@ -121,8 +122,9 @@ setup but more capability.
 PJSUA-LIB sound-device hooks
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Two callbacks on :cpp:any:`pjsua_media_config` give read access to
-audio frames at the sound-device boundary:
+Two callbacks on :cpp:any:`pjsua_media_config`, since 2.4
+(:issue:`1814`), give read access to audio frames at the sound-device
+boundary:
 
 - :cpp:any:`pjsua_media_config::on_aud_prev_rec_frame` — every
   microphone frame, **before** any media processing (echo
@@ -131,7 +133,8 @@ audio frames at the sound-device boundary:
   playback frame, **right before** it's queued to the speaker.
 
 Set them in the :cpp:any:`pjsua_media_config` you pass to
-:cpp:any:`pjsua_init`:
+:cpp:any:`pjsua_init` (with ``ua_cfg`` and ``log_cfg`` the other two
+configurations):
 
 .. code-block:: c
 
@@ -167,7 +170,8 @@ For full bidirectional access at the conference-bridge level
 (equivalent to PJSUA2's ``AudioMediaPort``), implement a
 :cpp:any:`pjmedia_port` with your own ``put_frame`` / ``get_frame``
 function pointers, then register it with
-:cpp:any:`pjsua_conf_add_port`:
+:cpp:any:`pjsua_conf_add_port`. Here ``pool`` is a pool the
+application created, and ``name`` the port's name (a ``pj_str_t``):
 
 .. code-block:: c
 

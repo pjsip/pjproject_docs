@@ -415,6 +415,19 @@ In this order:
    generator 2.18, #5260; the version log line); `srtp` (DTLS-SRTP came in 2.7, #2018,
    not #2096; what #4639 changed; releases); `ssl-tls` (a snippet variable; checked,
    otherwise unchanged).
+   Batch 5 (Audio) reviewed 2026-12-23, staged: `conference-bridge` (2.18 made the
+   parallel backend the default with threads, #5297, `PJMEDIA_CONF_THREADS` 4, or 1 on
+   iOS and Android, and the workers run at the highest priority, #5271; asynchronous
+   since 2.15, not 2.15.1; #4706 is a later report, slot reuse while a removal is
+   queued); `jitter-buffer` (duplicate frames are always ignored, `discarded` is
+   output only; the discard example's arithmetic; `MAX_BURST`); `audio-media-flow`
+   (the software clock of 2.15, #4149); `custom-audio-stream-port` (the teardown is in
+   `pjsua_aud_stop_stream()`, stale line numbers); `audio-frame-manipulation` (the
+   preview hooks since 2.4, snippet variables); `audio-device-changes`, `switchboard`
+   (titles); `echo-cancellation` (releases). Not done, to ask the maintainer: seven
+   blocks in `conference-bridge`, `custom-audio-stream-port` and
+   `audio-frame-manipulation` do not compile as written, as they use placeholders
+   (application helpers, `...` arguments, code continued from another block).
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

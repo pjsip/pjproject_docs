@@ -56,17 +56,18 @@ The PJSUA call-teardown sequence
 --------------------------------
 
 The audio media is torn down in :source:`pjsip/src/pjsua-lib/pjsua_aud.c`,
-in ``stop_media_session`` (around line 520). The relevant
+in ``pjsua_aud_stop_stream()``, which ``stop_media_session()`` in
+:source:`pjsip/src/pjsua-lib/pjsua_media.c` calls. The relevant
 sequence (with the substituted custom port called
 ``media_port`` and the precreated stream called ``strm``):
 
 .. code-block:: c
 
    /* Step 1: queue bridge removal of media_port. */
-   pjsua_conf_remove_port(call_med->strm.a.conf_slot);   /* ~:522 */
+   pjsua_conf_remove_port(call_med->strm.a.conf_slot);
 
    /* Step 2: notify the application. */
-   pjsua_var.ua_cfg.cb.on_stream_destroyed(...);         /* ~:550 */
+   pjsua_var.ua_cfg.cb.on_stream_destroyed(...);
 
    /* Step 3: if the application asked PJSUA to own the
     *         substituted port and it differs from the
@@ -77,11 +78,11 @@ sequence (with the substituted custom port called
    if (call_med->strm.a.destroy_port &&
        call_med->strm.a.media_port != stream_port)
    {
-       pjmedia_port_destroy(call_med->strm.a.media_port);  /* ~:562 */
+       pjmedia_port_destroy(call_med->strm.a.media_port);
    }
 
    /* Step 4: always destroy the stream. */
-   pjmedia_stream_destroy(strm);                          /* ~:567 */
+   pjmedia_stream_destroy(strm);
 
 Two non-obvious facts about this sequence shape the rest of
 the document:
