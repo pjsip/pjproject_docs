@@ -79,7 +79,11 @@ after the maintainer confirms. For each library:
   submitted to pjproject as one pull request. Comment fixes found while writing
   the guides are separate commits on the same branch (the rules are in
   `CLAUDE.md`, "Editing pjproject").
-- The pin points to that branch (pjproject `07d77c99b`, moved with each comment fix), so
+- Keep `PR.md` in step with the work (maintainer, 2026-12-23): its Summary describes
+  the whole overhaul (the reasons, the main changes, what was checked and what is left,
+  and the size of the change), so update it whenever one of those changes, and add each
+  comment fix to its library's section.
+- The pin points to that branch (pjproject `606acadc6`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -334,6 +338,11 @@ In this order:
    Darwin, so Doxygen never sees it, and `@def` does not help.
 5. The pjproject pull request (delete the submodule's `PR.md` first; rebase the branch
    on `master`, 123 commits ahead on 2026-12-22), then phase 4.
+6. Review the Guides pages (`guides/`, 67 pages) one by one against the source at the
+   pin (maintainer, 2026-12-23). They were moved and renamed from "Specific Guides";
+   only errors found along the way were fixed. Propose the batches first. When done,
+   update point 6 of the Summary in the submodule's `PR.md`, which says they have not
+   been reviewed yet.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`
