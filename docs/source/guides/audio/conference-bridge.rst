@@ -279,8 +279,9 @@ below apply there.)
 the clock thread inside ``get_frame()``):
 ``startTransmit`` / ``stopTransmit``, ``AudioMedia*`` registration /
 unregistration through subclass constructors and destructors, and
-since :pr:`4916` also :cpp:any:`pjsua_conf_adjust_conn_level`
-(routed as ``PJMEDIA_CONF_OP_ADJUST_CONN_LEVEL``).
+since :pr:`4916` also PJMEDIA's :cpp:any:`pjmedia_conf_adjust_conn_level`
+(routed as ``PJMEDIA_CONF_OP_ADJUST_CONN_LEVEL``), which neither PJSUA-LIB
+nor PJSUA2 wraps.
 
 **Not queued:** the per-port level adjusters
 ``adjustTxLevel`` / ``adjustRxLevel``
@@ -780,10 +781,6 @@ PJSUA-LIB equivalents
 +------------------------------------------------------+--------------------------------------------------------+
 | ``AudioMedia::adjustTxLevel()`` /                    | :cpp:any:`pjsua_conf_adjust_tx_level()` /              |
 | ``adjustRxLevel()``                                  | :cpp:any:`pjsua_conf_adjust_rx_level()`                |
-+------------------------------------------------------+--------------------------------------------------------+
-| no PJSUA2 wrapper — C++ apps can call PJSUA-LIB      | :cpp:any:`pjsua_conf_adjust_conn_level()`              |
-| directly; SWIG-bound languages (Java/C#/Python/…)    |                                                        |
-| have no path                                         |                                                        |
 +------------------------------------------------------+--------------------------------------------------------+
 | no PJSUA2 wrapper — C++ apps can call PJSUA-LIB      | :cpp:any:`pjsua_conf_configure_port()`                 |
 | directly; SWIG-bound languages (Java/C#/Python/…)    |                                                        |

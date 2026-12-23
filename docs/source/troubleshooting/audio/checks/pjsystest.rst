@@ -126,7 +126,7 @@ the backend is enabled during compilation).
 Testing different audio buffer size
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Change :cpp:any:`OVERRIDE_AUDDEV_REC_LAT` and :cpp:any:`OVERRIDE_AUDDEV_PLAY_LAT` in
+Change ``OVERRIDE_AUDDEV_REC_LAT`` and ``OVERRIDE_AUDDEV_PLAY_LAT`` in
 :source:`systest.h <pjsip-apps/src/pjsystest/systest.h>` to experiment with different 
 audio buffer size (values are
 in milliseconds). The objective is to get the minimum latency without
@@ -136,6 +136,6 @@ Testing different audio device clock rate
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Choosing higher clock rate in audio device can minimize latency. Change
-:cpp:any:`DEV_CLOCK_RATE` in :source:`systest.h <pjsip-apps/src/pjsystest/systest.h>` 
+``DEV_CLOCK_RATE`` in :source:`systest.h <pjsip-apps/src/pjsystest/systest.h>` 
 to experiment with different clock
 rates.

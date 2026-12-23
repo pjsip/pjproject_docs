@@ -25,7 +25,7 @@ that pjproject #5293 had removed.
 |---|---|
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
-| 3. Content: rewrite and update pages, fix the known broken references | in progress: Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index, and the Java and C# binding pages, built and tested on Linux with make and CMake) |
+| 3. Content: rewrite and update pages, fix the known broken references | in progress: known broken references all fixed (2026-12-22); Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index, and the Java and C# binding pages, built and tested on Linux with make and CMake) |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
 
 ## Phase 2: structure
@@ -79,7 +79,7 @@ after the maintainer confirms. For each library:
   submitted to pjproject as one pull request. Comment fixes found while writing
   the guides are separate commits on the same branch (the rules are in
   `CLAUDE.md`, "Editing pjproject").
-- The pin points to that branch (pjproject `454decceb`, moved with each comment fix), so
+- The pin points to that branch (pjproject `07d77c99b`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -146,6 +146,12 @@ the actual behaviour):
   archive before the flags. That suits iOS, where `configure-iphone` sets `AR` to
   `libtool -static ... -o`, but on desktop Linux GNU `ar` fails ("invalid option --
   'j'"). The C# binding page sends desktop builds to CMake.
+- `pjsua_conf_adjust_conn_level()` is missing. `pjmedia_conf_adjust_conn_level()`
+  sets the level of one connection (source to sink) in the bridge, but neither
+  PJSUA-LIB nor PJSUA2 wraps it, as they wrap the per-port levels
+  (`pjsua_conf_adjust_tx_level()`, `AudioMedia::adjustTxLevel()`). The conference
+  bridge page was written expecting `pjsua_conf_adjust_conn_level()`; it now says
+  neither layer wraps the PJMEDIA function.
 
 ## PJSUA-LIB Guide
 
@@ -218,7 +224,7 @@ pick up, by machine:
   Doxygen 1.9.8 ("Windows setup", last point).
 - **Windows:** `windows/build_vs`, as approved in item 3; propose the
   `build_vs`/`build_cmake` question first.
-- **Any machine:** item 4.
+- **Any machine:** item 5.
 
 Each session reads `CLAUDE.md` first: proposals before changes, and the maintainer's
 "go" before starting each one.
@@ -311,8 +317,23 @@ In this order:
      builds moved to the target's `build_instructions` (above). Before writing, propose
      to the maintainer whether to do the same for `windows/build_vs` and
      `windows/build_cmake`.
-4. The known broken references, the pjproject pull request (delete the submodule's
-   `PR.md` first), and phase 4.
+4. Done 2026-12-22: the known broken references, all 43 (`tools/known_broken_refs.txt`
+   is empty; `check` now fails on any unresolved reference). 23 had the wrong role or
+   were PJSUA2 typedefs, which the reference declared without `pj::`. `conf.py`
+   (`qualify_pjsua2_names()`) now declares all 47 PJSUA2 typedefs and typedef'd structs
+   in `pj`, so every PJSUA2 symbol takes `pj::`; 8 are not in the reference and are now plain code
+   (system functions, pjsystest macros, `VideoMedia`'s protected `registerMediaPort()`,
+   the writing guide's example); 10 named API that does not exist (no
+   `pjsua_conf_adjust_conn_level()`, no `PJSUA_REG_USE_ALL_PROXY`, the internal
+   `pjsua_media_acc_is_using_upnp()`, and macros removed long ago:
+   `PJ_ENABLE_EXTRA_CHECK` since 2.13, :pr:`3008`, `PJ_HASH_USE_OWN_TOLOWER` since 2.10,
+   `PJMEDIA_HAS_LIBRESAMPLE`/`_SPEEX_RESAMPLE`, now `PJMEDIA_RESAMPLE_IMP`,
+   `PJMEDIA_SOUND_IMPLEMENTATION`); the text was corrected. One header fix:
+   `pj_timer_heap_dump()` shown with `|| defined(DOXYGEN)` (in `PR.md`).
+   `PJ_QOS_IMPLEMENTATION` stays plain code: it is defined only on Windows Mobile and
+   Darwin, so Doxygen never sees it, and `@def` does not help.
+5. The pjproject pull request (delete the submodule's `PR.md` first; rebase the branch
+   on `master`, 123 commits ahead on 2026-12-22), then phase 4.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

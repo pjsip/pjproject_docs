@@ -101,10 +101,9 @@ Most readers arrive from a search engine, so titles and URLs matter:
   into the pjproject tree.
 - Write plain, compact, direct sentences. `README.md` is the reference for how
   compact: the maintainer approved its register.
-- For a typedef or a typedef'd struct of PJSUA2, `:cpp:any:` resolves only
-  without the namespace: ``:cpp:any:`ToneDescVector` ``, not
-  ``:cpp:any:`pj::ToneDescVector` ``. Classes take the namespace:
-  ``:cpp:any:`pj::ToneGenerator` ``.
+- Name every PJSUA2 symbol with its namespace, typedefs included:
+  ``:cpp:any:`pj::ToneGenerator` ``, ``:cpp:any:`pj::ToneDescVector` ``.
+  Without it, `:cpp:any:` does not resolve.
 - Link a topic to the guide page that covers it (the PJSUA-LIB or PJSUA2 Guide, or
   Guides) rather than to its API reference group. Link the API reference only when
   no page covers it; symbols still link to it through `:cpp:any:`.

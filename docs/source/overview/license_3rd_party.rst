@@ -264,8 +264,8 @@ Speex
          :c:macro:`PJMEDIA_HAS_SPEEX_AEC` to zero.
 
        - **Speex sample rate converter**: Speex sample rate converter is only used 
-         when :c:macro:`PJMEDIA_HAS_SPEEX_RESAMPLE` macro is set to non-zero. The 
-         default is disabled.
+         when :c:macro:`PJMEDIA_RESAMPLE_IMP` is set to :c:macro:`PJMEDIA_RESAMPLE_SPEEX`.
+         The default is libresample (``PJMEDIA_RESAMPLE_LIBRESAMPLE``).
 
 
 iLBC Codec

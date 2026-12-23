@@ -45,7 +45,7 @@ field or by the accounts' settings:
    ``PJSUA_CALL_REINIT_MEDIA``, ``PJSUA_CALL_UPDATE_CONTACT`` and
    ``PJSUA_CALL_UPDATE_VIA`` by default, after the registration, if any; 0 sends none.
 
-The account settings are in its :cpp:any:`AccountIpChangeConfig`
+The account settings are in its :cpp:any:`pj::AccountIpChangeConfig`
 (``AccountConfig::ipChangeConfig``). ``reinvUseUpdate``, false by default, sends UPDATE
 instead of re-INVITE when the other side allows it, since 2.13 (:pr:`3146`).
 

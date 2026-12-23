@@ -333,7 +333,7 @@ constructor:
 - ``videoConfig`` (:cpp:any:`pj::AccountVideoConfig`) and ``textConfig``
   (:cpp:any:`pj::AccountTextConfig`): video and real-time text; see
   :doc:`/pjsua2/using/media_video` and :doc:`/guides/media/real-time-text`.
-- ``ipChangeConfig`` (:cpp:any:`AccountIpChangeConfig`): what to do when the IP
+- ``ipChangeConfig`` (:cpp:any:`pj::AccountIpChangeConfig`): what to do when the IP
   address changes; see :doc:`/pjsua2/using/network-changes`.
 
 An :cpp:any:`pj::AccountConfig` can be saved to and loaded from a JSON file; see

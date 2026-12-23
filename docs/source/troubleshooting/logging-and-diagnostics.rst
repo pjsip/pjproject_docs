@@ -68,7 +68,7 @@ Capturing logs
 Choosing a log level
 ~~~~~~~~~~~~~~~~~~~~
 
-The :cpp:any:`PJ_LOG` macro takes a level 0–6 (:sourcedir:`pjlib/src/pj/log.c`):
+The :c:macro:`PJ_LOG` macro takes a level 0–6 (:sourcedir:`pjlib/src/pj/log.c`):
 
 +-------+--------+--------------------------------------+
 | Level | Name   | What you see                         |
@@ -874,7 +874,7 @@ PJSUA-LIB equivalents
 References
 ----------
 
-- :cpp:any:`PJ_LOG` macro and level conventions:
+- :c:macro:`PJ_LOG` macro and level conventions:
   :sourcedir:`pjlib/include/pj/log.h`
 - :cpp:any:`pjsua_logging_config`:
   :sourcedir:`pjsip/include/pjsua-lib/pjsua.h`

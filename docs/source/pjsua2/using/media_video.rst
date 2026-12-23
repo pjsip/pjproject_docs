@@ -368,14 +368,14 @@ Video windows
 -------------
 
 A :cpp:any:`pj::VideoWindow` is the window of an incoming video or a preview.
-:cpp:any:`pj::VideoWindow::getInfo()` returns its state, a :cpp:any:`VideoWindowInfo`,
+:cpp:any:`pj::VideoWindow::getInfo()` returns its state, a :cpp:any:`pj::VideoWindowInfo`,
 including its native handle, and :cpp:any:`pj::VideoWindow::Show()`,
 :cpp:any:`pj::VideoWindow::setPos()`, :cpp:any:`pj::VideoWindow::setSize()`,
 :cpp:any:`pj::VideoWindow::rotate()` and :cpp:any:`pj::VideoWindow::setFullScreen()`
 manage it.
 
 On some platforms, such as for the preview on iOS, the window is the platform's own
-(``isNative`` in :cpp:any:`VideoWindowInfo`), which the application manages with the
+(``isNative`` in :cpp:any:`pj::VideoWindowInfo`), which the application manages with the
 platform's API instead.
 
 :cpp:any:`pj::VideoWindow::setWindow()` makes the video render into a window of the

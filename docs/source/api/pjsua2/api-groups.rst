@@ -45,7 +45,7 @@ Accounts
   :cpp:any:`pj::AccountPresConfig`, :cpp:any:`pj::AccountMwiConfig`,
   :cpp:any:`pj::AccountNatConfig`, :cpp:any:`pj::AccountMediaConfig`,
   :cpp:any:`pj::AccountVideoConfig`, :cpp:any:`pj::AccountTextConfig` and
-  :cpp:any:`AccountIpChangeConfig`.
+  :cpp:any:`pj::AccountIpChangeConfig`.
 - :cpp:any:`pj::AccountInfo`, and :cpp:any:`pj::DeferredResponse` for answering a request
   later.
 

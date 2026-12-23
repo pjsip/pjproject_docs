@@ -156,10 +156,9 @@ behaviour is implemented by inserting a custom intermediate
 ``pjmedia_port`` — application code that consumes incoming frames
 from one or more upstream sources and emits a single composed
 frame for downstream sinks. In PJSUA2, derive from ``VideoMedia``,
-register the underlying port via
-:cpp:func:`pj::VideoMedia::registerMediaPort()`, then connect
-upstream sources into it and it into the eventual sink like any other
-``VideoMedia``.
+register the underlying port via ``registerMediaPort()``, a protected
+member of :cpp:any:`pj::VideoMedia`, then connect upstream sources into
+it and it into the eventual sink like any other ``VideoMedia``.
 
 This pattern handles, among others:
 
@@ -380,9 +379,9 @@ PJSUA-LIB equivalents
 +------------------------------------------------------+--------------------------------------------------------+
 | ``VideoMedia::stopTransmit(sink)``                   | :cpp:any:`pjsua_vid_conf_disconnect()`                 |
 +------------------------------------------------------+--------------------------------------------------------+
-| :cpp:func:`pj::VideoMedia::registerMediaPort()`      | :cpp:any:`pjsua_vid_conf_add_port()`                   |
+| ``VideoMedia::registerMediaPort()``                  | :cpp:any:`pjsua_vid_conf_add_port()`                   |
 +------------------------------------------------------+--------------------------------------------------------+
-| :cpp:func:`pj::VideoMedia::unregisterMediaPort()`    | :cpp:any:`pjsua_vid_conf_remove_port()`                |
+| ``VideoMedia::unregisterMediaPort()``                | :cpp:any:`pjsua_vid_conf_remove_port()`                |
 +------------------------------------------------------+--------------------------------------------------------+
 | :cpp:func:`pj::Endpoint::onVideoMediaOpCompleted()`  | :cpp:any:`pjsua_callback::on_vid_conf_op_completed`    |
 +------------------------------------------------------+--------------------------------------------------------+

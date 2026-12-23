@@ -271,7 +271,7 @@ changed in place; recreate the transport (close the old, create the
 new). The media ``rtp_cfg.bound_addr`` updated through
 ``acc_modify`` / ``modify`` is picked up the next time a media
 transport is created — for new calls, and for existing calls that
-are refreshed with :c:macro:`PJSUA_CALL_REINIT_MEDIA` (which is part
+are refreshed with :cpp:any:`PJSUA_CALL_REINIT_MEDIA` (which is part
 of the default ``reinviteFlags``, so ``handleIpChange`` itself
 triggers it).
 
@@ -312,9 +312,9 @@ By default, :cpp:func:`pj::Endpoint::handleIpChange` keeps active
 calls alive and refreshes them via re-INVITE (or UPDATE, see above)
 once re-registration completes. The refresh uses
 :cpp:any:`pj::AccountIpChangeConfig::reinviteFlags`, defaulting to
-:c:macro:`PJSUA_CALL_REINIT_MEDIA` |
-:c:macro:`PJSUA_CALL_UPDATE_CONTACT` |
-:c:macro:`PJSUA_CALL_UPDATE_VIA`.
+:cpp:any:`PJSUA_CALL_REINIT_MEDIA` |
+:cpp:any:`PJSUA_CALL_UPDATE_CONTACT` |
+:cpp:any:`PJSUA_CALL_UPDATE_VIA`.
 
 Two situations the automatic flow doesn't cover and the application
 must handle:
@@ -324,12 +324,12 @@ must handle:
   steps:
 
   1. Update Contact only (no new offer) via UPDATE with
-     :c:macro:`PJSUA_CALL_NO_SDP_OFFER` so the peer can route its
+     :cpp:any:`PJSUA_CALL_NO_SDP_OFFER` so the peer can route its
      pending answer to the new address. Not every endpoint
      supports UPDATE — if a proxy is in the path you can usually
      skip this step.
   2. Update media after the answer arrives, via UPDATE / re-INVITE
-     with :c:macro:`PJSUA_CALL_REINIT_MEDIA`.
+     with :cpp:any:`PJSUA_CALL_REINIT_MEDIA`.
 
 - **IP change before a call is confirmed.** For *outgoing* calls
   the call is disconnected and reported via
@@ -432,14 +432,14 @@ Progress callback
 underlying :cpp:any:`pjsua_callback::on_ip_change_progress`
 (PJSUA-LIB) fire for each stage of the operation:
 
-- :c:macro:`PJSUA_IP_CHANGE_OP_RESTART_LIS` — listener restart
-- :c:macro:`PJSUA_IP_CHANGE_OP_ACC_SHUTDOWN_TP` — per-account
+- :cpp:any:`PJSUA_IP_CHANGE_OP_RESTART_LIS` — listener restart
+- :cpp:any:`PJSUA_IP_CHANGE_OP_ACC_SHUTDOWN_TP` — per-account
   transport shutdown
-- :c:macro:`PJSUA_IP_CHANGE_OP_ACC_UPDATE_CONTACT` — re-REGISTER
-- :c:macro:`PJSUA_IP_CHANGE_OP_ACC_HANGUP_CALLS` — call hang-up
-- :c:macro:`PJSUA_IP_CHANGE_OP_ACC_REINVITE_CALLS` — call refresh
+- :cpp:any:`PJSUA_IP_CHANGE_OP_ACC_UPDATE_CONTACT` — re-REGISTER
+- :cpp:any:`PJSUA_IP_CHANGE_OP_ACC_HANGUP_CALLS` — call hang-up
+- :cpp:any:`PJSUA_IP_CHANGE_OP_ACC_REINVITE_CALLS` — call refresh
   (re-INVITE / UPDATE)
-- :c:macro:`PJSUA_IP_CHANGE_OP_COMPLETED` — all stages done
+- :cpp:any:`PJSUA_IP_CHANGE_OP_COMPLETED` — all stages done
 
 Each invocation carries a status code and per-stage info — use this
 for UI feedback or to time the overall switch.

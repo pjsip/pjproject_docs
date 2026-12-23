@@ -115,6 +115,8 @@ def generate_api_reference():
             with open(path, 'wt', encoding='utf-8') as f:
                 f.write(txt)
 
+        qualify_pjsua2_names(os.path.join(tmp, 'doxygen', 'pjsip', 'xml'))
+
         for comp in PJ_COMPONENTS:
             sync_tree(os.path.join(tmp, 'doxygen', comp, 'xml'),
                       os.path.join(PJ_DIR, comp, 'docs', 'xml'))
@@ -135,6 +137,70 @@ def generate_api_reference():
 
             set_group_titles(xml_dir, os.path.join(out_dir, 'group'))
             sync_tree(out_dir, os.path.join(API_DIR, api_name))
+
+
+def qualify_pjsua2_names(xml_dir):
+    """Declare the PJSUA2 typedefs and typedef'd structs in namespace pj.
+
+    Breathe names a typedef rendered in a group page without its namespace
+    (MediaPort, not pj::MediaPort), although Doxygen gives the qualified name.
+    And with TYPEDEF_HIDES_STRUCT, Doxygen itself drops the namespace of a
+    "typedef struct X {...} X;" in namespace pj. Put the namespace back, so that
+    every PJSUA2 symbol is pj::Name and the types they use link.
+    """
+    groups = {}
+    for fname in os.listdir(xml_dir):
+        if fname.startswith('group__') and fname.endswith('.xml'):
+            with open(os.path.join(xml_dir, fname), encoding='utf-8') as f:
+                groups[fname] = f.read()
+
+    # Typedefs: use Doxygen's qualified name as the name.
+    def qualify_typedef(m):
+        name, qname = m.group(2), m.group(3)
+        if not name or not qname.endswith('::' + name):
+            return m.group(0)
+        return m.group(1) + qname + m.group(0)[len(m.group(1)) + len(name):]
+    typedef_re = re.compile(r'(<memberdef kind="typedef"[^>]*>.*?<name>)(.*?)'
+                            r'</name>\s*<qualifiedname>(.*?)</qualifiedname>',
+                            re.S)
+    for fname in groups:
+        groups[fname] = typedef_re.sub(qualify_typedef, groups[fname])
+
+    # Structs, unions and classes of a namespace pj header without pj::.
+    compound_re = re.compile(r'<compounddef id="(\w+)" kind="(?:struct|union|'
+                             r'class)"[^>]*>\s*<compoundname>([^:<]+)'
+                             r'</compoundname>')
+    location_re = re.compile(r'<location file="([^"]*/include/pjsua2/[^"]*)"')
+    renamed = {}
+    for fname in os.listdir(xml_dir):
+        if not fname.startswith(('struct', 'union', 'class')):
+            continue
+        path = os.path.join(xml_dir, fname)
+        with open(path, encoding='utf-8') as f:
+            txt = f.read()
+        m, loc = compound_re.search(txt), location_re.search(txt)
+        if not (m and loc and os.path.exists(loc.group(1))):
+            continue
+        with open(loc.group(1), encoding='utf-8', errors='ignore') as f:
+            if 'namespace pj' not in f.read():
+                continue
+        refid, name = m.groups()
+        renamed[refid] = name
+        txt = txt.replace(f'<compoundname>{name}</compoundname>',
+                          f'<compoundname>pj::{name}</compoundname>')
+        txt = txt.replace(f'<qualifiedname>{name}::',
+                          f'<qualifiedname>pj::{name}::')
+        with open(path, 'wt', encoding='utf-8') as f:
+            f.write(txt)
+    for fname in groups:
+        for refid, name in renamed.items():
+            groups[fname] = groups[fname].replace(
+                f'<innerclass refid="{refid}" prot="public">{name}<',
+                f'<innerclass refid="{refid}" prot="public">pj::{name}<')
+
+    for fname, txt in groups.items():
+        with open(os.path.join(xml_dir, fname), 'wt', encoding='utf-8') as f:
+            f.write(txt)
 
 
 def set_group_titles(xml_dir, rst_dir):

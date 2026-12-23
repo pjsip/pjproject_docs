@@ -134,8 +134,8 @@ Endpoint-level enable, then optional per-account opt-out:
    }
 
 The :cpp:any:`pjsua_upnp_use` enum has two values:
-:c:macro:`PJSUA_UPNP_USE_DEFAULT` (follow the global setting) and
-:c:macro:`PJSUA_UPNP_USE_DISABLED` (opt this account out).
+:cpp:any:`PJSUA_UPNP_USE_DEFAULT` (follow the global setting) and
+:cpp:any:`PJSUA_UPNP_USE_DISABLED` (opt this account out).
 SIP-signalling and media-transport use are configured
 independently via ``sipUpnpUse`` and ``mediaUpnpUse``.
 
@@ -160,9 +160,6 @@ Mirror configuration on :cpp:any:`pjsua_config` (global) and
     acc_cfg.sip_upnp_use   = PJSUA_UPNP_USE_DEFAULT;
     acc_cfg.media_upnp_use = PJSUA_UPNP_USE_DEFAULT;
 
-The helper :cpp:any:`pjsua_media_acc_is_using_upnp` reports the
-effective combined state (global ``enable_upnp`` AND not
-account-disabled AND init successful).
 
 pjsua CLI
 ~~~~~~~~~

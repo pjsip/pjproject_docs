@@ -65,6 +65,7 @@ Typography conventions
       - C field: ``:cpp:any:`pjsua_callback::on_call_state``` --> :cpp:any:`pjsua_callback::on_call_state`
       - PJSUA2 class: ``:cpp:any:`pj::AccountConfig``` --> :cpp:any:`pj::AccountConfig`
       - PJSUA2 method: ``:cpp:any:`pj::Account::create()``` --> :cpp:any:`pj::Account::create()`
+      - PJSUA2 typedef: ``:cpp:any:`pj::ToneDescVector``` --> :cpp:any:`pj::ToneDescVector`
 
 - For other identifier: ``identifier``
 - ``command``
@@ -75,10 +76,14 @@ Typography conventions
 
 .. note::
 
-   - Sometimes macros wouldn't resolve, e.g. :c:macro:`PJ_HAS_TCP`. Many PJLIB macros
-     won't resolve. Could it be because some macros are declared in CFLAGS by
-     ``configure`` (so they are not picked up by Doxygen)?
-   - nested struct member wouldn't resolve, e.g.: :cpp:any:`pjsua_acc_config::ip_change_cfg::hangup_calls`, so you need to break it down into separate parts, e.g. :cpp:any:`hangup_calls <pjsua_ip_change_acc_cfg::hangup_calls>` of :cpp:any:`pjsua_acc_config::ip_change_cfg`
+   - An enumerator is not a macro, even if it looks like one: use ``:cpp:any:``, e.g.
+     ``:cpp:any:`PJSUA_CALL_REINIT_MEDIA``` --> :cpp:any:`PJSUA_CALL_REINIT_MEDIA`.
+   - A macro that Doxygen never sees is not in the reference: one defined only in
+     ``#if`` branches that are inactive for Doxygen (``PJ_QOS_IMPLEMENTATION``), or
+     set only on the compiler's command line. Write it as an inline literal, in double
+     backquotes, without a role.
+     ``python tools/docs.py check`` reports every reference that does not resolve.
+   - nested struct member wouldn't resolve, e.g.: ``:cpp:any:`pjsua_acc_config::ip_change_cfg::hangup_calls```, so you need to break it down into separate parts, e.g. :cpp:any:`hangup_calls <pjsua_ip_change_acc_cfg::hangup_calls>` of :cpp:any:`pjsua_acc_config::ip_change_cfg`
    - For full reference see https://www.sphinx-doc.org/en/master/usage/restructuredtext/domains.html#cpp-domain
 
 

@@ -57,7 +57,8 @@ the settings in :any:`config_site.h`:
    by **32 KB**. 
 #. **Disable resampling**. If all media components are running at the same 
    clock rate, disable resampling by setting
-   :c:macro:`PJMEDIA_HAS_LIBRESAMPLE` to 0, to reduce executable size by **45 KB**.
+   :c:macro:`PJMEDIA_RESAMPLE_IMP` to :c:macro:`PJMEDIA_RESAMPLE_NONE`, to reduce executable
+   size by **45 KB**.
 #. **Disable unused codecs**. For example, 
    disable speex by declaring :c:macro:`PJMEDIA_HAS_SPEEX_CODEC` to 0, 
    disable iLBC by declaring :c:macro:`PJMEDIA_HAS_ILBC_CODEC` to 0, 
@@ -85,10 +86,6 @@ the settings in :any:`config_site.h`:
    message. You can then look for the error description in libraries
    source codes. Omitting the error
    description will reduce executable size by approximately **20 KB**. 
-#. **Disable run-time checks**. All the libraries are equipped with
-   run-time checks to prevent bad parameters from crashing the software.
-   Although this is not recommended, it can be disabled by setting :c:macro:`PJ_ENABLE_EXTRA_CHECK` to
-   0. This will reduce executable size by approximately **20 KB**. 
 #. **Disable stack checks**. PJLIB is equipped with stack overflow
    detection. This can be disabled by setting
    :c:macro:`PJ_OS_HAS_CHECK_STACK` to 0, to reduce executable size by
@@ -96,18 +93,11 @@ the settings in :any:`config_site.h`:
 #. **Disable CRC32 table**, by setting
    :c:macro:`PJ_CRC32_HAS_TABLES` to 0, to reduce executable size by about **1 KB**,
    only if you use ICE. Note the non-table based is more than an order of magnitude slower.
-#. **Use your own sound device abstraction**,
-   rather than PortAudio. If you are porting PJSIP to an embedded platform,
-   you will need to create your own sound device abstraction. So supposing
-   we don't use PortAudio and use the NULL sound device implementation
-   (by declaring :c:macro:`PJMEDIA_SOUND_IMPLEMENTATION` to :c:macro:`PJMEDIA_SOUND_NULL_SOUND`), we will
-   reduce executable size by approximately **49 KB**.
-
-   .. note::
-
-        This has been deprecated since the use of :any:`PJMEDIA-AudioDev API </api/pjmedia/pjmedia-audiodev>`.
-        See :source:`pjmedia/include/pjmedia-audiodev/config.h`
-        for supported audio device backends.
+#. **Include only the audio device backends you need**. The backends are selected with the
+   ``PJMEDIA_AUDIO_DEV_HAS_*`` macros in :source:`pjmedia/include/pjmedia-audiodev/config.h`
+   (see :doc:`/api/pjmedia/pjmedia-audiodev`). On an embedded platform you may write your own
+   backend; without audio hardware, the null audio device can be used instead, by setting
+   :c:macro:`PJMEDIA_AUDIO_DEV_HAS_NULL_AUDIO` to 1.
 
 #. **Reduce logging verbosity**. 
    The default logging level is 5, to provide enough information for debugging. 

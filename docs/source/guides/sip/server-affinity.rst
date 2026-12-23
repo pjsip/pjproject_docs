@@ -259,9 +259,9 @@ Behaviour and caveats
   bypass both outbound and account proxies (``reg_use_proxy = 0``)
   and UDP affinity is enabled, the configured proxies may still
   appear in REGISTER routing alongside the affinity pin, partially
-  defeating the ``reg_use_proxy=0`` intent. Use the default
-  :c:macro:`PJSUA_REG_USE_ALL_PROXY` together with UDP affinity if
-  this matters.
+  defeating the ``reg_use_proxy=0`` intent. Use the default,
+  :c:macro:`PJSUA_REG_USE_OUTBOUND_PROXY` | :c:macro:`PJSUA_REG_USE_ACC_PROXY`
+  (3), together with UDP affinity if this matters.
 
 - **Pinned host unreachable, alternates exist.** Failover to a
   different alternate from the resolved set happens via the

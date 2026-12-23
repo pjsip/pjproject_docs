@@ -82,12 +82,6 @@ Use the optimum number of SIP worker threads in the application. The optimum
 number would be equal to the number of processors (or processor cores)
 in the system.
 
-Run-time checks
-~~~~~~~~~~~~~~~~~~
-The libraries are equipped with run-time checks to prevent bad parameters from crashing the
-software. This feature can be disabled by setting
-:c:macro:`PJ_ENABLE_EXTRA_CHECK` to 0. 
-
 Stack checks
 ~~~~~~~~~~~~~~~~~~~
 PJLIB is equipped with stack overflow detection. This feature can be disabled by
@@ -108,12 +102,6 @@ unescape *in-place* by setting :c:macro:`PJSIP_UNESCAPE_IN_PLACE` to 1. Note
 that unescaping in place will modify the original message, so don't do
 this if the application needs to access the original message after it
 has been parsed (pjsip does not need this access). 
-
-Hash tolower Optimization
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-By setting :c:macro:`PJ_HASH_USE_OWN_TOLOWER` to one, the hash
-function will convert the key to lower case and calculate the hash value
-in one loop. 
 
 Release mode
 ~~~~~~~~~~~~~~~~~~
