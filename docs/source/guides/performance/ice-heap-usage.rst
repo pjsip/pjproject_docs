@@ -18,7 +18,7 @@ and how to set various settings to reduce its consumption.
 Scope
 -----
 
-This test uses **pjsua** application from the :any:`Samples </api/samples>`, with
+This test uses **pjsua** application from the :any:`Samples </samples/index>`, with
 all NAT traversal features enabled (STUN, ICE, and TURN).  Memory usage of non-PJNATH components
 will not be shown nor calculated.
 

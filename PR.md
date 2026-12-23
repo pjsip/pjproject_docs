@@ -109,6 +109,9 @@ The main changes:
 - **Moved in:** iOS push notifications, and MinGW-w64 under Windows. The empty
   `guidelines-other` page is removed, and coding style moves to a new Contributing
   section.
+- **Writing guide:** the rules for writing pages (audience, titles and URLs, writing,
+  example programs) are in the writing guide, one place for people and AI agents;
+  `CLAUDE.md` points to it.
 
 ### 2. PJSUA-LIB Guide
 

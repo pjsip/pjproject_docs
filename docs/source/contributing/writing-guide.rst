@@ -4,7 +4,125 @@ Writing Guide for the PJSIP Documentation
 .. contents:: Table of Contents
    :depth: 2
 
-Note: see this document online in https://docs.pjsip.org/en/latest/specific-guides/other/writing-guide.html
+This guide is for everyone who writes or changes these pages, people and AI agents. How
+to set up, build and check the docs is in the repository's ``README.md``
+(https://github.com/pjsip/pjproject_docs).
+
+
+Audience
+----------------------------------------------
+
+The docs are read by people and by LLMs (agents fetching pages, search and retrieval
+systems). Write every page for both:
+
+- Make each page self-contained. Say which API layer it is about (PJSUA2, PJSUA-LIB or
+  the lower layers) and which PJSIP versions it applies to. Do not rely on the reader
+  having read another page first; link to it instead.
+- Be explicit and exact. Name symbols with their roles so that they link to the API
+  reference, give defaults and units, and give the release or ``:pr:`` that introduced
+  a feature rather than "recently" or "new".
+- Use descriptive page titles and headings. A menu entry may carry a shorter title, set
+  in the toctree. The left menu also shows the headings inside pages; do not hide them
+  with ``:titlesonly:``.
+- Put facts in the text, not only in images. Make code examples complete.
+- Use the same term for the same thing throughout.
+
+
+Titles and URLs
+----------------------------------------------
+
+Most readers arrive from a search engine, so titles and URLs matter:
+
+- The page title (the first heading) becomes the HTML title, with "— PJSIP
+  documentation" appended, so it need not contain "PJSIP". It is descriptive and unique:
+  it names the platform or feature people search for, "Android features" or "Building
+  PJSIP for iOS with CMake", not "Features" or "Build with CMake", which other pages
+  share. To shorten a menu entry, give it a title in the toctree; never shorten the page
+  title for the menu.
+- The file name is the URL. Use lowercase, descriptive words separated by hyphens
+  (``dns-srv-failover.rst``). Search engines read an underscore as part of a word.
+- URLs are permanent. A moved or renamed page loses some ranking even with a redirect,
+  so rename only for a clear gain.
+
+
+Writing
+----------------------------------------------
+
+- Follow the conventions below: heading levels, ``:cpp:any:`` for C and C++ symbols,
+  ``:c:macro:`` for macros, ``:pr:`` and ``:issue:`` for pjproject pull requests and
+  issues, ``:source:`` and ``:sourcedir:`` for links into the pjproject tree.
+- Write plain, compact, direct sentences. The repository's ``README.md`` is the
+  reference for how compact.
+- Name every PJSUA2 symbol with its namespace, typedefs included:
+  ``:cpp:any:`pj::ToneGenerator```, ``:cpp:any:`pj::ToneDescVector```. Without it,
+  ``:cpp:any:`` does not resolve.
+- Link a topic to the guide page that covers it (the PJSUA-LIB or PJSUA2 Guide, or
+  Guides) rather than to its API reference group. Link the API reference only when no
+  page covers it; symbols still link to it through ``:cpp:any:``.
+- Check every statement about PJSIP's behaviour against the pjproject source at the
+  pinned commit. Cite the pull request that introduced a feature with ``:pr:``.
+- Do not copy lists that pjproject can print, such as every ``configure`` or CMake
+  option: say how to list them (``./configure --help``, ``cmake -LH -N <build-dir>``)
+  and give one example. A copied list goes out of date.
+- trac.pjsip.org is retired; its pages moved to this site. Link a trac page that did not
+  move to its Internet Archive copy (``web.archive.org``), and say in the text that it
+  is obsolete: what the docs link to there is obsolete.
+- Keep the features datasheet complete. When a page covers a feature or an RFC that
+  :doc:`/overview/features` and its pages (``overview/features_*.rst``, and the
+  ``common/common_*.rst`` files they include) do not list, check it in the source and
+  add it there in the same change, with its release and ``:pr:``.
+- A page created before it is written is a placeholder: under its title and opening
+  sentence, put the comment ``.. PLACEHOLDER: to be written`` (or ``partly written``)
+  and a note starting "**To be written.**" with an outline of the page.
+  ``python tools/docs.py check`` lists these pages. Remove both when the page is
+  written. Placeholders must not reach ``master``.
+
+
+Example programs
+----------------------------------------------
+
+Use snippets. A complete program must keep building as pjproject changes, so there is
+one only on the Getting Started pages (the language pages in "Developing with PJSIP",
+``get-started/c``, ``cpp``, ``python``, ``java-kotlin`` and ``csharp``, and the PJSIP
+Guide's), where it shows the structure of an application: create, initialize, create
+transports, start, add accounts, run, destroy. Every other page uses snippets and says
+where each goes in that structure: in the settings before :cpp:any:`pjsua_init()`, in
+a callback, after :cpp:any:`pjsua_start()`, and so on (for PJSUA-LIB, a step of
+:ref:`the life cycle <pjsua_lib_life_cycle>`). What a program's output would show, such
+as the order of states or the steps of an operation, goes in the text.
+
+Snippets:
+
+- Every snippet compiles: put it in a function in a scratch file with the headers it
+  needs, and build it without warnings (``tools/examples.mk``, as for a program).
+- Every variable a snippet uses is declared in it, or the text before it says what the
+  variable is and where it comes from ("``call_slot``, the call's slot from
+  ``pjsua_call_get_conf_port()``"). A variable the scratch file has to supply is one the
+  reader has to guess.
+- A short excerpt of output, such as lines of the call report, may show a format. It
+  comes from a real run.
+
+A complete program on a Getting Started page is built and run before the page is
+changed, and the page shows exactly the code that ran:
+
+- Build pjproject in the submodule, ``docs/source/pjproject``, which
+  ``python tools/docs.py setup`` keeps at the pin (``README.md``, "Testing the example
+  programs"), configured with the features the program needs (OpenSSL for TLS and
+  SRTP), and ``CFLAGS=-fPIC`` for the bindings. The build's files are git-ignored, and
+  Doxygen and Sphinx skip them. Put a CMake build directory outside the submodule.
+  Extract the page's blocks with ``python tools/docs.py extract``, and build C and C++
+  ones with ``tools/examples.mk`` (see the comment at its top). For the bindings, build
+  them as the Get Started pages say.
+- Run each program at least three times, and show output that every run gives (apart
+  from times, ports and addresses).
+
+Programs and output excerpts:
+
+- Programs talk to themselves or to a local address (127.0.0.1, or a second account in
+  the same program), never to a public server such as a public STUN server, which would
+  reveal the machine's public IP address.
+- Output shown on a page may contain a private LAN address (192.168.x.x), but no home
+  directory paths, user names, host names or public IP addresses.
 
 
 Heading convention
@@ -147,7 +265,7 @@ Sample linking to root API reference pages and samples:
 - :doc:`/api/pjnath/index`
 - :doc:`/api/pjlib-util/index`
 - :doc:`/api/pjlib/index`
-- :doc:`/api/samples`
+- :doc:`/samples/index`
 
 Linking to doxygen group/topic
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -167,85 +285,11 @@ To link to specific doxygen group/topic:
 Available cross-references:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Currenty available cross-references:
+To list the labels currently defined, run this in ``docs/source``:
 
 .. code-block:: shell
 
-
-   $ egrep -r '^.. _' * | grep rst
-   api/pjlib/api-groups.rst:.. _pjlib_pool:
-   api/pjlib/api-groups.rst:.. _pjlib_string:
-   api/pjnath/api-groups.rst:.. _ice:
-   api/pjnath/api-groups.rst:.. _stun:
-   api/pjnath/api-groups.rst:.. _turn:
-   api/pjnath/api-groups.rst:.. _upnp:
-   api/pjnath/api-groups.rst:.. _nat_detect:
-   api/pjmedia/pjmedia-audiodev.rst:.. _audiodev_supported_devs:
-   api/pjmedia/pjmedia-audiodev.rst:.. _alsa:
-   api/pjmedia/pjmedia-audiodev.rst:.. _jnisound:
-   api/pjmedia/pjmedia-audiodev.rst:.. _oboe:
-   api/pjmedia/pjmedia-audiodev.rst:.. _opensl:
-   api/pjmedia/pjmedia-audiodev.rst:.. _coreaudio:
-   api/pjmedia/pjmedia-audiodev.rst:.. _wmme:
-   api/pjmedia/pjmedia-audiodev.rst:.. _wasapi:
-   api/pjmedia/pjmedia-audiodev.rst:.. _portaudio:
-   api/pjmedia/pjmedia-audiodev.rst:.. _bdsound:
-   api/pjmedia/pjmedia-audiodev.rst:.. _null_audio:
-   api/pjmedia/pjmedia-videodev.rst:.. _android_cam:
-   api/pjmedia/pjmedia-videodev.rst:.. _avi_device:
-   api/pjmedia/pjmedia-videodev.rst:.. _avfoundation:
-   api/pjmedia/pjmedia-videodev.rst:.. _colorbar:
-   api/pjmedia/pjmedia-videodev.rst:.. _dshow:
-   api/pjmedia/pjmedia-videodev.rst:.. _ffmpeg_capture:
-   api/pjmedia/pjmedia-videodev.rst:.. _metal:
-   api/pjmedia/pjmedia-videodev.rst:.. _null_video:
-   api/pjmedia/pjmedia-videodev.rst:.. _opengl:
-   api/pjmedia/pjmedia-videodev.rst:.. _sdl:
-   api/pjmedia/pjmedia-videodev.rst:.. _guide_sdl:
-   api/pjmedia/pjmedia-videodev.rst:.. _sdl_opengl:
-   api/pjmedia/pjmedia-videodev.rst:.. _video4linux:
-   api/pjmedia/pjmedia-videodev.rst:.. _guide_video4linux:
-   api/pjmedia/pjmedia-videodev.rst:.. _qtdev:
-   api/pjmedia/pjmedia-codec.rst:.. _pjmedia-codec:
-   api/pjmedia/pjmedia-codec.rst:.. _amediacodec:
-   api/pjmedia/pjmedia-codec.rst:.. _bcg729:
-   api/pjmedia/pjmedia-codec.rst:.. _ffmpeg:
-   api/pjmedia/pjmedia-codec.rst:.. _g711:
-   api/pjmedia/pjmedia-codec.rst:.. _g722:
-   api/pjmedia/pjmedia-codec.rst:.. _g7221:
-   api/pjmedia/pjmedia-codec.rst:.. _gsm:
-   api/pjmedia/pjmedia-codec.rst:.. _ilbc:
-   api/pjmedia/pjmedia-codec.rst:.. _ipp:
-   api/pjmedia/pjmedia-codec.rst:.. _l16:
-   api/pjmedia/pjmedia-codec.rst:.. _lyra:
-   api/pjmedia/pjmedia-codec.rst:.. _opencore_amr:
-   api/pjmedia/pjmedia-codec.rst:.. _openh264:
-   api/pjmedia/pjmedia-codec.rst:.. _opus:
-   api/pjmedia/pjmedia-codec.rst:.. _passthrough:
-   api/pjmedia/pjmedia-codec.rst:.. _silk:
-   api/pjmedia/pjmedia-codec.rst:.. _speex:
-   api/pjmedia/pjmedia-codec.rst:.. _vid_toolbox_codec:
-   api/pjmedia/pjmedia-codec.rst:.. _libvpx:
-   get-started/android/build_instructions.rst:.. _android_create_app:
-   get-started/ios/issues.rst:.. _ios_bg:
-   get-started/guidelines-development.rst:.. _dev_start:
-   get-started/guidelines-development.rst:.. _config_site.h:
-   get-started/guidelines-api.rst:.. _which_api_to_use:
-   overview/license_3rd_party.rst:.. _licensing_3rd_party:
-   pjsua2/using/call.rst:.. _pjsua2_call_disconnection:
-   pjsua2/using/account.rst:.. _pjsua2_creating_userless_account:
-   specific-guides/sip/index.rst:.. _guide_adding_custom_header:
-   specific-guides/build_int/ffmpeg.rst:.. _guide_ffmpeg:
-   specific-guides/audio/webrtc.rst:.. _guide_webrtc:
-   specific-guides/audio/opencore-amr.rst:.. _guide_opencore_amr:
-   specific-guides/audio/index.rst:.. _guide_ipp:
-   specific-guides/perf_footprint/index.rst:.. _guide_performance:
-   specific-guides/perf_footprint/index.rst:.. _guide_footprint:
-   specific-guides/security/ssl.rst:.. _guide_ssl:
-   specific-guides/network_nat/qos.rst:.. _qos:
-   specific-guides/other/writing-guide.rst:.. _my_secret_target:
-   specific-guides/video/components.rst:.. _guide_libyuv:
-   specific-guides/video/conference.rst:.. _guide_vidconf:
+   $ grep -rn '^.. _' --include=*.rst . | grep -v pjproject/
 
 
 Creating own cross reference

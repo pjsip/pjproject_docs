@@ -10,7 +10,6 @@ The section has Java and Kotlin sample applications, and a command line sample.
    :maxdepth: 1
    :caption: Table of Contents
 
-   Overview <sip-client-overview>
    Features <sip-sdk-features>
    Requirements <requirements>
    Building PJSIP <build_instructions>

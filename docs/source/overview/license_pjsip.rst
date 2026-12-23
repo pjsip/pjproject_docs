@@ -1,5 +1,5 @@
-Overview
-=====================
+PJSIP License Overview
+======================
 In a nutshell, PJSIP is released under dual-license scheme, namely GPL and
 proprietary license. 
 

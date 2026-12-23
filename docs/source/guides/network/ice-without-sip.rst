@@ -9,7 +9,7 @@ This article describes how to use the ICE stream transport of :doc:`PJNATH </api
 
 .. tip::
 
-        See **icedemo.c** in the :doc:`/api/samples` page for a working demo
+        See **icedemo.c** in the :doc:`/samples/index` page for a working demo
 
 While reading this article, it's recommended to also open the :doc:`ICE stream transport </api/generated/pjnath/group/group__PJNATH__ICE__STREAM__TRANSPORT>` page for more detailed info for the API. This article will provide links to the API in that page for further reading about the detail specification of the API.
 

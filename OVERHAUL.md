@@ -10,7 +10,8 @@
 
 1. Reorganize, rewrite and polish the docs for two audiences of equal weight:
    people and LLMs. Pages must also work well with search engines. The rules are
-   in `CLAUDE.md` ("Audience", "Search engines").
+   in the writing guide, `docs/source/contributing/writing-guide.rst` ("Audience",
+   "Titles and URLs"), moved there from `CLAUDE.md` on 2026-12-23.
 2. A process by which an agent updates the docs semi-automatically from changes in
    https://github.com/pjsip/pjproject (merged pull requests, releases), from any
    machine, with all tools and state in this repository.
@@ -123,7 +124,7 @@ accounts; calls; media, devices and codecs; presence, network and security, and
 logging). Every complete program was extracted from its page, built against
 pjproject at the pin (configured with `--disable-video --disable-libwebrtc`, with
 OpenSSL) and run three times; the snippets were compiled without warnings. The
-method is in `CLAUDE.md`, "Example programs".
+method is in the writing guide, "Example programs".
 
 Open questions:
 
@@ -342,9 +343,11 @@ In this order:
    `PJ_QOS_IMPLEMENTATION` stays plain code: it is defined only on Windows Mobile and
    Darwin, so Doxygen never sees it, and `@def` does not help.
 5. The pjproject pull request (delete the submodule's `PR.md` first; rebase the branch
-   on `master`, 123 commits ahead on 2026-12-22), then phase 4.
-6. Review the Guides pages (`guides/`, 67 pages) one by one against the source at the
-   pin (maintainer, 2026-12-23). They were moved and renamed from "Specific Guides";
+   on `master`, 123 commits ahead on 2026-12-22). It comes **last, after phase 4**, as
+   the first test of the semi-automatic update mechanism: its merge into pjproject
+   `master` is the change the mechanism must pick up (maintainer, 2026-12-23).
+6. **Done 2026-12-23** (ten batches, each committed). Review the Guides pages (`guides/`,
+   67 pages) one by one against the source at the pin (maintainer, 2026-12-23). They were moved and renamed from "Specific Guides";
    only errors found along the way were fixed. Propose the batches first. When done,
    update item 6 of the root `PR.md` (Summary and Changes) and its To do list, which
    say they have not been reviewed yet. Known already: `guides/sip/dns-srv-failover`
@@ -568,20 +571,20 @@ before the branch is merged.
 
 Also for the content phase:
 
-- Contributing: merge the Audience, Search engines and Writing rules of `CLAUDE.md`
-  into the writing guide, the one place for human and LLM writers, and point
-  `CLAUDE.md` to it. Decide whether the site needs a page on working on the docs,
-  or a link to `README.md` is enough. Remove or regenerate the writing guide's
-  outdated list of label locations.
-- Page titles that are still not unique: "Overview" (`overview/intro`,
-  `overview/license_pjsip`) and "All Samples" (`api/samples`, `samples/index`). The
-  target sections' "Build with CMake" and "Build Instructions" pages were retitled
-  ("Building PJSIP for iOS with CMake").
+- Done 2026-12-23: the Audience, Search engines, Writing and Example programs sections of
+  `CLAUDE.md` moved into the writing guide ("Audience", "Titles and URLs", "Writing",
+  "Example programs"), which `CLAUDE.md` now points to; the guide's outdated list of
+  labels replaced by the command that lists them, and its stale link removed; no page on
+  working on the docs, the guide points to `README.md`.
+- Done 2026-12-23: duplicate titles: `overview/license_pjsip` retitled "PJSIP License
+  Overview"; `api/samples`, which only included `samples/index`, removed and redirected
+  to it. The target sections' "Build with CMake" and "Build Instructions" pages were
+  retitled ("Building PJSIP for iOS with CMake").
 - Done 2026-12-18: `get-started/android/build_gnu` and `ios/build_gnu` were retitled;
   they do not repeat `build-systems/gnu` (see "Next", item 3).
-- `get-started/android/sip-client-overview` says little beyond the section's index page
-  (its "Task outline" points to the menu and a Next button). Candidate to merge into the
-  index.
+- Done 2026-12-23: `get-started/android/sip-client-overview`, which said little beyond
+  the section's index page, removed and redirected to `get-started/android/index`.
+- Done 2026-12-23: `CLAUDE.md` says `build --full --clean` after header comment changes.
 
 ## Kept for the end
 

@@ -66,7 +66,7 @@ shutting down.
 Then, for the details:
 
 - the samples of each library: :doc:`/api/pjsip/samples`, :doc:`/api/pjmedia/samples` and
-  :doc:`/api/pjnath/samples`; :doc:`/api/samples` lists them all,
+  :doc:`/api/pjnath/samples`; :doc:`/samples/index` lists them all,
 - threads, initialization and shutdown: :doc:`/guides/internals/threads-init-shutdown`,
   and the group lock, which PJSIP's objects use to share a lock and a reference count:
   :doc:`/guides/internals/group-lock`,

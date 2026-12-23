@@ -160,4 +160,4 @@ Choose the lower layers:
 #. When the footprint must be as small as possible, on an embedded target for example.
 
 Start with the :doc:`PJSIP Guide </pjsip-guide/index>`, and the :doc:`samples
-</api/samples>` of each library.
+</samples/index>` of each library.

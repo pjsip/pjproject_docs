@@ -130,3 +130,5 @@ get-started/cmake/options                          get-started/build-systems/cma
 get-started/cmake/using                            get-started/build-systems/cmake/using
 specific-guides/other/cli_cmd                      samples/pjsua-cli-manual
 specific-guides/index                              index
+get-started/android/sip-client-overview             get-started/android/index
+api/samples                                        samples/index
