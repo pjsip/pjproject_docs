@@ -59,7 +59,9 @@ The audio media is torn down in :source:`pjsip/src/pjsua-lib/pjsua_aud.c`,
 in ``pjsua_aud_stop_stream()``, which ``stop_media_session()`` in
 :source:`pjsip/src/pjsua-lib/pjsua_media.c` calls. The relevant
 sequence (with the substituted custom port called
-``media_port`` and the precreated stream called ``strm``):
+``media_port`` and the precreated stream called ``strm``), condensed
+from that function; it is library code, not code for the
+application:
 
 .. code-block:: c
 
@@ -231,6 +233,9 @@ exactly as in :ref:`custom_port_lifecycle` Pattern 1.
        /* ... DSP state ... */
    };
 
+   /* The application's DSP, defined elsewhere. */
+   void dsp_process(struct dsp_wrapper *w, pjmedia_frame *frame);
+
    static pj_status_t dsp_get_frame(pjmedia_port *this_port,
                                     pjmedia_frame *frame)
    {
@@ -267,10 +272,16 @@ exactly as in :ref:`custom_port_lifecycle` Pattern 1.
        pj_pool_t *pool = pjmedia_endpt_create_pool(endpt, "dspwrap",
                                                    1000, 1000);
        struct dsp_wrapper *w = PJ_POOL_ZALLOC_T(pool, struct dsp_wrapper);
+       pj_str_t name;
        w->pool = pool;
        w->downstream = downstream;
+       pj_cstr(&name, "dspwrap");
 
-       pjmedia_port_info_init(&w->base.info, /* ... copy from downstream ... */);
+       /* Same direction and format as the stream port. */
+       pjmedia_port_info_init2(&w->base.info, &name,
+                               PJMEDIA_SIG_CLASS_PORT_AUD('d','w'),
+                               downstream->info.dir,
+                               &downstream->info.fmt);
        w->base.get_frame  = &dsp_get_frame;
        w->base.put_frame  = &dsp_put_frame;
        w->base.on_destroy = &dsp_on_destroy;
@@ -288,7 +299,7 @@ exactly as in :ref:`custom_port_lifecycle` Pattern 1.
        return PJ_SUCCESS;
    }
 
-Hooked up from the callback:
+Hooked up from the callback, with ``dsp_wrapper_create()`` above:
 
 .. code-block:: c
 
@@ -296,7 +307,12 @@ Hooked up from the callback:
                                   pjsua_on_stream_created_param *param)
    {
        pjmedia_port *wrapper;
-       dsp_wrapper_create(pjsua_var.med_endpt, param->port, &wrapper);
+
+       if (dsp_wrapper_create(pjsua_get_pjmedia_endpt(), param->port,
+                              &wrapper) != PJ_SUCCESS)
+       {
+           return;   /* keep the stream port */
+       }
 
        /* Replace the port being added to the bridge. */
        param->port         = wrapper;
@@ -343,7 +359,8 @@ Worked example: dropping in an AI port. ``pjmedia_ai_port_create``
 returns a :cpp:any:`pjmedia_ai_port`; obtain the underlying
 :cpp:any:`pjmedia_port` with
 :cpp:any:`pjmedia_ai_port_get_port` and substitute that into
-``param->port``:
+``param->port``. ``app_pool`` is a pool of the application's, for
+example one created at start-up with :cpp:any:`pjsua_pool_create`:
 
 .. code-block:: c
 
@@ -357,7 +374,8 @@ returns a :cpp:any:`pjmedia_ai_port`; obtain the underlying
        pjmedia_ai_port_param_default(&ai_prm);
        /* fill ai_prm: ioqueue, timer_heap, backend, callbacks, etc. */
 
-       pjmedia_ai_port_create(pjsua_var.pool, &ai_prm, &ai_port);
+       if (pjmedia_ai_port_create(app_pool, &ai_prm, &ai_port) != PJ_SUCCESS)
+           return;   /* keep the stream port */
        port = pjmedia_ai_port_get_port(ai_port);
 
        param->port         = port;
@@ -464,18 +482,33 @@ single ``onStreamCreated`` virtual.
 
 Because :cpp:any:`pj::MediaPort` is opaque (``typedef void *``),
 a Pattern A wrapper must cast back to ``pjmedia_port *`` to
-reach ``->grp_lock``:
+reach ``->grp_lock``. Here the cast port goes to
+``dsp_wrapper_create()`` of the worked example above, which pins it
+and stores it as ``downstream``:
 
 .. code-block:: cpp
 
-   void onStreamCreated(OnStreamCreatedParam &prm) override
+   class MyCall : public Call
    {
-       pjmedia_port *original = (pjmedia_port *)prm.pPort;
-       pj_grp_lock_add_ref(original->grp_lock);   /* pin */
-       /* ... build dsp_wrapper, store original as downstream ... */
-       prm.pPort       = (MediaPort)wrapper;
-       prm.destroyPort = true;
-   }
+   public:
+       MyCall(Account &acc, int call_id = PJSUA_INVALID_ID)
+       : Call(acc, call_id)
+       { }
+
+       void onStreamCreated(OnStreamCreatedParam &prm) override
+       {
+           pjmedia_port *original = (pjmedia_port *)prm.pPort;
+           pjmedia_port *wrapper;
+
+           if (dsp_wrapper_create(pjsua_get_pjmedia_endpt(), original,
+                                  &wrapper) != PJ_SUCCESS)
+           {
+               return;   /* keep the stream port */
+           }
+           prm.pPort       = (MediaPort)wrapper;
+           prm.destroyPort = true;
+       }
+   };
 
 Pattern B doesn't need the cast; only the substitution and
 ``destroyPort = true``.

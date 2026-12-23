@@ -424,10 +424,14 @@ In this order:
    (the software clock of 2.15, #4149); `custom-audio-stream-port` (the teardown is in
    `pjsua_aud_stop_stream()`, stale line numbers); `audio-frame-manipulation` (the
    preview hooks since 2.4, snippet variables); `audio-device-changes`, `switchboard`
-   (titles); `echo-cancellation` (releases). Not done, to ask the maintainer: seven
-   blocks in `conference-bridge`, `custom-audio-stream-port` and
-   `audio-frame-manipulation` do not compile as written, as they use placeholders
-   (application helpers, `...` arguments, code continued from another block).
+   (titles); `echo-cancellation` (releases). Committed 2026-12-23. Then, staged: the
+   snippets of `conference-bridge` and `custom-audio-stream-port` rewritten to compile
+   (placeholders replaced by real arguments, the application's helpers declared, the
+   variables declared or explained; `pjsua_var`, internal to PJSUA-LIB, replaced by
+   `pjsua_get_pjmedia_endpt()` and an application pool; stale `pjsua_aud.c` line
+   numbers); the teardown block of `custom-audio-stream-port` stays, marked as a
+   condensed excerpt of library code. Every block of the two pages and of
+   `audio-frame-manipulation` compiles without warnings.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

@@ -383,6 +383,13 @@ To know when a queued op has actually taken effect, implement
                    break;
            }
        }
+
+   private:
+       // The application's own handlers.
+       void onPortAdded(unsigned mediaId);
+       void onPortRemoved(unsigned mediaId);
+       void onConnected(unsigned srcId, unsigned dstId);
+       void onDisconnected(unsigned srcId, unsigned dstId);
    };
 
 **Threading.** Callback invocations are serialised by the library —
@@ -421,19 +428,28 @@ three options below cover both cases.
 
    .. code-block:: c++
 
-      std::mutex                          mediaMu;
+      #include <mutex>
+      #include <unordered_map>
+
+      std::mutex                           mediaMu;
       std::unordered_map<int, AudioMedia*> mediaById;
 
-      // After registering each AudioMedia:
+      // Call after registering each AudioMedia, such as a player
+      // after AudioMediaPlayer::createPlayer():
+      void rememberMedia(AudioMedia *media)
       {
           std::lock_guard<std::mutex> g(mediaMu);
-          mediaById[player->getPortId()] = player;
+          mediaById[media->getPortId()] = media;
       }
 
-      // In onAudioMediaOpCompleted:
-      std::lock_guard<std::mutex> g(mediaMu);
-      auto it = mediaById.find(prm.opParam.addInfo.mediaId);
-      if (it != mediaById.end()) { /* use it->second */ }
+      // Call from onAudioMediaOpCompleted(), with
+      // prm.opParam.addInfo.mediaId or the mediaId of another op:
+      AudioMedia *findMedia(unsigned mediaId)
+      {
+          std::lock_guard<std::mutex> g(mediaMu);
+          auto it = mediaById.find(mediaId);
+          return it != mediaById.end() ? it->second : nullptr;
+      }
 
 2. **Wrap the slot ID with a thin ``AudioMedia`` subclass** *(works
    for any slot, including library-internal ones)*. The ``id`` field
@@ -449,9 +465,12 @@ three options below cover both cases.
           void setPortId(int port_id) { id = port_id; }
       };
 
+      // In onAudioMediaOpCompleted(), for PJMEDIA_CONF_OP_ADD_PORT:
       AudioMediaHelper am;
       am.setPortId(prm.opParam.addInfo.mediaId);
-      am.startTransmit(...);   // or adjustTxLevel, getPortInfo, etc.
+      // For example, play the new port on the speaker; or
+      // adjustTxLevel, getPortInfo, etc.
+      am.startTransmit(Endpoint::instance().audDevManager().getPlaybackDevMedia());
 
    Useful when you don't already hold the ``AudioMedia`` instance
    for that slot. Caveat: the helper only exposes the **base**
@@ -514,17 +533,33 @@ release that pool from ``on_destroy``:
 
 .. code-block:: c
 
-   /* In the port-creation function: */
-   pj_pool_t *own_pool = pj_pool_create(app_pool->factory,
-                                        "myport", 1000, 1000, NULL);
-   /* ... allocate the port struct in own_pool, stash own_pool
-    * inside it, set on_destroy ... */
+   struct my_port {
+       pjmedia_port  base;
+       pj_pool_t    *pool;     /* the port's own pool */
+   };
 
-   /* And release the pool from on_destroy: */
+   /* Release the pool from on_destroy: */
    static pj_status_t my_port_on_destroy(pjmedia_port *this_port)
    {
        struct my_port *p = (struct my_port *)this_port;
        pj_pool_safe_release(&p->pool);
+       return PJ_SUCCESS;
+   }
+
+   /* The port-creation function, given the application's pool: */
+   pj_status_t my_port_create(pj_pool_t *app_pool, pjmedia_port **p_port)
+   {
+       /* Allocate the port struct in its own pool, stash the pool
+        * inside it, and set on_destroy: */
+       pj_pool_t *own_pool = pj_pool_create(app_pool->factory,
+                                            "myport", 1000, 1000, NULL);
+       struct my_port *p = PJ_POOL_ZALLOC_T(own_pool, struct my_port);
+       p->pool = own_pool;
+       p->base.on_destroy = &my_port_on_destroy;
+
+       /* The rest of the port's set-up, unchanged. */
+
+       *p_port = &p->base;
        return PJ_SUCCESS;
    }
 
@@ -579,17 +614,24 @@ same destroy chain. The port-creation function:
        return PJ_SUCCESS;
    }
 
+   /* The port's frame callbacks, defined elsewhere. */
+   pj_status_t my_get_frame(pjmedia_port *this_port, pjmedia_frame *frame);
+   pj_status_t my_put_frame(pjmedia_port *this_port, pjmedia_frame *frame);
+
    /* Public: create a new port and return it to the caller. */
    pj_status_t my_port_create(pjmedia_endpt *endpt,
-                              /* ... */,
                               pjmedia_port **p_port)
    {
        pj_pool_t *pool = pjmedia_endpt_create_pool(endpt, "myport",
                                                    1000, 1000);
        struct my_port *p = PJ_POOL_ZALLOC_T(pool, struct my_port);
+       pj_str_t name = pj_str("myport");
        p->pool = pool;
 
-       pjmedia_port_info_init(&p->base.info, /* ... */);
+       /* 16 kHz mono, 16 bits per sample, 20 ms (320 samples) per frame. */
+       pjmedia_port_info_init(&p->base.info, &name,
+                              PJMEDIA_SIG_CLASS_PORT_AUD('m','p'),
+                              16000, 1, 16, 320);
        p->base.get_frame  = &my_get_frame;
        p->base.put_frame  = &my_put_frame;
        p->base.on_destroy = &my_port_on_destroy;
@@ -604,12 +646,19 @@ same destroy chain. The port-creation function:
    }
 
 The application then creates the port and adds it to the bridge.
-The bridge takes its own reference on the same group lock:
+The bridge takes its own reference on the same group lock. Here
+``endpt`` is the application's media endpoint and ``conf`` its
+conference bridge; a PJSUA-LIB application calls
+:cpp:any:`pjsua_get_pjmedia_endpt` for the endpoint and
+:cpp:any:`pjsua_conf_add_port` instead of
+:cpp:any:`pjmedia_conf_add_port`:
 
 .. code-block:: c
 
    pjmedia_port *port;
-   my_port_create(endpt, /* ... */, &port);
+   unsigned slot;
+
+   my_port_create(endpt, &port);
 
    /* `parent_pool` is any long-lived pool the app already has;
     * the bridge uses it only to allocate its own conf_port slot
@@ -619,7 +668,8 @@ The bridge takes its own reference on the same group lock:
    pjmedia_conf_add_port(conf, parent_pool, port, NULL, &slot);
 
 To remove and destroy, queue the bridge removal *and* drop the
-port's own reference. Order doesn't matter — whichever
+port's own reference, with the ``conf``, ``slot`` and ``port`` of
+the previous snippet. Order doesn't matter — whichever
 ``dec_ref`` runs last triggers the destroy chain:
 
 .. code-block:: c
@@ -659,8 +709,9 @@ call :cpp:any:`pjmedia_port_destroy` (or
 ``pjmedia_conf_remove_port`` to drop the second, otherwise the
 destroy chain never fires and the pool leaks. PJSUA-LIB's
 own port teardown follows this pairing — see
-``pjsua_aud.c:522`` (remove) / ``:562`` (destroy) for the
-reference pattern.
+``pjsua_aud_stop_stream()`` in
+:source:`pjsip/src/pjsua-lib/pjsua_aud.c` for the reference
+pattern.
 
 .. note::
 
@@ -728,7 +779,8 @@ the PJSUA-LIB call directly:
 
 .. code-block:: c++
 
-   // Get the slot id from your AudioMedia subclass:
+   // Get the slot id of my_port, any AudioMedia (a player, a
+   // recorder, a call's audio media, your AudioMediaPort, ...):
    int slot = my_port.getPortId();
 
    // Mute TX (bridge → port) but leave RX as-is:
