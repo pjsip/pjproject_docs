@@ -111,15 +111,15 @@ To disable entirely:
    #define PJMEDIA_HAS_SRTP  0
 
 External libsrtp can be used instead via the autotools option
-``--with-external-srtp`` (see :issue:`2050`).
+``--with-external-srtp`` (with AES-GCM since 2.7.1, see :issue:`2050`).
 
 DTLS-SRTP
 ~~~~~~~~~
 
 Disabled by default. Two preconditions:
 
-1. **Build with OpenSSL.** DTLS-SRTP is OpenSSL-only as of
-   :pr:`4239` — GnuTLS and Mbed TLS backends do not implement the
+1. **Build with OpenSSL.** DTLS-SRTP is OpenSSL-only since 2.16
+   (:pr:`4239`) — GnuTLS and Mbed TLS backends do not implement the
    required ``SSL_export_keying_material()`` path. Build with
    ``--with-ssl`` (the autotools default if OpenSSL is found) or
    the equivalent CMake setting.
@@ -149,7 +149,7 @@ Two account-level settings drive SRTP behaviour:
 :cpp:any:`pjsua_acc_config::use_srtp`) — picks one of three values.
 The behaviour depends on whether the account is the offerer or the
 answerer (summary from
-:sourcedir:`pjmedia/src/pjmedia/transport_srtp.c`):
+:source:`pjmedia/src/pjmedia/transport_srtp.c`):
 
 :cpp:any:`PJMEDIA_SRTP_DISABLED`
    - **Offerer**: SRTP is skipped entirely; the offer is plain
@@ -206,6 +206,9 @@ and :cpp:any:`pjsua_config`.
 
 PJSUA2
 ~~~~~~
+
+Here ``account`` is an instance of the application's
+:cpp:any:`pj::Account` subclass:
 
 .. code-block:: c++
 
@@ -360,14 +363,14 @@ RTP and RTCP run separate handshakes
 PJSIP runs two independent DTLS state machines, one for the RTP
 socket and one for the RTCP socket, with separate
 ``SSL_export_keying_material()`` calls per channel. This was added
-in :pr:`3571`. Practical implications:
+in 2.14 (:pr:`3571`). Practical implications:
 
 - RTCP-MUX (where both share a port) collapses the two into one
   handshake.
 - Without RTCP-MUX, expect two ClientHello exchanges and roughly
   twice the handshake bandwidth.
 - A mid-session RTCP-address change (e.g. after IP-change handling)
-  is handled by :pr:`3732` — the RTCP DTLS state is reset and the
+  is handled since 2.14 (:pr:`3732`) — the RTCP DTLS state is reset and the
   handshake restarts on the new address.
 
 ClientHello source-address validation
@@ -418,9 +421,10 @@ because the DTLS state is per-stream, not per-candidate.
 Interaction with re-INVITE / IP change
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-:pr:`4639` made re-INVITE DTLS handling idempotent — a re-INVITE
-that doesn't actually change addresses won't trigger a new
-handshake. For IP-change scenarios (see
+Since 2.16 (:pr:`4639`), when the remote re-offers
+``a=setup:actpass`` in a re-INVITE, PJSIP keeps its current DTLS role
+instead of switching, so the existing DTLS connection is kept rather
+than a new one established. For IP-change scenarios (see
 :doc:`/guides/network/ip-address-change`), the
 media transport is reinitialised and DTLS runs a fresh handshake
 on the new path; ROC state is preserved via
@@ -433,7 +437,7 @@ Using SRTP transport directly (advanced)
 
 The SRTP transport can be used outside the PJSUA / PJSUA2 flow —
 for example, in a non-SIP application or to bridge custom media.
-See :sourcedir:`pjsip-apps/src/samples/streamutil.c` for a worked
+See :source:`pjsip-apps/src/samples/streamutil.c` for a worked
 example. Briefly:
 
 1. Create the underlying media transport (UDP, ICE, etc.).
@@ -528,8 +532,8 @@ At log level 2:
    DTLS-SRTP negotiation for RTCP completed!
 
 At log level 4 (per
-:sourcedir:`pjmedia/src/pjmedia/transport_srtp.c` and
-:sourcedir:`pjmedia/src/pjmedia/transport_srtp_dtls.c`):
+:source:`pjmedia/src/pjmedia/transport_srtp.c` and
+:source:`pjmedia/src/pjmedia/transport_srtp_dtls.c`):
 
 .. code-block:: text
 
@@ -602,7 +606,7 @@ For application-level UI / logging:
       }
 
   (The same iteration is what PJSUA-LIB's own dump uses —
-  :sourcedir:`pjsip/src/pjsua-lib/pjsua_dump.c`.)
+  :source:`pjsip/src/pjsua-lib/pjsua_dump.c`.)
 
 
 PJSUA-LIB equivalents
@@ -641,8 +645,8 @@ References
 - DTLS-SRTP framework: :rfc:`5763`
 - DTLS-SRTP extension: :rfc:`5764`
 - TLS-Exporter: :rfc:`5705`
-- DTLS-SRTP enabled (initial): :pr:`2096`
-- DTLS-SRTP for RTCP: :pr:`3571`
-- DTLS-SRTP restricted to OpenSSL: :pr:`4239`
-- ClientHello source-address check: :pr:`4261`
+- DTLS-SRTP initial implementation (2.7): :issue:`2018`
+- DTLS-SRTP for RTCP (2.14): :pr:`3571`
+- DTLS-SRTP restricted to OpenSSL (2.16): :pr:`4239`
+- ClientHello source-address check (2.16): :pr:`4261`
 - libsrtp: https://github.com/cisco/libsrtp

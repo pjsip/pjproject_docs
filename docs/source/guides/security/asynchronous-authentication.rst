@@ -175,8 +175,10 @@ Set the ``on_auth_challenge`` callback in :cpp:any:`pjsua_callback`:
    cfg.cb.on_auth_challenge = &on_auth_challenge;
 
 The callback receives a ``pjsua_on_auth_challenge_param`` with the
-auth session, opaque token, original request (``tdata``), and the
-challenge response (``rdata``). To handle asynchronously:
+account and call IDs (``acc_id``, and ``call_id``, which is
+``PJSUA_INVALID_ID`` for requests outside a call), the auth session,
+opaque token, original request (``tdata``), and the challenge response
+(``rdata``). To handle asynchronously:
 
 1. Clone ``rdata`` and add a reference to ``tdata`` (they become invalid
    after the callback returns).
@@ -186,6 +188,8 @@ challenge response (``rdata``). To handle asynchronously:
    to send it (or :cpp:any:`pjsip_auth_clt_async_abandon()` to give up).
 
 .. code-block:: c
+
+   #include <stdlib.h>     /* malloc(), free() */
 
    struct auth_ctx {
        pjsip_auth_clt_sess *auth_sess;
@@ -256,7 +260,9 @@ PJSIP API
 ------------------
 
 At the lowest level, configure async auth on any
-:cpp:any:`pjsip_auth_clt_sess`:
+:cpp:any:`pjsip_auth_clt_sess` (here ``auth_sess``, for example the
+session of a registration client), with ``my_context`` any data the
+application wants back in the callback:
 
 .. code-block:: c
 
@@ -281,6 +287,7 @@ The callback signature:
         *
         * Return PJ_FALSE to fall back to synchronous auth.
         */
+       return PJ_FALSE;
    }
 
 The opaque ``token`` carries per-challenge state (allocated from the

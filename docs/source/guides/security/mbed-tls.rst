@@ -14,6 +14,10 @@ over TLS and any other
 random number generator also provides :cpp:any:`pj_ssl_rand_bytes()`, which PJMEDIA
 uses for SDES-SRTP keys.
 
+The Mbed TLS backend is available since PJSIP 2.16 (:pr:`4295`). Support for Mbed
+TLS 4.x, and its PSA random generator, was added in 2.18 (:pr:`5304`), and PJMEDIA
+uses the backend's random generator for SDES-SRTP keys since 2.18 (:pr:`5260`).
+
 This guide applies to both supported major versions, and covers:
 
 1. :ref:`mbedtls_versions`, and :ref:`mbedtls_footprint` compared with OpenSSL.
@@ -302,7 +306,7 @@ TLS socket:
 
 .. code-block:: text
 
-   ssl_sock_mbedtls.c  Mbed TLS version : Mbed TLS 4.2.0
+   ssl_sock_mbedtls.c  Mbed TLS version Mbed TLS 4.2.0
 
 PJLIB's test application exercises the backend, including TLS 1.2 and 1.3, client
 and server certificates, and certificate name verification. Run it from

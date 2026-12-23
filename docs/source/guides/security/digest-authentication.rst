@@ -193,15 +193,21 @@ Issuing challenges (server side)
 ---------------------------------
 
 When acting as a UAS or proxy that authenticates incoming requests,
-use :cpp:any:`pjsip_auth_srv_challenge2()` to attach a
+use :cpp:any:`pjsip_auth_srv_challenge2()` (here ``auth_srv`` is the
+:cpp:any:`pjsip_auth_srv` and ``tdata`` the response) to attach a
 ``WWW-Authenticate`` (or ``Proxy-Authenticate``) header to a 401/407
 response with a specific algorithm:
 
 .. code-block:: c
 
-   /* qop, nonce, opaque can be NULL — the framework fills them in */
+   /* nonce and opaque can be NULL — the framework fills them in with
+    * random values. Give a qop, as RFC 3261 section 22.4 requires: with
+    * NULL, the challenge has no qop.
+    */
+   pj_str_t qop = pj_str("auth");
+
    pjsip_auth_srv_challenge2(&auth_srv,
-                             NULL, NULL, NULL,
+                             &qop, NULL, NULL,
                              PJ_FALSE,                  /* not stale */
                              tdata,
                              PJSIP_AUTH_ALGORITHM_SHA256);

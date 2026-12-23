@@ -218,7 +218,8 @@ submodule pins):
   failure, blocked networks). 38 pages moved, with descriptive titles.
 - **Reviewed one by one** against the source: the SIP and network pages (NAT, ICE,
   trickle ICE, manual ICE candidates, TURN over TCP and TLS, IP address change, IPv6
-  and NAT64, QoS, UPnP). Their wording is kept
+  and NAT64, QoS, UPnP) and security pages (asynchronous and digest authentication,
+  Mbed TLS, SRTP, SSL/TLS). Their wording is kept
   where it is correct and clear. The DNS SRV failover page now covers the failover on
   timeouts and 503 of 2.18; the DTMF, server affinity, dialog event, redirection and
   message size pages had wrong defaults, options or API names, and some snippets did

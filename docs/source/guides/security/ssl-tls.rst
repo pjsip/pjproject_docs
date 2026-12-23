@@ -847,7 +847,8 @@ by the restart itself. Plan rotation around your application's
 reconnection cadence: rotate the certificate, then let connections
 refresh on the next register or renegotiate event.
 
-A typical rotation flow with PJSUA-LIB:
+A typical rotation flow with PJSUA-LIB, where ``tls_transport_id`` is
+the ID of the TLS transport, from :cpp:any:`pjsua_transport_create()`:
 
 .. code-block:: c
 

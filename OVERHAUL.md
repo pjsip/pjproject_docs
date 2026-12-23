@@ -368,8 +368,8 @@ In this order:
    the maintainer says so. Keep the complete programs of `threads-init-shutdown` and
    `video-best-practices`. Benchmark pages keep their data, with when and on what it
    was measured if known; only the text around it is fixed. The Mbed TLS page was
-   converted from a `mbedtls-guide.md` that no longer exists: ask the maintainer
-   before batch 4 whether the page is now the master copy.
+   converted from a `mbedtls-guide.md` that no longer exists; the page is now the
+   master copy (maintainer, 2026-12-23).
    Progress: batch 1 (SIP) reviewed 2026-12-23, staged. `dns-srv-failover` was
    rewritten and committed (send-error failover since 0.8.0, timeout and 503 failover
    of 2.18, server affinity released in 2.18, the external resolver destroys PJSIP's
@@ -408,6 +408,13 @@ In this order:
    2.6; Windows uses the BSD backend by default, not the dummy one; the real enum
    names; the video and voice DSCP values are 0x20 and 0x2E); `upnp` (releases,
    `:source:` for files).
+   Batch 4 (Security) reviewed 2026-12-23, staged: `asynchronous-authentication`
+   (the `call_id` field, snippets that compile); `digest-authentication` (the server
+   challenge needs a qop: NULL gives none, it is not filled in); `mbed-tls` (the
+   releases: backend 2.16, #4295; Mbed TLS 4.x 2.18, #5304; SDES keys from its random
+   generator 2.18, #5260; the version log line); `srtp` (DTLS-SRTP came in 2.7, #2018,
+   not #2096; what #4639 changed; releases); `ssl-tls` (a snippet variable; checked,
+   otherwise unchanged).
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`
