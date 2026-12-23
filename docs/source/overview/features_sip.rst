@@ -25,6 +25,9 @@ Transports
 -  UDP, :any:`TCP </guides/sip/sip-over-tcp>`, 
    :any:`TLS (server or mutual) </guides/security/ssl-tls>`
 -  DNS SRV resolution (:rfc:`3263`)
+-  :doc:`Server failover </guides/sip/dns-srv-failover>`: a request that gets no answer
+   or a 503 goes to the next server, and the servers that failed are remembered
+   (:rfc:`3263` section 4.3), since 2.18 (:pr:`5293`)
 -  :any:`IPv6 </guides/network/ipv6-nat64>`
 -  :any:`QoS </guides/network/qos>` (DSCP, WMM)
 -  :doc:`Server affinity </guides/sip/server-affinity>`: an account's requests stay on

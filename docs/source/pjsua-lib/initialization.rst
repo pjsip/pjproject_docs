@@ -110,6 +110,9 @@ need not outlive the call.
     resolution of SIP servers and failover between them; none by default, which resolves
     only A and AAAA records, with the system's resolver. See
     :doc:`/guides/sip/dns-srv-failover`.
+  - :cpp:any:`pjsua_config::server_failover`: send a request that gets no answer or a
+    503 again to the next server, and remember the servers that failed; disabled by
+    default. Since 2.18; see :doc:`/guides/sip/dns-srv-failover`.
   - :cpp:any:`pjsua_config::outbound_proxy`: up to 4 proxies for every request of every
     account; an account also has its own (see :doc:`accounts`).
   - :cpp:any:`pjsua_config::stun_srv`: STUN servers; see

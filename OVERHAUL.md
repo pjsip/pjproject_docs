@@ -350,6 +350,21 @@ In this order:
    say they have not been reviewed yet. Known already: `guides/sip/dns-srv-failover`
    still says failover is limited to TCP and TLS, which pjsip/pjproject#5293 changed
    (see "Goals").
+   Agreed 2026-12-23: each page is reviewed for structure, correctness and language
+   (plain English; the authors are not native speakers), in nine batches: 1. SIP,
+   2. Network 1 (NAT introduction, getting around NAT, ICE without SIP, trickle ICE,
+   manual ICE candidates, TURN over TCP/TLS), 3. Network 2 (IP address change, IPv6
+   and NAT64, QoS, UPnP), 4. Security, 5. Audio, 6. Video, 7. Media, Internals,
+   Third-party, 8. Performance, 9. Porting; then Troubleshooting and the CLI manual.
+   Build the preview after each page; `check` before each commit. Keep the complete
+   programs of `threads-init-shutdown` and `video-best-practices`. Benchmark pages
+   keep their data, with when and on what it was measured if known; only the text
+   around it is fixed. The Mbed TLS page was converted from a `mbedtls-guide.md` that
+   no longer exists: ask the maintainer before batch 4 whether the page is now the
+   master copy.
+   Progress: batch 1, `dns-srv-failover` done (rewritten: send-error failover since
+   0.8.0, timeout and 503 failover of 2.18, server affinity released in 2.18, the
+   external resolver destroys PJSIP's DNS resolver).
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`
