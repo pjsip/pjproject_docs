@@ -42,7 +42,9 @@ A running stream calls the application's callbacks, :cpp:any:`pjmedia_aud_rec_cb
 each captured frame and :cpp:any:`pjmedia_aud_play_cb` for each frame to play, one frame
 of the configured length at a time, usually from the device's own thread. These calls are
 also the media clock: the sound port (:cpp:any:`pjmedia_snd_port`) and the conference
-bridge run at their pace. ``null_dev.c`` is the skeleton to start from: it implements
+bridge run at their pace, unless the sound port uses a software clock
+(``PJMEDIA_SND_PORT_USE_SW_CLOCK``), as PJSUA-LIB's does by default since 2.16
+(:pr:`4255`). ``null_dev.c`` is the skeleton to start from: it implements
 every function of both tables, but its stream moves no audio and never calls back.
 
 A backend is compiled in with a ``PJMEDIA_AUDIO_DEV_HAS_*`` setting and listed in
@@ -100,19 +102,19 @@ ways:
   encoded format in :cpp:any:`pjmedia_aud_param::ext_fmt`. The frames then pass through
   PJMEDIA encoded: the :ref:`passthrough codecs <passthrough>`
   (``PJMEDIA_HAS_PASSTHROUGH_CODECS``) only pack them into RTP and parse them out, for
-  AMR, G.729, iLBC, PCMU and PCMA. The conference bridge cannot mix encoded audio, so
+  AMR, G.722 (since 2.16, :pr:`4390`), G.729, iLBC, PCMU and PCMA. The conference bridge cannot mix encoded audio, so
   :c:macro:`PJMEDIA_CONF_USE_SWITCH_BOARD` replaces it with a switchboard that routes
-  frames without mixing. In the tree, the WASAPI backend (``wasapi_dev.cpp``) accepts
-  G.711 (PCMA and PCMU) this way, and the Symbian backends, no longer maintained, did so
-  for AMR, G.729 and iLBC.
+  frames without mixing. In the tree, the WASAPI and WMME backends (``wasapi_dev.cpp``,
+  ``wmme_dev.c``) accept G.711 (PCMA and PCMU) this way, and the Symbian backends, no
+  longer maintained, did so for AMR, G.729, iLBC and G.711.
 
 PJSUA-LIB and PJSUA2
 --------------------
 
 They work once the libraries below them do, but they are sized for desktops and phones;
 on a small target, an application directly on PJSIP and PJMEDIA uses far less flash and
-less heap per call. See :doc:`Memory footprint on Zephyr
-</get-started/zephyr/memory-footprint>` for figures of both, and :doc:`PJSIP on Zephyr
+less heap per call. See :ref:`the footprint of pjsua-lib on Zephyr
+<zephyr_pjsua_lib_footprint>` for figures of both, and :doc:`PJSIP on Zephyr
 RTOS </get-started/zephyr/index>` for the guide as a whole.
 
 

@@ -53,7 +53,7 @@ already has a POSIX backend and a BSD socket backend, and both are written to be
 
 A platform does not need threads. PJLIB builds single threaded with ``PJ_HAS_THREADS`` set
 to 0, and the whole of PJSIP then runs from one thread that polls (`Threads, or a single
-thread`_ below). On a small RTOS this is the simplest configuration to bring up first.
+thread`_ below). PJSUA-LIB, which needs worker threads, does not work in such a build. On a small RTOS this is the simplest configuration to bring up first.
 
 
 The plan of a port
@@ -138,7 +138,9 @@ What PJLIB needs from the platform
        puts in Via and Contact
      - Yes
    * - Random numbers, seeded
-     - :cpp:any:`pj_rand()`: Call-IDs, tags, branch parameters
+     - :cpp:any:`pj_rand()`: initial CSeq numbers, RTP SSRCs, sequence numbers and
+       timestamps, the ICE tie-breaker, and, with the simple GUID generator, Call-IDs,
+       tags and branch parameters
      - Yes
    * - A cryptographically secure random generator, from the platform or from the TLS
        library
@@ -161,8 +163,8 @@ What PJLIB needs from the platform
    compiler`_.
 
 
-.. [2] Only the default log writer calls ``printf()``, and it can be replaced: see
-   `Logging`_.
+.. [2] Only the default log writer calls ``printf()`` (apart from one error message of the
+   Android DNS resolver), and it can be replaced: see `Logging`_.
 
 
 .. [3] ``malloc()`` and ``free()`` themselves are not required; the pools can be given
@@ -213,7 +215,8 @@ the platform in this order:
    ``pj/config_site.h``, the user's own settings.
 #. The default of every setting not defined so far, and then the sanity checks.
 
-Both build systems define ``PJ_AUTOCONF``: the GNU build in ``build.mak.in``, CMake in
+Both build systems define ``PJ_AUTOCONF``: the GNU build in ``build/os-auto.mak.in`` (and
+for applications in ``build.mak.in``), CMake in
 :source:`pjlib/CMakeLists.txt`. A build that uses either therefore takes the generated
 headers unless an earlier branch matches, which is why Zephyr's branch comes first.
 
@@ -230,8 +233,9 @@ headers unless an earlier branch matches, which is why Zephyr's branch comes fir
 The settings config.h insists on
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The sanity checks at the end of ``config.h`` stop the build when one of these is
-undefined:
+The sanity checks of ``config.h`` stop the build when one of these is undefined (the
+check of ``PJ_ALIGN_DATA`` comes right after the compiler headers, the others at the end
+of the file):
 
 .. list-table::
    :header-rows: 1
@@ -247,7 +251,8 @@ undefined:
      - Byte order; exactly one is 1
    * - ``PJ_HAS_PENTIUM``
      - CPU section
-     - 1 only for the x86 family; deprecated, but checked
+     - 1 only for the x86 and IA-64 branches (the generated ``m_auto.h`` sets 0);
+       deprecated, but checked
    * - ``PJ_HAS_HIGH_RES_TIMER``
      - OS header
      - The platform has a high resolution clock
@@ -264,8 +269,12 @@ undefined:
        to the OS
 
 
-Everything else has a default in ``config.h``, and the defaults describe a desktop: check
-each setting in `The settings of the OS header`_ rather than relying on them.
+A few other settings have no default and must come from the OS header:
+``PJ_HAS_THREADS`` (undefined, it reads as 0, a single threaded build), ``PJ_OS_NAME``,
+``PJ_ATOMIC_VALUE_TYPE``, ``PJ_HAS_ERRNO_VAR``, ``PJ_BLOCKING_ERROR_VAL``,
+``PJ_BLOCKING_CONNECT_ERROR_VAL`` and the ``PJ_HAS_*_H`` macros. Everything else has a
+default in ``config.h``, and the defaults describe a desktop: check each setting in `The
+settings of the OS header`_ rather than relying on them.
 
 
 Porting to a new compiler
@@ -286,15 +295,17 @@ Most RTOS toolchains are GCC or Clang, which need nothing. For another compiler:
 
 **The 64-bit integer type.** What is needed is a 64-bit integer type, not a 64-bit
 ``long``: a 32-bit ``long`` is fine, and the compiler headers take the type from ``long
-long`` or ``int64_t``. PJLIB's API does provide for a compiler without any 64-bit type,
+long``, ``int64_t`` or ``__int64``. PJLIB's API does provide for a compiler without any 64-bit type,
 through ``PJ_HAS_INT64`` 0: :cpp:any:`pj_timestamp` is then two 32-bit halves,
-:cpp:any:`pj_off_t` and :cpp:any:`pj_uint_t` become 32-bit types, and the timestamp
+:cpp:any:`pj_off_t` becomes :cpp:any:`pj_ssize_t` and :cpp:any:`pj_uint_t` a 32-bit
+type, and the timestamp
 arithmetic in :source:`pjlib/include/pj/os.h` and
 :source:`pjlib/src/pj/os_timestamp_common.c` has a branch for it. The current sources no
 longer build that way, however. ``os_timestamp_posix.c`` and ``os_timestamp_win32.c``
 write the 64-bit member of :cpp:any:`pj_timestamp` directly, and above PJLIB so do
-:source:`pjnath/src/pjnath/ice_session.c` (pair priorities),
-:source:`pjsip/src/pjsip/sip_transport.c`, many PJMEDIA files and the bundled libsrtp.
+:source:`pjsip/src/pjsip/sip_transport.c`, many PJMEDIA files and the bundled libsrtp;
+:source:`pjnath/src/pjnath/ice_session.c` computes pair priorities in
+``pj_uint64_t``.
 Every compiler header in the tree defines ``PJ_HAS_INT64`` as 1, and no build tests the
 other setting. A port to a compiler without a 64-bit type would have to fix those files
 first.
@@ -341,14 +352,16 @@ Three settings depend on the CPU rather than on the operating system:
   - PJLIB keeps its statistics (:cpp:any:`pj_math_stat`) and its high precision arithmetic
     (``pj_highprec_t``, in :source:`pjlib/include/pj/compat/high_precision.h`) in integers
     instead of ``float`` and ``double``.
-  - PJMEDIA uses the integer paths of its packet loss concealment and time scaling
-    (``wsola.c``), its echo suppressor, its clock and its format calculations, and
-    generates tones with a fixed point algorithm (:c:macro:`PJMEDIA_TONEGEN_ALG` becomes
+  - PJMEDIA uses the integer path of its packet loss concealment and time scaling
+    (``wsola.c``), and generates tones with a fixed point algorithm (:c:macro:`PJMEDIA_TONEGEN_ALG` becomes
     :c:macro:`PJMEDIA_TONEGEN_FIXED_POINT_CORDIC`). The G.711 and G.722 codecs use
     integers only in any case, and the bundled Speex code is built as fixed point.
   - A few places still use ``float`` or ``double`` whatever the setting:
-    :cpp:any:`pj_strtof()`, JSON numbers in PJLIB-UTIL, the tone detector, and statistics
-    and level conversions in PJSUA-LIB. On a CPU without an FPU the compiler's soft-float
+    :cpp:any:`pj_strtof()`, JSON numbers in PJLIB-UTIL, the tone detector, the echo
+    suppressor, the stream's DTMF durations for Opus and G.722, the bundled resampler
+    (libresample), and statistics, level conversions and the keep-alive timer in
+    PJSUA-LIB. PJMEDIA's clock and format calculations use 64-bit integers whatever the
+    setting. On a CPU without an FPU the compiler's soft-float
     routines serve them, and an application that does not call them does not link those
     routines.
 
@@ -404,7 +417,9 @@ generated in such a build, but nothing includes it.
 
 Where the RTOS publishes its configuration as macros, as Zephyr does with its ``CONFIG_``
 macros, derive the settings that follow the application's configuration from them
-(threads, TCP, IPv6, TLS), each inside ``#ifndef`` so that a build can still override it:
+(threads, TCP, TLS), each inside ``#ifndef`` so that a build can still override it
+(Zephyr's IPv6 stays off for now, whatever ``CONFIG_NET_IPV6`` says: see
+:source:`os_zephyr.h <pjlib/include/pj/compat/os_zephyr.h>`):
 
 .. code-block:: c
 
@@ -451,7 +466,8 @@ The settings of the OS header
      - ``PJ_SOCK_HAS_INET_ATON``, :c:macro:`PJ_SOCK_HAS_INET_ADDR`,
        ``PJ_SOCK_HAS_INET_PTON``, ``PJ_SOCK_HAS_INET_NTOP``, ``PJ_SOCK_HAS_GETADDRINFO``,
        :c:macro:`PJ_SOCK_HAS_GETHOSTBYNAME`, ``PJ_SOCK_HAS_SOCKETPAIR``
-     - :c:macro:`PJ_SOCK_HAS_INET_ADDR` 0 requires ``PJ_SOCK_HAS_INET_PTON``;
+     - :c:macro:`PJ_SOCK_HAS_INET_ADDR` 0 requires ``PJ_SOCK_HAS_INET_PTON`` when
+       ``PJ_SOCK_HAS_INET_ATON`` is 0 too;
        :c:macro:`PJ_SOCK_HAS_GETHOSTBYNAME` 0 requires ``PJ_SOCK_HAS_GETADDRINFO``. Both
        default to 1.
    * - Socket behaviour
@@ -586,7 +602,7 @@ Threads, or a single thread
 ``PJLIB_WITH_THREADS=OFF`` in CMake), ``os_core_unix.c`` calls no pthread function, so it
 links against a C library that has none. Mutexes and semaphores do nothing, thread-local
 storage is a static array, and :cpp:any:`pj_thread_create()`, :cpp:any:`pj_thread_join()`
-and :cpp:any:`pj_thread_register()` fail with :c:macro:`PJ_EINVALIDOP`. PJLIB then assumes
+and :cpp:any:`pj_thread_register()` assert and fail with :c:macro:`PJ_EINVALIDOP`. PJLIB then assumes
 that exactly one thread ever calls it. The application drives everything by polling:
 :cpp:any:`pj_ioqueue_poll()` and :cpp:any:`pj_timer_heap_poll()` in PJLIB terms,
 :cpp:any:`pjsip_endpt_handle_events()` for a SIP endpoint. The contract is in the
@@ -604,7 +620,7 @@ thread-local storage. What to check on an RTOS's POSIX layer:
   PJLIB. On Zephyr they do not work for the main thread, which is not created by
   ``pthread_create()``. Compiler thread-local storage must then really be per thread:
   Zephyr needs ``CONFIG_THREAD_LOCAL_STORAGE`` for that, and ``os_core_unix.c`` stops the
-  build without it. PJLIB's exception handling and logging both use thread-local storage,
+  build without it (except on ``native_sim``, ``CONFIG_ARCH_POSIX``). PJLIB's exception handling and logging both use thread-local storage,
   so a fault here shows up very early.
 - **Stack size.** An RTOS cannot grow a stack, so set ``PJ_THREAD_SET_STACK_SIZE`` to 1:
   :cpp:any:`pj_thread_create()` then passes its ``stack_size`` argument to
@@ -635,7 +651,9 @@ API. It implements every function of the groups :doc:`PJ_THREAD
 </api/generated/pjlib/group/group__PJ__EVENT>` and :doc:`PJ_BARRIER_SEC
 </api/generated/pjlib/group/group__PJ__BARRIER__SEC>` declared in :source:`pj/os.h
 <pjlib/include/pj/os.h>`, together with :cpp:any:`pj_init()`, :cpp:any:`pj_shutdown()`,
-:cpp:any:`pj_atexit()` and :cpp:any:`pj_getpid()`; include ``os_rwmutex.c`` for the
+:cpp:any:`pj_atexit()` and :cpp:any:`pj_getpid()`, and :cpp:any:`pj_run_app()` and
+:cpp:any:`pj_set_cloexec_flag()`, which the socket code calls (a stub that returns
+``PJ_ENOTSUP`` will do, as on Windows); include ``os_rwmutex.c`` for the
 reader/writer mutex, as ``os_core_unix.c`` does. Follow ``os_core_unix.c`` function by
 function: its ``PJ_HAS_THREADS`` 0 branches show the least each function must do. Three
 things PJLIB relies on:
@@ -659,8 +677,9 @@ Clocks and sleeping
   Its resolution should be a millisecond or better. An RTOS tick of 10 ms makes media
   timing coarse: check the tick rate and whether the clock source is finer than the tick.
 - :cpp:any:`pj_thread_sleep()` suspends the caller for a number of milliseconds; in
-  ``os_core_unix.c`` it uses ``usleep()`` in chunks of at most 500 ms, and
-  ``sched_yield()`` for a duration of 0. It is not a thread feature: the single-thread
+  ``os_core_unix.c`` it uses ``usleep()`` in chunks of at most 500 ms (``nanosleep()``
+  on RTEMS), and ``sched_yield()`` for a duration of 0 when
+  :c:macro:`PJ_HAS_SCHED_YIELD` is 1. It is not a thread feature: the single-thread
   build compiles the same code and needs it. The library does not sleep in its normal
   event path, where it waits only in :cpp:any:`pj_ioqueue_poll()`, for the caller's
   timeout. The function is used for:
@@ -775,7 +794,8 @@ Network interfaces
 
 :cpp:any:`pj_enum_ip_interface()`, :cpp:any:`pj_enum_ip_interface2()` and
 :cpp:any:`pj_enum_ip_route()` are how PJLIB finds the host's addresses;
-:cpp:any:`pj_gethostip()` and :cpp:any:`pj_getdefaultipinterface()` build on them, and
+:cpp:any:`pj_gethostip()` builds on them (:cpp:any:`pj_getdefaultipinterface()` instead
+connects a UDP socket and reads its local address), and
 PJSIP uses the result in Via and Contact headers and in SDP. ``ip_helper_generic.c``
 implements them with ``getifaddrs()`` or with interface ioctls. An RTOS usually has
 neither and has its own interface API instead, so this is the file most ports write.
@@ -808,8 +828,9 @@ Random numbers
   (:c:macro:`PJ_HAS_SSL_SOCK` 1). With neither, PJMEDIA logs "Warning: simple random
   generator is used for generating SRTP key" and builds each key byte from
   :cpp:any:`pj_rand()` and the timestamp, sleeping up to 10 ms at random between bytes.
-  That stand-in is not secure, and it is slow: about 40 ms on average for the 30-byte key
-  of the default crypto suite, during which the calling thread is blocked. Do not ship a
+  That stand-in is not secure, and it is slow: about 40 ms on average for a 30-byte key,
+  and an SDES offer generates one key for each enabled crypto suite (two with the Zephyr
+  preset, about 85 ms), during which the calling thread is blocked. Do not ship a
   product on it.
 
 
@@ -823,8 +844,10 @@ a static region, give :cpp:any:`pj_caching_pool_init()` a policy of your own ins
 :cpp:any:`pj_pool_factory_default_policy`: a policy (:cpp:any:`pj_pool_factory_policy`) is
 a function that allocates a block, one that frees it, and the callback for when a pool
 cannot get memory. Apart from the default policy and the pool debugging build
-(:c:macro:`PJ_POOL_DEBUG`), nothing in PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA or PJSIP calls
-``malloc()``. The bundled libsrtp does call ``calloc()`` and ``free()`` itself.
+(:c:macro:`PJ_POOL_DEBUG`), nothing in the portable code of PJLIB, PJLIB-UTIL, PJNATH, PJMEDIA or PJSIP calls
+``malloc()`` (some platform files do, for Windows, Apple and one Windows sound device).
+The bundled libsrtp does call ``calloc()`` and ``free()`` itself, and so do the bundled
+Speex and GSM codecs.
 
 What a small target must know:
 
@@ -876,8 +899,9 @@ Exceptions, errors and files
   C library has them. Check that the ``jmp_buf`` of the header is the one the linked
   ``setjmp()`` expects; on Zephyr's native simulator it is not, and ``PJ_JMP_BUF_LONGS``
   gives PJLIB a larger buffer.
-- **Errors.** :cpp:any:`pj_get_os_error()` reads ``errno`` when ``PJ_HAS_ERRNO_VAR`` is 1,
-  and :cpp:any:`pj_strerror()` gets the text from ``strerror()``.
+- **Errors.** :cpp:any:`pj_get_os_error()` reads ``errno`` (``os_error_unix.c``), and
+  ``PJ_HAS_ERRNO_VAR`` 1 makes the native error macros of ``pj/compat/errno.h`` read it
+  too; and :cpp:any:`pj_strerror()` gets the text from ``strerror()``.
   :c:macro:`PJ_HAS_ERROR_STRING` 0 leaves PJLIB's own error strings out to save flash.
 - **Files.** The file functions compile against the C library and need a file system only
   if they are called.
@@ -1055,8 +1079,8 @@ abstraction above all, which makes it the test of a port. Its tests, as ``pjlib-
      - ``sock_test``, ``select_test``
    * - I/O queue
      - ``udp_ioqueue_test``, ``tcp_ioqueue_test``, ``udp_ioqueue_unreg_test``,
-       ``ioqueue_stress_test``, ``activesock_test``, and ``iocp_unregister_test`` for
-       Windows
+       ``ioqueue_stress_test``, ``activesock_test``, and ``iocp_unregister_test`` (with
+       threads, for any I/O queue backend)
    * - TLS
      - ``ssl_sock_test``, ``ssl_sock_stress_test``
    * - Files
@@ -1119,9 +1143,11 @@ What to run
   without PJSUA-LIB, registering to a SIP server and taking four calls at once with SRTP.
 
 The Zephyr port runs the five suites on three targets, a native simulator, a Cortex-M33
-under QEMU and a NUCLEO-H563ZI board, in both threading configurations. CI builds every
-suite and sample for the simulator and for QEMU, and runs ``pjlib-test``, on every pull
-request: :doc:`test suites on Zephyr </get-started/zephyr/test-suites>`.
+under QEMU and a NUCLEO-H563ZI board, in both threading configurations, except the
+threaded pjsip-test, which does not fit the board's 640 KB. CI builds every suite and
+sample for the simulator and for QEMU, and runs ``pjlib-test``, on every push to
+``master`` and on every pull request that is not a draft and changes the libraries, the
+samples or the Zephyr files: :doc:`test suites on Zephyr </get-started/zephyr/test-suites>`.
 
 
 Beyond PJLIB

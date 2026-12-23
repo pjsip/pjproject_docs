@@ -490,6 +490,17 @@ In this order:
    `--` options; the settings are library defaults; a note pointing to the Zephyr
    tone generator measurements). The `PJ_ICE_MAX_TURN` comment said "Default: 2", the
    value is 3: fixed in pjproject `2bd603350` (maintainer, 2026-12-23), and the pin moved to it.
+   Committed 2026-12-23. Batch 9 (Porting) reviewed 2026-12-23, staged; written in this
+   PR, so only verified errors are fixed: `porting-audio-video-codecs` (G.722
+   passthrough, 2.16, #4390; WMME takes G.711 too; the software clock of PJSUA-LIB, 2.16,
+   #4255; the pjsua-lib footprint link); `porting-pjlib` (settings with no default; where
+   the sanity checks are; PJSUA-LIB needs threads; `pj_rand()` users; IPv6 not derived on
+   Zephyr; the float uses that remain; `PJ_HAS_INT64` 0 details; `inet_aton`; the thread
+   functions assert; `pj_run_app()` and `pj_set_cloexec_flag()` in the OS core;
+   `pj_getdefaultipinterface()`; `malloc()` users; `pj_get_os_error()`; the IOCP
+   unregistration test runs everywhere; the SRTP key time; the threaded pjsip-test and
+   the CI conditions; smaller details). Comment and code mismatches and a WMME bug
+   recorded in PR.md.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`
