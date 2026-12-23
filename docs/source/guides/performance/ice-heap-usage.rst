@@ -4,7 +4,10 @@ ICE Heap Usage
 .. note::
 
    Although this article is very old (last updated in 2010), the result may still be useful
-   to get a general idea about the heap size.
+   to get a general idea about the heap size. Two things have changed since: PJSUA-LIB
+   creates the ICE media transports for each call, not at initialization, since 2.0
+   (:issue:`1185`); and :c:macro:`PJ_ICE_COMP_BITS` set to 0 allows one ICE component only,
+   since 2.11 (:pr:`2588`), which needs RTCP disabled (see below).
 
 .. contents:: Table of Contents
    :depth: 3
@@ -59,7 +62,7 @@ Callee:
 
 ::
 
-    $ /pjsua-x86_64-unknown-linux-gnu --null-audio --local-port 5080 \
+    $ ./pjsua-x86_64-unknown-linux-gnu --null-audio --local-port 5080 \
                                       --max-calls 1 --use-ice \
                                       --stun-srv=stun.pjsip.org
 
@@ -186,6 +189,11 @@ affected settings (and their default value):
     particular hosts (e.g. when there are too many interfaces in the host) 
   - or to talk to certain peers (when they have too many candidates in
     their SDPs).
+  - since 2.11 (:pr:`2588`), ``PJ_ICE_COMP_BITS`` of 0 allows one ICE
+    component only, so ICE with RTCP, which needs two, fails to start:
+    disable RTCP as well, with :c:macro:`PJMEDIA_ADVERTISE_RTCP` (see
+    `Wait, There's More!`_) or the account's ICE setting
+    :cpp:any:`pjsua_ice_config::ice_no_rtcp`.
 
 Reduce Log Verbosity
 ~~~~~~~~~~~~~~~~~~~~
@@ -287,7 +295,7 @@ macro in :any:`config_site.h`:
 
 Since many ICE objects are duplicated across ICE components (RTCP is an ICE component), this could potentially lower the heap usage by half!
 
-While the library currently only provides RTCP for media statistics to assist troubleshooting, still it's quite useful sometimes. You will loose RTT and TX statistics if you disable RTCP (for TX stats, you could get it in the remote endpoint of course). The system designer would need to decide whether this is a feasible optimization.
+When this page was written, the library used RTCP only for media statistics to assist troubleshooting; since then it also uses it for RTCP feedback, such as keyframe requests (since 2.8, :issue:`2126`). You will loose RTT and TX statistics if you disable RTCP (for TX stats, you could get it in the remote endpoint of course). The system designer would need to decide whether this is a feasible optimization.
 
 
 
@@ -337,13 +345,13 @@ Objects Created During Startup
 
 **ICE Media Transports**
 
-These objects are created during PJSUA-LIB initialization, and will be kept alive throughout.
+These objects were created during PJSUA-LIB initialization, and kept alive throughout, in the version measured here; since 2.0 (:issue:`1185`), they are created for each call.
 
-If ICE is enabled, each call will require one *PJMEDIA ICE media transport* ``[icetp%d]``, which in turn creates one *ICE stream transport* ``[icetp%d]``. Each of these will have two ICE components by default (i.e. RTP and RTCP components). For each component, one *STUN socket transport* ``[stuntp%p]`` and one *TURN socket transport* ``[udprel%p]`` will be created.
+If ICE is enabled, each call will require one *PJMEDIA ICE media transport* ``[icetp%02d]``, which in turn creates one *ICE stream transport* ``[icetp%02d]``. Each of these will have two ICE components by default (i.e. RTP and RTCP components). For each component, one *STUN socket transport* ``[stuntp%p]`` and one *TURN socket transport* ``[udprel%p]`` will be created.
 
 The *STUN socket transport* in turn will create one *STUN session*. which each will create another pool for incoming packet buffer. All of these use ``[stuntp%p]`` pool name format.
 
-Each *TURN socket transport* creates one *TURN session*, which in turn create one one *STUN session*, along with its incoming packet buffer. All of these use ``[udprel%p]`` pool name format.
+Each *TURN socket transport* creates one *TURN session*, which in turn create one *STUN session*, along with its incoming packet buffer. All of these use ``[udprel%p]`` pool name format.
 
 Sample dump output:
 
@@ -388,7 +396,7 @@ these buffers will be kept for few seconds due to retransmissions.
 .. note::
 
   the SIP transmit buffer is named rather similarly: ``[tdta%p]``.
-  Did you notice the difference?*
+  Did you notice the difference?
 
 Sample dump of objects related to NAT type checker:
 
@@ -407,9 +415,11 @@ Sample dump of objects related to NAT type checker:
 Objects Created During Call
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For each call, an *ICE session* ``[tdta%p]`` will be created. Then
-several individual *STUN sessions* ``[stuse%p]`` will be created, one
-for each route. Recall that ICE works by *pairing* every *local
+For each call, an *ICE session* will be created, which uses the ICE
+stream transport's pool name, ``[icetp%02d]``. Then *STUN sessions*
+``[stuse%p]`` will be created, one for each component, and the
+connectivity checks use transmit data buffers ``[tdata%p]``, one for
+each route. Recall that ICE works by *pairing* every *local
 candidates* with each *remote candidates*, creating N x M possible
 routes. A mechanism is defined in ICE spec to optimize the number of
 possible routes, but still, each will need to be checked and each check

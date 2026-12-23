@@ -1,6 +1,12 @@
 Performance Optimization
 =========================================
 
+.. note::
+
+   This article was written for PJSIP 1.x on the retired trac wiki, and ported here in
+   2023. Its settings have been checked against PJSIP 2.18, but it does not cover every
+   performance feature added since.
+
 .. contents:: Table of Contents
    :depth: 3
 
@@ -68,7 +74,7 @@ Application can supply its own log writer callback by calling
 written by filtering the log level of the message.
 
 The second way is to control what gets written to the log in the first place, by setting
-the logging (verbosity) level, which ranges from 1 (fatal error) to 5 (verbose debug).
+the logging (verbosity) level, which ranges from 0 (fatal error) to 6 (more detailed trace).
 The default logging level is 5 to provide verbose information to assist
 debugging. Logging level can be changed at run-time with :cpp:any:`pj_log_set_level()`.
 
@@ -78,21 +84,33 @@ with verbosity greater than certain limit by setting
 
 Threads
 ~~~~~~~~~~~~~~~~
-Use the optimum number of SIP worker threads in the application. The optimum
+Use the optimum number of SIP worker threads in the application
+(:cpp:any:`pjsua_config::thread_cnt` in PJSUA-LIB,
+:cpp:any:`pj::UaConfig::threadCnt` in PJSUA2). The optimum
 number would be equal to the number of processors (or processor cores)
 in the system.
 
+With many calls, the conference bridge's mixing can use several threads as well: its
+parallel backend (since 2.16, :pr:`4241`), the default when PJSIP has threads since 2.18
+(:pr:`5297`), mixes with :c:macro:`PJMEDIA_CONF_THREADS` threads, 4 by default, or 1 on
+iOS and Android. The count can be set at run time with
+:cpp:any:`pjsua_media_config::conf_threads` (PJSUA2:
+:cpp:any:`pj::MediaConfig::confThreads`). See *Worker threads* in
+:doc:`/guides/audio/conference-bridge` for how to size it.
+
 Stack checks
 ~~~~~~~~~~~~~~~~~~~
-PJLIB is equipped with stack overflow detection. This feature can be disabled by
-setting :c:macro:`PJ_OS_HAS_CHECK_STACK` to 0. 
+PJLIB is equipped with stack overflow detection. It is on by default only in the
+Visual Studio build for Windows (the ``configure`` and CMake builds leave it off), and
+can be disabled by setting :c:macro:`PJ_OS_HAS_CHECK_STACK` to 0.
 
 Safe module
 ~~~~~~~~~~~~~~~~~~~
 PJSIP is equipped with mutex protection to protect PJSIP modules from being
-unregistered while they are still being accessed by PJSIP. If the
-application doesn't add/remove modules dynamically during run-time, you
-can disable this protection by setting :c:macro:`PJSIP_SAFE_MODULE` to 0. 
+unregistered while they are still being accessed by PJSIP. Since 2.17
+(:pr:`4740`), :c:macro:`PJSIP_SAFE_MODULE` is 0 by default, and PJSIP turns the
+protection on by itself, with a warning, when a module is registered or
+unregistered while it runs. Set it to 1 to have the protection from the start.
 
 Unescape in-place
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -106,7 +124,8 @@ has been parsed (pjsip does not need this access).
 Release mode
 ~~~~~~~~~~~~~~~~~~
 Don't forget to set the appropriate compiler optimization flag, and disable 
-assertion with ``-DNDEBUG``.
+assertion with ``-DNDEBUG``. Since 2.15 (:pr:`4098`), ``pj_assert()`` then still
+evaluates its expression and logs a failure at level 1 instead of stopping.
 
 
 How to configure pjsip to serve thousands of calls
@@ -119,11 +138,15 @@ There are few settings to tweak:
 #. By default, PJSIP is configured to handle only limited simultaneous SIP transactions and
    dialogs. This can be enlarged according to the requirement, by
    setting both :c:macro:`PJSIP_MAX_TSX_COUNT` and :c:macro:`PJSIP_MAX_DIALOG_COUNT` to
-   the appropriate values (for example, ``640*1024-1``). 
+   the appropriate values (for example, ``640*1024-1``). As of 2.18, they set the size of
+   the transaction and dialog hash tables, and are not enforced as limits.
 #. If large number of TCP/TLS connections are needed, increase :c:macro:`PJ_IOQUEUE_MAX_HANDLES`
-   to some large number (the default is only 64). 
-#. We've found that the simple GUID generator (used by GNU build system for \*nix and MacOS X)
-   will produce duplicate Id after approximately 2^14 generations.
+   to some large number (the default is only 64). With the ``select()`` ioqueue, which
+   ``configure`` uses unless given ``--enable-epoll`` or ``--enable-kqueue``, it cannot be
+   larger than ``FD_SETSIZE``.
+#. We've found that the simple GUID generator (used by the GNU build system on Unix
+   systems without ``libuuid``; macOS, iOS and the BSDs use the system's generator since
+   2.12, :pr:`2784` and :pr:`2816`) will produce duplicate Id after approximately 2^14 generations.
    This would cause things like transactions to have duplicated branch as
    previous transactions! On Linux, the ``./configure`` script will detect
    the presence of ``libuuid`` (part of

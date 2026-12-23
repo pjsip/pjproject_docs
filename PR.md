@@ -223,7 +223,9 @@ submodule pins):
   default parallel backend of 2.18) and video pages (the renderer defaults, the
   keyframe requests PJSIP actually sends and handles, the video bridge's wiring
   and limits), and the media, internals and third-party pages (the transport ops an
-  adapter needs since 2.18, the limits of real-time text, the AI port's events).
+  adapter needs since 2.18, the limits of real-time text, the AI port's events), and the
+  performance pages (what changed since their measurements, and settings whose defaults
+  or effect changed).
   Their wording is kept
   where it is correct and clear. The DNS SRV failover page now covers the failover on
   timeouts and 503 of 2.18; the DTMF, server affinity, dialog event, redirection and
@@ -337,6 +339,8 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - The configured real-time text redundancy level is not limited to
   `PJMEDIA_TXT_STREAM_MAX_RED_LEVELS`, as the comments of `txt_red_level` and
   `redundancyLevel` say; it goes into the SDP offer as is.
+- `PJSIP_MAX_TSX_COUNT` and `PJSIP_MAX_DIALOG_COUNT` are described as maximum counts,
+  but they only size the hash tables (and the initial timer heap); no limit is enforced.
 - `pj_grp_lock_replace()` moves only the destroy handlers, though its comment says it
   moves the contents of the old lock; `pj_grp_lock_chain_lock()` places a lock at
   position 0 before the group's own lock, though its comment says only negative

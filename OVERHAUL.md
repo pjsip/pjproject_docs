@@ -88,7 +88,7 @@ after the maintainer confirms. For each library:
     library, and the comment fixes found while writing the guides. Add each comment
     fix there, and a summary of it under item 5 of the root `PR.md` if it changes
     what that says.
-- The pin points to that branch (pjproject `5ca8c8ed9`, moved with each comment fix), so
+- The pin points to that branch (pjproject `2bd603350`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -476,6 +476,20 @@ In this order:
    fixed in pjproject `5ca8c8ed9` (`pjsua_call_send_text_param_default` said "send
    DTMF", `PJMEDIA_HAS_LIBAVCODEC` said "libavformat", `PJMEDIA_HAS_FFMPEG_CODEC_H263P`
    said "Default: 1"), and the pin moved to it.
+   Batch 8 (Performance) reviewed 2026-12-23, staged; the measurements are kept, only
+   the text is corrected: `performance-optimization` (a note on its age, 1.x on trac,
+   checked against 2.18; the conference bridge's worker threads under Threads; log levels 0 to 6; the thread count
+   setting; stack checks on by default only with Visual Studio; `PJSIP_SAFE_MODULE` is 0
+   since 2.17, #4740; `pj_assert()` with `NDEBUG` since 2.15, #4098; transaction and
+   dialog counts size hash tables; `FD_SETSIZE` with select(); GUID generators since
+   2.12); `footprint-optimization` (a note pointing to the Zephyr preset as a current example; stack checks; CRC32 users; `PJSUA_MAX_CALLS` is in
+   `pjsua.h`; which 2007 pool settings no longer apply); `ice-heap-usage` (ICE transports
+   per call since 2.0, #1185; `PJ_ICE_COMP_BITS` 0 needs RTCP off since 2.11, #2588;
+   pool names; RTCP feedback); `media-performance-mips` (a note pointing to the Zephyr CPU measurements; the threaded conf tests of
+   2.16, #4549; 32 kHz; row names); `tone-generator-performance` (DTMF digit 1, not A;
+   `--` options; the settings are library defaults; a note pointing to the Zephyr
+   tone generator measurements). The `PJ_ICE_MAX_TURN` comment said "Default: 2", the
+   value is 3: fixed in pjproject `2bd603350` (maintainer, 2026-12-23), and the pin moved to it.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

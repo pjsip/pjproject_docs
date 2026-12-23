@@ -3,6 +3,14 @@ Media Performance (MIPS test)
 
 .. note::
 
+   For a recent measurement with the same test, see
+   :doc:`/get-started/zephyr/cpu-usage`: pjmedia-test's ``mips_test`` on a
+   Cortex-M33 at 240 MHz (the NUCLEO-H563ZI) under Zephyr RTOS (:pr:`5406`, in
+   pjproject ``master`` after 2.18), at ``-O2`` and ``-Os``, with the whole result
+   table, and the SIP stack's cost measured with pjsip-test.
+
+.. note::
+
    Although this article is very old (last updated in 2008), the listed PJMEDIA algorithms
    haven't changed very much, hence the result may still be useful.
 
@@ -41,7 +49,10 @@ processor. Because of this, the calculated MIPS shouldn't be interpreted
 as a *real* MIPS value since it's purely based on time measurement, and
 our assumed MIPS value for the processor may be wrong.
 
-The test uses strictly one thread only.
+The test uses strictly one thread only. (The "conf bridge 100 calls"
+tests, added in 2.16, :pr:`4549`, are an exception: apart from the "no
+parallel" one, they use the worker threads of the parallel conference
+bridge.)
 
 All the results below are done with the default settings that come with
 PJSIP distribution. The test source code are available in
@@ -58,7 +69,8 @@ There are four columns in the result table:
 **Clock Rate:**
 
 This shows the sampling rate of the component being
-tested, in KHz. We test both 8KHz and 16KHz. Most components can work in
+tested, in KHz. The results below test both 8KHz and 16KHz; the test
+now also runs at 32KHz. Most components can work in
 both 8KHz and 16KHz hence there will be two test result rows for the
 same component, each with different clock rate. Some components (mostly
 related codec) can only work in one of the clock rate (e.g. GSM is only
@@ -75,7 +87,7 @@ worth of audio samples, in microseconds.
 This shows how much CPU usage (in percent) this
 component will consume when running it in real-time. The value is
 derived from the time measurement above. For example, if the time
-elapsed is 1 secondthen this component will take 100% of CPU time when
+elapsed is 1 second then this component will take 100% of CPU time when
 run in real-time. Or if the time elapsed is 0.5 second then this
 component will take 50% of the CPU time when run in real-time.
 
@@ -109,7 +121,8 @@ overhead for all tests.
 **conference bridge with N call(s):** 
 
 This measures the performance
-of the conference bridge with N calls. Note that we don't use actual
+of the conference bridge with N calls. Since 2.16 (:pr:`4549`), the
+test names these rows "conference bridge with N port(s)". Note that we don't use actual
 call for the test since we only want to measure the conference bridge
 performance and not codec performance (this will be measured in separate
 tests). So for this test we use memplayer for each "call" to supply

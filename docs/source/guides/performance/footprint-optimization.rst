@@ -3,6 +3,17 @@ Footprint Optimization
 
 .. note::
 
+   For a current example, see the Zephyr RTOS port (:pr:`5406`, in pjproject
+   ``master`` after 2.18). Its preset, ``PJ_CONFIG_ZEPHYR`` in
+   :source:`pjlib/include/pj/config_site_sample.h`, sets the codecs, the media
+   features and the sizes of PJSIP's and PJMEDIA's tables, pools, messages and
+   packets for a few calls on a 640 KB board, each with the reason next to it.
+   :doc:`/get-started/zephyr/configuration` explains how to use and override it, and
+   :doc:`/get-started/zephyr/memory-footprint` gives the measured result, including a
+   call's memory with the preset and with the stock sizes.
+
+.. note::
+
    Although this article is very old (was written in 2007) and 
    the numbers have changed, most of the principles for reducing footprint 
    still apply.
@@ -87,12 +98,14 @@ the settings in :any:`config_site.h`:
    source codes. Omitting the error
    description will reduce executable size by approximately **20 KB**. 
 #. **Disable stack checks**. PJLIB is equipped with stack overflow
-   detection. This can be disabled by setting
+   detection, which is on by default only in the Visual Studio build for Windows.
+   This can be disabled by setting
    :c:macro:`PJ_OS_HAS_CHECK_STACK` to 0, to reduce executable size by
    approximately **4 KB**. 
 #. **Disable CRC32 table**, by setting
-   :c:macro:`PJ_CRC32_HAS_TABLES` to 0, to reduce executable size by about **1 KB**,
-   only if you use ICE. Note the non-table based is more than an order of magnitude slower.
+   :c:macro:`PJ_CRC32_HAS_TABLES` to 0, to reduce executable size by about **1 KB**.
+   CRC32 is used by STUN (and so ICE), and by PJSUA-LIB for each account. Note the
+   non-table based is more than an order of magnitude slower.
 #. **Include only the audio device backends you need**. The backends are selected with the
    ``PJMEDIA_AUDIO_DEV_HAS_*`` macros in :source:`pjmedia/include/pjmedia-audiodev/config.h`
    (see :doc:`/api/pjmedia/pjmedia-audiodev`). On an embedded platform you may write your own
@@ -160,9 +173,10 @@ we can apply these settings to **reduce heap memory usage**:
       #   define PJSIP_MAX_DIALOG_COUNT   31
       #   define PJSUA_MAX_CALLS          31
 
-   For reference: see :c:macro:`PJSIP_MAX_TSX_COUNT`, 
-   :c:macro:`PJSIP_MAX_DIALOG_COUNT`, :c:macro:`PJSUA_MAX_CALLS` in
-   :source:`pjsip/include/pjsip/sip_config.h`
+   For reference: see :c:macro:`PJSIP_MAX_TSX_COUNT` and
+   :c:macro:`PJSIP_MAX_DIALOG_COUNT` in :source:`pjsip/include/pjsip/sip_config.h`
+   (as of 2.18, they size the transaction and dialog hash tables), and
+   :c:macro:`PJSUA_MAX_CALLS` in :source:`pjsip/include/pjsua-lib/pjsua.h`.
 
 #. **Optimize pool sizes**. These settings not only will reduce heap
    memory usage, but will also prevent the libraries from allocating too
@@ -189,6 +203,14 @@ we can apply these settings to **reduce heap memory usage**:
         #   define PJSIP_POOL_TSX_INC       128
         #   define PJMEDIA_SESSION_SIZE     1000
         #   define PJMEDIA_SESSION_INC      1000
+
+   These are the 2007 settings. Since then, the defaults of
+   ``PJSIP_POOL_LEN_UA`` and ``PJSIP_POOL_INC_UA`` became 512, smaller than the values
+   above. ``PJMEDIA_SESSION_SIZE`` and ``PJMEDIA_SESSION_INC`` no longer affect
+   PJSUA-LIB, which since 2.0 creates the media streams without a session; their pools
+   are sized by ``PJMEDIA_STREAM_SIZE`` and ``PJMEDIA_STREAM_INC`` (4000 by default).
+   The dialog pools are sized by :c:macro:`PJSIP_POOL_LEN_DIALOG` and
+   :c:macro:`PJSIP_POOL_INC_DIALOG` (4000 by default).
 
    With these settings applied, heap memory usage will be reduced very
    significantly. Looking at heap memory usage of pjsua with two G.711
