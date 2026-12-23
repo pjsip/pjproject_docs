@@ -57,7 +57,7 @@ one that matches your use case.
 +--------------------------------+--------------------------------------------------+
 
 For instant messaging (SIP MESSAGE), inside and outside calls, see the *Instant
-Messaging (IM)* section of :doc:`/pjsua2/using/presence`.
+messages* section of :doc:`/pjsua2/using/presence`.
 
 
 Build prerequisites
@@ -78,7 +78,10 @@ Negotiating a text stream
 
 A call carries a text stream when the call setting includes one. Set
 ``CallSetting::textCount`` to ``1`` (or higher for multiple text
-streams; rare) before issuing the offer or answer:
+streams; rare) before issuing the offer or answer. ``1`` is the
+default, so a call made with the default call setting offers a text
+stream already. Here ``call`` is the application's :cpp:any:`pj::Call`
+object:
 
 .. code-block:: c++
 
@@ -95,7 +98,8 @@ streams; rare) before issuing the offer or answer:
 The result is an additional ``m=text`` line in the offered SDP with
 two ``rtpmap`` entries — ``red/1000`` for the RFC 2198 redundancy
 codec and ``t140/1000`` for the underlying T.140 payload, as
-specified in RFC 4103. If the peer accepts, the negotiated text
+specified in RFC 4103 (with a redundancy level of 0, only
+``t140/1000``). If the peer accepts, the negotiated text
 stream is created and the application can immediately send and
 receive on it.
 
@@ -110,7 +114,8 @@ Sending text
 
 Text is sent through :cpp:func:`pj::Call::sendText()` taking a
 :cpp:any:`pj::CallSendTextParam`. The typical pattern is to call it
-from the application's keystroke handler:
+from the application's keystroke handler, where ``call`` is the
+call's :cpp:any:`pj::Call` object:
 
 .. code-block:: c++
 
@@ -131,7 +136,10 @@ types.
 
 You can also call ``sendText()`` with a longer string when text
 arrives in larger chunks (paste, autocomplete acceptance, voice-to-text
-output). The library will fragment it into RFC 4103 packets.
+output). As of 2.18, the library buffers at most 64 bytes of text not
+yet sent: a string that does not fit makes ``sendText()`` fail with
+``PJ_ETOOMANY``, thrown as :cpp:any:`pj::Error`, so send a long text in
+smaller pieces, or again a moment later.
 
 The ``CallSendTextParam::medIdx`` field selects which text stream to
 send to when the call has more than one. Default ``-1`` selects the
@@ -155,22 +163,31 @@ on the application's ``Call`` subclass:
        virtual void onCallRxText(OnCallRxTextParam &prm) override
        {
            // prm.seq — RTP sequence number for this text block
-           // prm.ts  — RTP timestamp
+           // prm.ts  — timestamp of the block (0 as of 2.18)
            // prm.text — the decoded text (UTF-8); may be empty
+           // prm.medIdx — index of the text stream (since 2.18, #5124)
            if (!prm.text.empty())
                appendToTranscript(prm.text);
        }
+
+   private:
+       // The application's own handler.
+       void appendToTranscript(const std::string &text);
    };
 
-The callback fires once per received text block, after the receive
-buffer / jitter window has been drained. The library handles the
-RFC 2198 redundancy decoding and discards duplicates by RTP sequence
-number — the application sees each character at most once. Text may
+The callback fires once per received text block, when a received
+packet brings new text. The library handles the RFC 2198 redundancy
+decoding and discards duplicates by RTP sequence number — the
+application sees each character at most once in a stream (a stream
+that replaces an earlier one, after hold and unhold for example, may
+deliver text again). A lost block is delivered as U+FFFD, the
+replacement character. Text may
 legitimately be empty (the header explicitly notes
 *"the text can be empty"*); guard for that.
 
 T.140 control characters in the received bytes are passed through
-verbatim — the application is responsible for any UI-level handling
+verbatim (a UTF-8 byte order mark at the start of a block is
+removed) — the application is responsible for any UI-level handling
 (e.g. interpreting backspace).
 
 
@@ -185,7 +202,9 @@ text block sent.
 
 The level is configured per account on
 :cpp:any:`pj::AccountTextConfig::redundancyLevel`, accessed as
-``AccountConfig::textConfig.redundancyLevel``:
+``AccountConfig::textConfig.redundancyLevel``. In the account
+configuration, where ``MyAccount`` is the application's subclass of
+:cpp:any:`pj::Account`:
 
 .. code-block:: c++
 
@@ -218,8 +237,8 @@ The pjsua console sample at :sourcedir:`pjsip-apps/src/pjsua` exposes
 text-call commands; use it to verify a build supports RTT end-to-end
 and as a reference for how the API is wired. The PJMEDIA-level
 implementation lives in
-:sourcedir:`pjmedia/src/pjmedia/txt_stream.c` and the PJSUA-LIB
-integration in :sourcedir:`pjsip/src/pjsua-lib/pjsua_txt.c`.
+:source:`pjmedia/src/pjmedia/txt_stream.c` and the PJSUA-LIB
+integration in :source:`pjsip/src/pjsua-lib/pjsua_txt.c`.
 
 
 PJSUA-LIB equivalents
@@ -234,7 +253,7 @@ PJSUA-LIB equivalents
 | ``CallSendTextParam{medIdx, text}``                | :cpp:any:`pjsua_call_send_text_param`                  |
 +----------------------------------------------------+--------------------------------------------------------+
 | :cpp:func:`pj::Call::onCallRxText` /               | :cpp:any:`pjsua_callback::on_call_rx_text` /           |
-| ``OnCallRxTextParam{seq, ts, text}``               | :cpp:any:`pjsua_txt_stream_data`                       |
+| ``OnCallRxTextParam{seq, ts, text, medIdx}``       | :cpp:any:`pjsua_txt_stream_data`                       |
 +----------------------------------------------------+--------------------------------------------------------+
 | ``AccountConfig::textConfig.redundancyLevel``      | :cpp:any:`pjsua_acc_config::txt_red_level`             |
 +----------------------------------------------------+--------------------------------------------------------+

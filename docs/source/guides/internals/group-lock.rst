@@ -72,7 +72,7 @@ Destroy
 ~~~~~~~
 
 The group lock lifetime is governed by an internal reference counter
-(see [#session Session Management] below). It will be destroyed once the
+(see `Session Management`_ below). It will be destroyed once the
 reference counter reaches zero.
 
 Since group lock is a lock object, it can be destroyed with
@@ -199,8 +199,8 @@ Note though that each :cpp:any:`pj_grp_lock_acquire()` and
 counter, hence they will also cause info to be dump.
 
 If you after this find out that the leaking reference is caused by
-timer, you can enable timer heap debugging by setting :c:macro:`PJ_TIMER_DEBUG`
-to non-zero and call :cpp:any:`pj_timer_heap_dump()` to dump the state of the
+timer, you can use timer heap debugging, which :c:macro:`PJ_TIMER_DEBUG`
+enables (it is 1 by default), and call :cpp:any:`pj_timer_heap_dump()` to dump the state of the
 timer heap including information about the source file and line number
 of code that registered currently active timer entries.
 

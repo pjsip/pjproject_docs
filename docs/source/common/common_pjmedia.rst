@@ -41,7 +41,8 @@ Some audio processing algorithms implemented in PJMEDIA.
 - :doc:`Waveform Similarity Based Overlap-Add (WSOLA) </api/generated/pjmedia/group/group__PJMED__WSOLA>`
 - `WebRTC AEC3 support <https://github.com/pjsip/pjproject/pull/2722>`_
 - :doc:`AI media port </guides/media/ai-connectivity>`, connecting a call to a speech AI
-  service, experimental, since 2.17 (:pr:`4866`)
+  service, experimental, since 2.17 (:pr:`4866`), over the WebSocket client
+  (:rfc:`6455`, ``ws://`` and ``wss://``) of PJLIB-UTIL, since 2.17 (:pr:`4859`)
 
 
 Real-time Text

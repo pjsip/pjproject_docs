@@ -55,7 +55,10 @@ PJSUA2 API
 ``AudioMediaAiPort`` wraps the PJMEDIA port as a standard ``AudioMedia``
 subclass, so it can be connected to/from any other conference port
 (call media, sound device, player, recorder, etc.) with the usual
-``startTransmit()``/``stopTransmit()``.
+``startTransmit()``/``stopTransmit()``. Here ``callAudio`` is the
+call's :cpp:any:`pj::AudioMedia` (from
+:cpp:func:`pj::Call::getAudioMedia()`) and ``apiKey`` the service's API
+key:
 
 .. code-block:: c++
 
@@ -122,10 +125,21 @@ PJMEDIA API
 For applications that are not using PJSUA2, the underlying C API can be
 used directly. The port needs an ioqueue, a timer heap, and a backend
 instance. In a pjsua-based app you can reuse the SIP endpoint's ioqueue
-and timer heap; in a standalone pjmedia app, create your own.
+and timer heap, and add the port to the bridge with
+:cpp:any:`pjsua_conf_add_port`; in a standalone pjmedia app, create
+your own and use :cpp:any:`pjmedia_conf_add_port`. In this pjsua-based
+example, ``pool`` is the application's pool, ``my_ctx`` its data for
+the callback, and ``api_key`` (a ``char *``) the service's API key:
 
 .. code-block:: c
 
+   static void on_ai_event(pjmedia_ai_port *ai_port,
+                           const pjmedia_ai_event *event)
+   {
+       /* See Events below. */
+   }
+
+   /* After pjsua_init(): */
    pjmedia_ai_backend *backend;
    pjmedia_ai_openai_backend_create(pool, &backend);
 
@@ -142,7 +156,8 @@ and timer heap; in a standalone pjmedia app, create your own.
    pjmedia_ai_port_create(pool, &prm, &ai_port);
 
    pjmedia_port *port = pjmedia_ai_port_get_port(ai_port);
-   pjmedia_conf_add_port(conf, pool, port, NULL, NULL);
+   pjsua_conf_port_id slot;
+   pjsua_conf_add_port(pool, port, &slot);
 
    pj_str_t url   = pj_str("wss://api.openai.com/v1/realtime?model=...");
    pj_str_t token = pj_str(api_key);
@@ -162,7 +177,9 @@ Events
    * - Event
      - Meaning
    * - ``PJMEDIA_AI_EVENT_CONNECTED``
-     - WebSocket and backend session are ready; audio streaming starts.
+     - The WebSocket connection is established; audio streaming starts.
+       The backend's session set-up follows (for OpenAI, the reply to
+       the server's ``session.created``).
    * - ``PJMEDIA_AI_EVENT_DISCONNECTED``
      - Connection lost or closed. ``event.status`` is ``PJ_SUCCESS`` for
        a clean close (code 1000) or an error otherwise.
@@ -187,6 +204,8 @@ similar to :cpp:any:`pjmedia_ai_openai_backend_create`.
 Barge-in with the OpenAI backend is handled server-side: the AI port
 keeps sending mic audio even while the AI is talking, so the server's
 VAD can detect interruptions and truncate the response automatically.
+As of 2.18, the port does not discard response audio it has already
+received, which still plays.
 To avoid false barge-ins from the AI's own playback leaking into the
 mic, enable acoustic echo cancellation on the sound device
 (:cpp:any:`pjmedia_snd_port_set_ec`) — the ``aidemo`` sample does this.
@@ -200,9 +219,10 @@ The current PJSUA2 wrapper does not yet expose:
 - SSL/TLS parameters (certificate verification, client certs, cipher
   suites). The C API accepts ``ssl_param``; TLS uses defaults in PJSUA2.
 - OpenAI session customization (voice, instructions, modalities) — the
-  backend defaults are used as-is.
+  backend defaults are used as-is; the C API cannot set them either, as
+  of 2.18.
 - ``isConnected()`` / state query — connection state must be inferred
-  from ``onEvent()``.
+  from ``onEvent()``; the C API has no state query either, as of 2.18.
 - JSON persistence for ``AiMediaPortParam``.
 
 
@@ -210,13 +230,14 @@ Sample app
 ------------------
 
 :source:`pjsip-apps/src/samples/aidemo.c` is a minimal end-to-end demo:
-local sound device ↔ OpenAI Realtime API. Build the samples, export
+local sound device ↔ OpenAI Realtime API. Build the samples (the
+path below is for the GNU build on 64-bit Linux), export
 ``OPENAI_API_KEY``, and run:
 
 .. code-block:: sh
 
    export OPENAI_API_KEY="sk-..."
-   ./pjsip-apps/bin/aidemo-x86_64-pc-linux-gnu
+   ./pjsip-apps/bin/samples/x86_64-pc-linux-gnu/aidemo
 
 Useful options:
 

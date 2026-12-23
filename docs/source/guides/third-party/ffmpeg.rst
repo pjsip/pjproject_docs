@@ -25,12 +25,17 @@ Android
 #. Follow the instructions from the web on how to build ffmpeg for android. 
    We followed the instructions provided `here <http://www.roman10.net/how-to-build-ffmpeg-with-ndk-r9/>`__ 
    and successfully built with Android NDK r10.
-#. Copy all library .so files into your Android application project directory, 
-   for example:
+#. Copy all library .so files into the ``jniLibs/<ARCH>`` directory of your
+   Android application project, where the PJSUA2 build puts ``libpjsua2.so``.
+   For the sample app, from the pjproject directory, where ``FFMPEG_DIR`` is
+   the FFmpeg build for that architecture:
 
    .. code-block:: shell
 
-      cp /Users/me/src/ffmpeg-2.5/android/arm/lib/*.so /Users/me/pjproject-2.0/pjsip-apps/src/swig/java/android/libs/armeabi
+      cp $FFMPEG_DIR/lib/*.so pjsip-apps/src/swig/java/android/pjsua2/src/main/jniLibs/armeabi-v7a/
+
+   ``configure`` does not look for FFmpeg when cross-compiling, as for
+   Android, unless ``--with-ffmpeg=DIR`` is given.
 
 
 

@@ -1,4 +1,4 @@
-Transport Adapter
+Media Transport Adapter
 =======================
 
 .. contents:: Table of Contents
@@ -15,8 +15,9 @@ than that.The ICE media transport, for example, also takes care of NAT
 traversal, while the SRTP transport secures your media communication.
 The media transport also has access to SDP during SDP negotiation; it
 has access to both local and remote offer and answer, and may add or
-modify local SDP offer or answer (but note that this feature is only
-available if PJSUA-LIB is used). The media
+modify local SDP offer or answer. PJSUA-LIB calls the transport's SDP
+functions itself; an application that uses PJMEDIA directly calls them,
+starting with :cpp:any:`pjmedia_transport_media_create()`. The media
 transport API in PJMEDIA provides framework to
 integrate transport feature into the rest of the media framework.
 
@@ -75,15 +76,26 @@ The following steps provide rough guidance to implement transport adapter:
   as necessary. At the very minimum, you'd need to implement:
 
     - :cpp:any:`pjmedia_transport_op::get_info`
-    - :cpp:any:`pjmedia_transport_op::attach`, 
+    - :cpp:any:`pjmedia_transport_op::attach2`,
     - :cpp:any:`pjmedia_transport_op::detach`,
-    - :cpp:any:`pjmedia_transport_op::send_rtp`, 
+    - :cpp:any:`pjmedia_transport_op::send_rtp`,
+    - :cpp:any:`pjmedia_transport_op::send_rtcp`,
     - :cpp:any:`pjmedia_transport_op::send_rtcp2`, and
-    - :cpp:any:`pjmedia_transport_op::destroy`. 
-    
-  You'll need to implement more if the adapter needs to
-  interact with SDP. Again, the info is provided in the reference
-  documentation. 
+    - :cpp:any:`pjmedia_transport_op::destroy`.
+
+  Implement ``attach2`` rather than the older ``attach``: since 2.18
+  (:pr:`5135`), the audio and text streams pass their group lock to the
+  transport, and attaching a transport without ``attach2`` then fails
+  with ``PJ_ENOTSUP``.
+
+  With PJSUA-LIB, which calls them on every media transport, you also
+  need :cpp:any:`pjmedia_transport_op::media_create`,
+  :cpp:any:`pjmedia_transport_op::encode_sdp`,
+  :cpp:any:`pjmedia_transport_op::media_start` and
+  :cpp:any:`pjmedia_transport_op::media_stop`; if the adapter does not
+  interact with SDP, forward them to the transport below it, as the
+  sample does. Again, the info is provided in the reference
+  documentation.
 - Apart from the transport methods above, you also most
   likely need to equip the adapter with additional APIs according to your
   application requirement. At the very least, you'd need an API to create
@@ -93,7 +105,7 @@ The following steps provide rough guidance to implement transport adapter:
 
 .. note::
 
-  :cpp:any:`pjmedia_transport_op::attach` and :cpp:any:`pjmedia_transport_op::detach`
+  :cpp:any:`pjmedia_transport_op::attach2` and :cpp:any:`pjmedia_transport_op::detach`
   may be called more than once during a call, e.g. when the media is restarted
   e.g. due to call hold. 
 

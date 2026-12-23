@@ -454,6 +454,28 @@ In this order:
    `return`); `video-samples` (pjsua has no keyframe command). Snippet variables
    explained. A/V sync, capture orientation and the AVI writer added to the features
    datasheet. `:issue:` for trac ticket 1861 on two Get Started pages. Committed 2026-12-23.
+   Batch 7 (Media, Internals, Third-party) reviewed 2026-12-23, staged:
+   `ai-connectivity` (CONNECTED means the WebSocket is up; received audio is not
+   discarded on barge-in; two limitations hold for the C API too; the aidemo path;
+   snippets use `pjsua_conf_add_port` and declare their callback); `real-time-text`
+   (sendText() does not fragment: at most 64 bytes buffered, else `PJ_ETOOMANY`; `ts` is
+   0; `medIdx`, 2.18, #5124; lost blocks as U+FFFD; BOM removed; text may repeat after
+   a stream is replaced; `textCount` defaults to 1; red only with a redundancy level;
+   section name; `:source:`); `media-transport-adapter` (title; `attach2`, needed since
+   2.18, #5135; `send_rtcp`; the SDP ops PJSUA-LIB calls; SDP functions are not
+   PJSUA-LIB only); `third-party-media-stack` (`make lib` builds only the libraries;
+   shell block); `group-lock` (a trac link; `PJ_TIMER_DEBUG` is 1 by default);
+   `threads-init-shutdown` (title; the program made to compile, with
+   `pj_thread_register()` and `pjsua_init()` arguments; the pool is optional);
+   `ffmpeg` (Android `jniLibs` path, no home directories; configure skips FFmpeg when
+   cross-compiling); `opencore-amr` (AMR-WB/16000/1 and default priorities in the
+   excerpt, which could not be run here; `--with-opencore-amrwbenc`, 2.1, #1608; the
+   BB10 script and `configure-bb10` are gone, 2.14, #3337). WebSocket client added to
+   the features datasheet. To ask the maintainer: whether Intel IPP is deprecated (the
+   page says so; the source still builds it, and #5387 added a CMake option in 2.18);
+   header comment fixes found (`pjsua_call_send_text_param_default` says "send DTMF",
+   `PJMEDIA_HAS_LIBAVCODEC` says "libavformat", `PJMEDIA_HAS_FFMPEG_CODEC_H263P` says
+   "Default: 1").
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

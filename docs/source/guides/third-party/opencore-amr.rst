@@ -47,7 +47,7 @@ from the source:
      
         $ ./configure --prefix=/home/foo
  
- #. **Obsolete:** Or if you're building for BB10, then download ``generic-configure-bb10`` script in the attachment in the bottom of this page, copy it to the opencore-amr directory, and use it instead. Make sure BB10 environment variables have been set as per BB10 instructions.
+ #. **Obsolete:** Or if you're building for BB10, then download ``generic-configure-bb10`` script (an attachment of the former trac page, not kept here), copy it to the opencore-amr directory, and use it instead. Make sure BB10 environment variables have been set as per BB10 instructions.
  
      .. code-block:: shell
     
@@ -74,13 +74,13 @@ The OpenCORE AMR tarball contains AMR-NB encoder and decoder, but only AMR-WB de
       $ tar xzf vo-amrwbenc-0.1.3.tar.gz
       $
  
-#. Run configure. If you use ``--prefix``, make sure it has the same prefix as the one you used when configuring opencore-amr library:
+#. Run configure. If you use ``--prefix``, use the same prefix as the one you used when configuring opencore-amr library, or give PJSIP's ``configure`` this prefix with ``--with-opencore-amrwbenc=DIR`` (see below):
 
    .. code-block:: shell
 
       $ ./configure --prefix=/home/foo
  
-#. **Obsolete**: Again if you're building for BB10, then download ``generic-configure-bb10`` script in the attachment in the bottom of this page, copy it to the opencore-amr directory, and use it instead:
+#. **Obsolete**: Again if you're building for BB10, then download ``generic-configure-bb10`` script (an attachment of the former trac page, not kept here), copy it to the opencore-amr directory, and use it instead:
 
    .. code-block:: shell
    
@@ -109,13 +109,15 @@ Adding AMR Support in PJSIP
 Make Build System (MacOS X, Linux, BB10, etc.)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #. In the pjproject directory, run ``configure`` script, optionally specifying the installation
-   directory of OpenCORE codec with ``--with-opencore-amr`` option:
+   directory of OpenCORE codec with ``--with-opencore-amr`` option (and, if
+   vo-amrwbenc was installed with another prefix, its directory with
+   ``--with-opencore-amrwbenc``, since 2.1, :issue:`1608`):
 
    .. code-block:: shell
 
       $ ./configure --with-opencore-amr=/home/foo
 
-#. **Obsolete**: Or if you're building for BB10, then use ``configure-bb10`` instead. See Getting Started for BB10 instructions for the complete instructions on how to build PJSIP for BB10:
+#. **Obsolete**: Or if you're building for BB10, then use ``configure-bb10`` instead (removed from pjproject in 2.14, :pr:`3337`):
 
    .. code-block:: shell
 
@@ -190,8 +192,9 @@ Testing PJSIP For OpenCORE AMR Support
       >>> Cp
       List of audio codecs:
         ...
-        127	AMR/8000/1
-        128	AMR-WB/8000/1
+        128	AMR/8000/1
+        ...
+        128	AMR-WB/16000/1
         ...
 
       List of video codecs:

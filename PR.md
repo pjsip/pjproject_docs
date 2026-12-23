@@ -222,7 +222,9 @@ submodule pins):
   Mbed TLS, SRTP, SSL/TLS), audio pages (the conference bridge now describes the
   default parallel backend of 2.18) and video pages (the renderer defaults, the
   keyframe requests PJSIP actually sends and handles, the video bridge's wiring
-  and limits). Their wording is kept
+  and limits), and the media, internals and third-party pages (the transport ops an
+  adapter needs since 2.18, the limits of real-time text, the AI port's events).
+  Their wording is kept
   where it is correct and clear. The DNS SRV failover page now covers the failover on
   timeouts and 503 of 2.18; the DTMF, server affinity, dialog event, redirection and
   message size pages had wrong defaults, options or API names, and some snippets did
@@ -327,6 +329,18 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   its comment calls that the default, but PJSUA-LIB's default is `SEND_THREAD` since
   2.16 (#4332), which an `AccountConfig` gets.
 - `PJMEDIA_EVENT_ORIENT_CHANGED` is defined but nothing publishes it.
+- Since #5135 (2.18), the audio and text streams attach with a group lock, so a media
+  transport that implements only `attach`, which `transport.h` keeps for backward
+  compatibility, fails with `PJ_ENOTSUP`.
+- The timestamp of received real-time text (`pjsua_txt_stream_data::ts`,
+  `OnCallRxTextParam::ts`) is always 0.
+- The configured real-time text redundancy level is not limited to
+  `PJMEDIA_TXT_STREAM_MAX_RED_LEVELS`, as the comments of `txt_red_level` and
+  `redundancyLevel` say; it goes into the SDP offer as is.
+- `pj_grp_lock_replace()` moves only the destroy handlers, though its comment says it
+  moves the contents of the old lock; `pj_grp_lock_chain_lock()` places a lock at
+  position 0 before the group's own lock, though its comment says only negative
+  positions are.
 - `converter.h` says a higher priority number means a higher priority, but the converter
   manager tries the lowest number first, so libyuv (`NORMAL`) is tried before libswscale
   (`NORMAL+1`).
