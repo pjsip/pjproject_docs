@@ -1,7 +1,7 @@
 .. _guide_vidconf:
 
-Video Conference
-=================
+Video Conference Bridge
+=======================
 
 .. tip::
 
@@ -40,8 +40,8 @@ How the bridge works
   each sink. This is how the local capture is shown both in a preview
   window and on the wire to a remote peer.
 - **Many sources → one sink** — frames are *mixed* into a tile layout;
-  each source is currently resized down so all sources occupy equal
-  area in the sink frame. This is how a multi-party conference renders
+  each source is scaled to fit its tile, and the tiles share the sink
+  frame as shown in `Mixing layout`_ below. This is how a multi-party conference renders
   every other participant into one window.
 - The bridge handles frame-rate and format mismatches between
   connected ports (see :cpp:any:`pjsua_vid_conf_update_port()` for
@@ -55,8 +55,9 @@ PJSUA-LIB creates a single video conference bridge during
 initialization with default settings (see
 :cpp:any:`pjmedia_vid_conf_setting`). The defaults that matter:
 
-- **Frame rate**: 60 fps. The bridge runs at one rate and resamples
-  port frames to it. For smooth playback, the bridge rate should be a
+- **Frame rate**: 60 fps. The bridge's clock ticks at this rate, and it
+  calls each port at the port's own frame rate on that grid of ticks; a
+  port faster than the bridge is limited to the bridge's rate. For smooth playback, the bridge rate should be a
   common multiple of the port frame rates in use. With the default 60,
   ports running at 10, 15, 20, or 30 fps align cleanly; a port at e.g.
   24 fps will jitter against the 60 fps grid. If your application has
@@ -66,11 +67,14 @@ initialization with default settings (see
   :cpp:any:`pjmedia_vid_conf_create()` API directly or modifying
   ``pjsua_vid.c``.
 - **Maximum slot count**: 32. This is the absolute ceiling on the
-  number of ports (calls × 2 for encoder + decoder, plus preview, plus
-  any custom ports) that can be registered with the bridge at once.
+  number of ports that can be registered with the bridge at once. In
+  PJSUA-LIB each video call registers three (its encoder, its decoder
+  and the renderer of its incoming video window), each capture device
+  in use two (the capture device and its preview renderer), plus any
+  custom ports.
 - **Layout mode**: :cpp:any:`PJMEDIA_VID_CONF_LAYOUT_DEFAULT
   <pjmedia_vid_conf_layout::PJMEDIA_VID_CONF_LAYOUT_DEFAULT>`
-  (the equal-tiles behaviour described in the next section). The
+  (the tile behaviour described in the next section). The
   :cpp:any:`pjmedia_vid_conf_layout` enum also defines
   ``SELECTIVE_FOCUS``, ``INTERVAL_FOCUS``, and ``CUSTOM`` values, but
   these are reserved and **not implemented** in the current bridge.
@@ -132,6 +136,7 @@ copies the frame.
                              |   src 2   |
                              +-----------+
                              |   src 3   |
+                             +-----------+
 
 The slot order in the layout follows the order in which sources were
 connected to the sink (the ``transmitters`` array in
@@ -151,7 +156,7 @@ Custom intermediate ports for advanced layouts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The bridge's built-in tile mixing covers the common
-"everyone equal, up to four" case. Any other layout or selection
+"up to four sources in fixed tiles" case. Any other layout or selection
 behaviour is implemented by inserting a custom intermediate
 ``pjmedia_port`` — application code that consumes incoming frames
 from one or more upstream sources and emits a single composed
@@ -202,10 +207,19 @@ When a video stream is negotiated on a call, the library adds the
 call's encoder and decoder as separate ports and wires them
 automatically:
 
-- The default capture device is connected to the call's encoding slot,
-  so the camera reaches the encoder without manual setup.
+- The account's capture device
+  (``AccountVideoConfig::defaultCaptureDevice``, PJSUA-LIB
+  :cpp:any:`pjsua_acc_config::vid_cap_dev`) is connected to the call's
+  encoding slot only when ``AccountVideoConfig::autoTransmitOutgoing``
+  (PJSUA-LIB :cpp:any:`pjsua_acc_config::vid_out_auto_transmit`) is
+  set; it is false by default. Otherwise the application starts
+  sending with :cpp:func:`pj::Call::vidSetStream()` and
+  ``PJSUA_CALL_VID_STRM_START_TRANSMIT``.
 - The call's decoding slot is connected to a renderer that the library
-  creates for the incoming video.
+  creates for the incoming video. Its window stays hidden unless
+  ``AccountVideoConfig::autoShowIncoming`` (PJSUA-LIB
+  :cpp:any:`pjsua_acc_config::vid_in_auto_show`) is set; it is false by
+  default.
 
 Most apps don't need to touch the bridge for normal one-to-one calls.
 The bridge becomes interesting when:
@@ -223,7 +237,10 @@ The bridge becomes interesting when:
 Looking up VideoMedia handles
 -----------------------------
 
-PJSUA2 exposes per-stream VideoMedia objects directly on the call:
+PJSUA2 exposes per-stream VideoMedia objects directly on the call,
+where ``call`` is the :cpp:any:`pj::Call` and ``med_idx`` the index of
+the video stream in the call's media (from
+:cpp:func:`pj::Call::getInfo()`, the ``media`` vector):
 
 .. code-block:: c++
 
@@ -252,14 +269,18 @@ debugging connection state.
 Connecting and disconnecting flows
 ----------------------------------
 
-VideoMedia exposes start / stop transmit between any two slots:
+VideoMedia exposes start / stop transmit between two slots, here
+from ``source_vm`` to ``sink_vm``, two ``VideoMedia`` objects:
 
 .. code-block:: c++
 
    source_vm.startTransmit(sink_vm, VideoMediaTransmitParam());
    source_vm.stopTransmit(sink_vm);
 
-Both are unidirectional and both run **asynchronously** — see
+The source must be a port that produces frames and the sink one that
+takes them: connecting a renderer as a source, or an encoder as a sink,
+fails with ``PJ_EINVAL``, thrown as :cpp:any:`pj::Error`. Both are
+unidirectional and both run **asynchronously** — see
 :ref:`async notification <vid_conf_async>` below.
 
 
@@ -268,6 +289,8 @@ Three-party video conference
 
 Adding a third leg means cross-connecting two existing calls so their
 remote videos flow to each other in addition to the local participant.
+``call1`` and ``call2`` are the two :cpp:any:`pj::Call` objects, and
+``med_idx`` the index of the video stream in each call's media:
 
 .. code-block:: c++
 
@@ -300,8 +323,13 @@ Any ``pjmedia_port`` (for example, the AVI player from
 :cpp:any:`pjmedia_avi_player_create_streams()`) can be registered with
 the bridge so it participates in the routing. PJSUA2's ``VideoMedia``
 exposes the registration helpers as protected, so the application
-derives a wrapper class that calls them and takes ownership of the
-underlying port:
+derives a wrapper class that calls them. Registering does not
+transfer ownership: the bridge keeps a reference to the port while it
+is registered, and the application remains responsible for destroying
+the port. Here ``avi_port`` is the port to add, ``pool`` the
+application's pool, ``call1`` a :cpp:any:`pj::Call` with video, and
+``my_renderer_vm`` the ``VideoMedia`` of a renderer, from
+:cpp:func:`pj::VideoWindow::getVideoMedia()`:
 
 .. code-block:: c++
 
@@ -321,8 +349,9 @@ underlying port:
    CustomVideoPort avi_src;
    avi_src.init(avi_port, pool);
 
-   // Forward into call1's encoder and a local renderer:
-   avi_src.startTransmit(call1.getEncodingVideoMedia(0),
+   // Forward into call1's encoder (-1: its first video stream) and
+   // a local renderer:
+   avi_src.startTransmit(call1.getEncodingVideoMedia(-1),
                          VideoMediaTransmitParam());
    avi_src.startTransmit(my_renderer_vm, VideoMediaTransmitParam());
 
@@ -331,10 +360,14 @@ from the bridge when the wrapper goes out of scope.
 
 If the port's media format changes mid-session (for example, a video
 decoder learns new dimensions from incoming RTP), call
-:cpp:any:`pjsua_vid_conf_update_port()` to make the bridge re-read the
-port info and rewire any conversions. The bridge does this
-automatically for the call streams it owns; only manually-added ports
-need this call.
+:cpp:any:`pjsua_vid_conf_update_port()` (PJSUA2:
+:cpp:func:`pj::VideoMedia::update()`, since 2.12, :pr:`2798`) to make
+the bridge re-read the port info and rewire any conversions. For the
+call streams, PJSUA-LIB does this itself on
+``PJMEDIA_EVENT_FMT_CHANGED``, for the decoder and its renderer. Since
+2.12 (:pr:`2911`), the bridge also checks each port's size and frame
+rate on every tick and updates the port when they change, so the call
+is needed only to apply other changes, or to apply them at once.
 
 
 .. _vid_conf_async:
@@ -345,10 +378,14 @@ Asynchronous operations and completion callback
 ``startTransmit``, ``stopTransmit``, ``registerMediaPort``,
 ``unregisterMediaPort``, and the underlying
 ``pjsua_vid_conf_update_port`` all return as soon as the operation is
-*queued*. The actual work happens on a media thread.
+*queued* (since 2.13, :pr:`3183`). The actual work happens on a media
+thread: the bridge's clock thread, which starts with the first
+connection. Errors found before queuing, such as an invalid slot, are
+returned (in PJSUA2, thrown) at once.
 
 Apps that need to know when an operation has fully taken effect should
-implement :cpp:func:`pj::Endpoint::onVideoMediaOpCompleted()`. The
+implement :cpp:func:`pj::Endpoint::onVideoMediaOpCompleted()` (since
+2.16, :pr:`4446`). The
 callback receives info identifying which operation completed and the
 operation's result code (``PJ_SUCCESS`` on success, or an error code if
 the operation failed). The callback fires from a media thread, so keep
@@ -372,6 +409,11 @@ PJSUA-LIB equivalents
 +------------------------------------------------------+--------------------------------------------------------+
 | :cpp:func:`pj::Call::getEncodingVideoMedia()` /      | :cpp:any:`pjsua_call_get_vid_conf_port()` with         |
 | :cpp:func:`pj::Call::getDecodingVideoMedia()`        | ``PJMEDIA_DIR_ENCODING`` / ``PJMEDIA_DIR_DECODING``    |
+|                                                      | (the first video stream); for another stream,          |
+|                                                      | ``enc_slot`` / ``dec_slot`` of its ``media[]`` entry   |
+|                                                      | in :cpp:any:`pjsua_call_get_info()`                    |
++------------------------------------------------------+--------------------------------------------------------+
+| :cpp:func:`pj::VideoMedia::update()`                 | :cpp:any:`pjsua_vid_conf_update_port()`                |
 +------------------------------------------------------+--------------------------------------------------------+
 | :cpp:func:`pj::VideoPreview::getVideoMedia()`        | :cpp:any:`pjsua_vid_preview_get_vid_conf_port()`       |
 +------------------------------------------------------+--------------------------------------------------------+

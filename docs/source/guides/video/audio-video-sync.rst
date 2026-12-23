@@ -17,7 +17,7 @@ delays. Without intervention, the streams drift apart and the
 speaker's mouth no longer matches their voice. PJMEDIA's inter-media
 synchronizer (:cpp:any:`pjmedia_av_sync`, in ``pjmedia/av_sync.h``)
 aligns the presentation timestamps of all media in the same session
-so they stay in sync.
+so they stay in sync. It is available since PJSIP 2.16 (:pr:`4325`).
 
 The synchronizer is **timeline-agnostic**: it just needs each
 participating media to report (a) periodic *reference points* that
@@ -34,18 +34,19 @@ Default behaviour in PJSUA-LIB
 For PJSUA-LIB applications, a per-call synchronizer is set up
 automatically and no API calls are required for the standard case:
 
-- When a call has **two or more media streams** (typically one audio
-  + one video), PJSUA-LIB creates a :cpp:any:`pjmedia_av_sync` for the
-  call and registers each stream with it. Subsequent
-  re-INVITE/UPDATEs that add streams reuse the same synchronizer; the
-  synchronizer is destroyed when the call ends.
+- When a call has **two or more audio and video streams** (typically
+  one audio + one video; text streams don't count), PJSUA-LIB creates
+  a :cpp:any:`pjmedia_av_sync` for the call and registers each stream
+  with it. Subsequent re-INVITE/UPDATEs reuse the same synchronizer,
+  reset with :cpp:any:`pjmedia_av_sync_reset()`; the synchronizer is
+  destroyed when the call ends.
 - The synchronizer is created in *streaming mode*
   (:cpp:any:`pjmedia_av_sync_setting::is_streaming` set to
   ``PJ_TRUE``), which smooths the delay-adjustment values so
   already-running media don't see surprise increases in delay.
 - Each stream calls :cpp:any:`pjmedia_av_sync_update_ref()` whenever
-  it receives an RTCP SR packet (the SR's NTP and RTP timestamps
-  become the reference point), and calls
+  it receives an RTCP packet, once it has received an RTCP SR (the
+  last SR's NTP and RTP timestamps are the reference point), and calls
   :cpp:any:`pjmedia_av_sync_update_pts()` for every frame it returns
   to its sink, acting on the ``adjust_delay`` output to speed up or
   slow down.
@@ -60,7 +61,8 @@ To disable inter-media synchronization on a specific call, set the
 :cpp:any:`PJSUA_CALL_NO_MEDIA_SYNC` flag (value ``256`` in
 :cpp:any:`pjsua_call_flag`) in ``CallSetting::flag``. PJSUA-LIB will
 skip synchronizer creation, or destroy an existing one if the flag is
-set on a re-INVITE/UPDATE.
+set on a re-INVITE/UPDATE. For an outgoing call, where ``call`` is
+the application's :cpp:any:`pj::Call` object:
 
 .. code-block:: c++
 
@@ -126,8 +128,8 @@ added). It tries this for up to
 :c:macro:`PJMEDIA_AVSYNC_MAX_SPEEDUP_REQ_CNT` requests
 (default **10**). If after that the lag still exceeds
 :c:macro:`PJMEDIA_AVSYNC_MAX_TOLERABLE_LAG_MSEC` (default **45 ms**),
-it switches to **slowing down the leading media** to let the laggard
-catch up.
+it also asks for **slowing down the leading media** to let the laggard
+catch up, while it keeps asking the lagging media to speed up.
 
 The ``adjust_delay`` value returned by ``update_pts`` is in
 milliseconds: ``0`` means in-sync, positive means the stream should

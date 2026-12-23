@@ -219,8 +219,10 @@ submodule pins):
 - **Reviewed one by one** against the source: the SIP and network pages (NAT, ICE,
   trickle ICE, manual ICE candidates, TURN over TCP and TLS, IP address change, IPv6
   and NAT64, QoS, UPnP), security pages (asynchronous and digest authentication,
-  Mbed TLS, SRTP, SSL/TLS) and audio pages (the conference bridge now describes the
-  default parallel backend of 2.18). Their wording is kept
+  Mbed TLS, SRTP, SSL/TLS), audio pages (the conference bridge now describes the
+  default parallel backend of 2.18) and video pages (the renderer defaults, the
+  keyframe requests PJSIP actually sends and handles, the video bridge's wiring
+  and limits). Their wording is kept
   where it is correct and clear. The DNS SRV failover page now covers the failover on
   timeouts and 503 of 2.18; the DTMF, server affinity, dialog event, redirection and
   message size pages had wrong defaults, options or API names, and some snippets did
@@ -321,6 +323,16 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - `pj_ice_strans` adds the manual ICE host candidates once per local interface address:
   `manual_host_added` is declared inside the loop over the addresses, so on a host with
   several addresses each manual candidate is offered several times.
+- `AccountVideoConfig`'s constructor sets `rateControlMethod` to `SIMPLE_BLOCKING`, and
+  its comment calls that the default, but PJSUA-LIB's default is `SEND_THREAD` since
+  2.16 (#4332), which an `AccountConfig` gets.
+- `on_call_media_event` (`Call::onCallMediaEvent()`) is called from a timer since 2.11
+  (#2446), but `pjsua.h` and `call.hpp` still say it is most likely called from media
+  threads.
+- `PJMEDIA_EVENT_ORIENT_CHANGED` is defined but nothing publishes it.
+- `converter.h` says a higher priority number means a higher priority, but the converter
+  manager tries the lowest number first, so libyuv (`NORMAL`) is tried before libswscale
+  (`NORMAL+1`).
 
 ## To do
 

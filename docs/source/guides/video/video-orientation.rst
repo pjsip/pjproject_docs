@@ -9,10 +9,12 @@ Setting Video Capture Orientation
 On mobile platforms the device rotates while a call is in progress, but
 the camera sensor's orientation does not, so transmitted video can end
 up sideways or upside-down at the peer. There are two strategies for
-handling this; pick one and use it consistently.
+handling this; pick one and use it consistently. Setting the capture
+orientation is available since PJSIP 2.4.5 (:issue:`1861`), for the
+capture devices of Android, iOS and macOS.
 
 Strategy A — rotate at the capture device (default)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---------------------------------------------------
 
 The application listens for device-orientation changes from the OS and
 forwards each new value to the capture device, which rotates (and may
@@ -23,7 +25,8 @@ peer. Steps:
    ``UIDeviceOrientationDidChangeNotification``, Android display
    rotation callbacks).
 2. Inside the callback, tell the capture device about the new
-   orientation:
+   orientation, where ``dev_id`` is the capture device's index and
+   ``new_orient`` the new :cpp:any:`pjmedia_orient` value:
 
    .. code-block:: c++
 
@@ -35,11 +38,12 @@ For working examples see the iOS and Android entries under
 :issue:`1861` explains the feature in detail.
 
 Strategy B — signal the peer (no device-side rotation)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+------------------------------------------------------
 
 If the application can signal orientation to the remote out-of-band
-(e.g. SIP INFO or an RTP header extension), it can leave the capture
-device alone and let the peer rotate the received video. The advantage
+(e.g. a SIP INFO request sent with :cpp:func:`pj::Call::sendRequest()`;
+PJSIP does not send RTP header extensions, as of 2.18), it can leave
+the capture device alone and let the peer rotate the received video. The advantage
 is that the transmitted picture is always full-frame — no letterbox
 bands from forcing landscape content into a portrait frame or vice
 versa. The trade-off is that the picture is not "upright" on the wire;
@@ -50,7 +54,10 @@ codec parameters and the capture device to match the device's starting
 posture, then **leave them alone** for the rest of the call. PJSIP's
 default codec parameters assume landscape; if the call should start in
 portrait, configure the encoder format to portrait dimensions
-(``width < height``):
+(``width < height``), in the :cpp:any:`pj::VidCodecParam` ``param``
+read with :cpp:func:`pj::Endpoint::getVideoCodecParam()` and written
+back with :cpp:func:`pj::Endpoint::setVideoCodecParam()` (see
+:doc:`/guides/video/video-codec-parameters`):
 
 .. code-block:: c++
 
@@ -58,9 +65,11 @@ portrait, configure the encoder format to portrait dimensions
    param.encFmt.width  = 240;
    param.encFmt.height = 320;
 
-…and tell the capture device the initial orientation **once**, after
-it is opened (e.g. by :cpp:func:`pj::VideoPreview::start()` or
-implicitly by an outgoing/incoming video call):
+…and tell the capture device the initial orientation **once**, where
+``dev_id`` is the capture device's index. With ``keep`` set to
+``true``, as here, the setting is saved and applied when the device
+opens (by :cpp:func:`pj::VideoPreview::start()` or implicitly by an
+outgoing/incoming video call), so this can be called before that:
 
 .. code-block:: c++
 

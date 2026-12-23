@@ -431,7 +431,31 @@ In this order:
    `pjsua_get_pjmedia_endpt()` and an application pool; stale `pjsua_aud.c` line
    numbers); the teardown block of `custom-audio-stream-port` stays, marked as a
    condensed excerpt of library code. Every block of the two pages and of
-   `audio-frame-manipulation` compiles without warnings.
+   `audio-frame-manipulation` compiles without warnings. Committed 2026-12-23.
+   Batch 6 (Video) reviewed 2026-12-23, staged: `video-components` (OpenGL is iOS and
+   Android only; Metal, 2.15, #3841, is the default on macOS and iOS; no FFmpeg capture
+   on macOS, and `configure` does not enable it; `--with-external-yuv`; Visual Studio
+   needs `PJMEDIA_HAS_LIBYUV`; the AVI device decodes compressed video itself; the
+   FFmpeg codecs calls can use; what each event means and who publishes it; the null
+   device, 2.18, #4994; releases); `video-codec-parameters` (the fmtp snippets replaced
+   the codec's default entries instead of adding duplicates; `xxxx1f` made a real
+   value; the H.263 frame rate is 30 / (1.001 × MPI); `SEND_THREAD` is also PJSUA2's
+   default; rate control budget, `b=AS`, 2.18, #5121; how H.264 and VP8/VP9 follow the
+   peer); `video-keyframes` (SIP INFO carries `picture_fast_update`, not FIR or PLI;
+   incoming FIR is not handled; `CallOpParam prm(true)`, without which the call has no
+   media; the 1000 ms minimum; releases); `video-conference` (title "Video Conference
+   Bridge"; the capture is connected to the encoder only with `autoTransmitOutgoing`,
+   false by default; ports per call; per-port frame intervals; tile sizes; format
+   changes detected by the bridge since 2.12, #2911; queued operations 2.13, #3183, the
+   callback 2.16, #4446; `getEncodingVideoMedia(-1)`; no transfer of ownership);
+   `audio-video-sync` (2.16, #4325; reset on update; slow-down added to speed-up);
+   `video-orientation` (2.4.5, #1861; heading levels; no RTP header extensions; `keep`);
+   `video-best-practices` (the threads of the media callbacks, section names, a missing
+   `return`); `video-samples` (pjsua has no keyframe command). Snippet variables
+   explained. A/V sync, capture orientation and the AVI writer added to the features
+   datasheet. `:issue:` for trac ticket 1861 on two Get Started pages. Not done, to ask
+   the maintainer: whether `PJMEDIA_EVENT_FMT_CHANGED` is reliably published at the
+   start of a stream, which `video-best-practices` relies on to show the window.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

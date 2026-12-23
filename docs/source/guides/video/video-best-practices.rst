@@ -22,9 +22,12 @@ thread, or schedule it via
 :cpp:func:`pj::Endpoint::utilTimerSchedule()` (PJSUA2) so the library
 worker thread runs it.
 
-Media event callbacks (``onCallMediaEvent``,
-``onVideoMediaOpCompleted``) themselves run on a media thread —
-keep the handlers short and post any heavy work elsewhere.
+Media event callbacks run on library threads:
+:cpp:func:`pj::Endpoint::onVideoMediaOpCompleted()` on the video
+conference bridge's clock thread, and, since 2.11 (:pr:`2446`),
+:cpp:func:`pj::Call::onCallMediaEvent()` from a timer, on the thread
+that polls the library's events (a worker thread by default) — keep
+the handlers short and post any heavy work elsewhere.
 
 
 macOS Cocoa main-thread requirement
@@ -46,6 +49,7 @@ without blocking the GUI. The pjsua sample app at
    int main_func(int argc, char *argv[])
    {
        // This is your real main function
+       return 0;
    }
 
    int main(int argc, char *argv[])
@@ -57,9 +61,10 @@ without blocking the GUI. The pjsua sample app at
    }
 
 For a PJSUA2-flavoured equivalent on Windows / SDL where the same
-"don't call from the GUI thread" rule applies, see *Important note
-about threading* on the :any:`/pjsua2/using/media_video` page, which
-shows scheduling preview start via ``Endpoint::onTimer()``.
+"don't call from the GUI thread" rule applies, see *Threads and user
+interfaces* on the :any:`/pjsua2/using/media_video` page, which runs
+such operations with :cpp:func:`pj::Endpoint::utilTimerSchedule()` and
+:cpp:func:`pj::Endpoint::onTimer()`.
 
 
 .. _vid_ug_show_window:
@@ -93,7 +98,7 @@ Recommended pattern:
    the peer changed resolution mid-call; resize the container in
    place.
 
-A worked PJSUA2 handler is in *Video event* on the
+A worked PJSUA2 handler is in *Video events* on the
 :any:`/pjsua2/using/media_video` walkthrough.
 
 The same anti-pattern bites when the call is reconnecting from

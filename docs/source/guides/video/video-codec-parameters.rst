@@ -10,14 +10,14 @@ Video codec parameters are exposed by :cpp:any:`pj::VidCodecParam`,
 which carries separate settings for the encoding and decoding
 directions. Read with :cpp:func:`pj::Endpoint::getVideoCodecParam()`,
 modify, and write back with
-:cpp:func:`pj::Endpoint::setVideoCodecParam()`.
+:cpp:func:`pj::Endpoint::setVideoCodecParam()`. The snippets below
+modify this ``param``.
 
 .. code-block:: c++
 
    VidCodecParam param = Endpoint::instance().getVideoCodecParam("H264");
 
-   // Modify param here
-   ...
+   // Modify param here, as in the sections below.
 
    Endpoint::instance().setVideoCodecParam("H264", param);
 
@@ -47,6 +47,9 @@ a. For the encoding direction, configure ``encFmt``:
        - The value may be adjusted to follow remote capability — for
          example, if the peer signals a maximum of 640 × 480 but you
          set 1280 × 720 locally, the negotiated size will be 640 × 480.
+         That is how H.263 behaves, picking among the sizes the peer
+         lists; H.264, VP8 and VP9 scale the size down to the peer's
+         limit but keep the local aspect ratio.
        - The library finds the closest size/ratio that the capture
          device supports. Choose a size ratio the device supports;
          otherwise the video may get stretched. For example, if the
@@ -61,9 +64,11 @@ b. For the decoding direction:
    2. If the resolution exceeds the supported maximum compiled into
       the codec backend, you need to bump the per-codec macro
       (``MAX_RX_WIDTH`` / ``MAX_RX_HEIGHT`` in ``openh264.cpp``,
-      ``vid_toolbox.m``, or ``and_vid_mediacodec.cpp``; ``MAX_RX_RES``
-      in ``vpx.c`` or ``ffmpeg_vid_codecs.c``). Defaults at the time of
-      writing:
+      ``vid_toolbox.m``, or ``and_vid_mediacodec.cpp``, which size the
+      buffer for one received encoded frame; ``MAX_RX_RES`` in ``vpx.c``,
+      or in ``ffmpeg_vid_codecs.c``, where it is a constant in
+      ``vpx_preopen()`` and applies to VP8 and VP9 only). Defaults at the
+      time of writing:
 
       +---------------------------+-------------------------+----------------+
       | Codec source              | Macro                   | Default        |
@@ -92,6 +97,8 @@ b. For the decoding direction:
 
         .. code-block:: c++
 
+           // Replace the codec's default list (CIF and QCIF at 1):
+           param.decFmtp.clear();
            // 1st preference: 352 × 288 (CIF)
            param.decFmtp.push_back({"CIF",  "1"});
            // 2nd preference: 176 × 144 (QCIF)
@@ -110,9 +117,13 @@ b. For the decoding direction:
 
         .. code-block:: c++
 
-           // Can receive up to 1280 × 720 @ 30 fps
-           // Set the profile level to "1f", which means level 3.1
-           param.decFmtp.push_back({"profile-level-id", "xxxx1f"});
+           // Can receive up to 1280 × 720 @ 30 fps: keep the profile
+           // (the first 4 hex digits) and set the level to "1f",
+           // which means level 3.1
+           for (CodecFmtp &fmtp : param.decFmtp) {
+               if (fmtp.name == "profile-level-id")
+                   fmtp.val = fmtp.val.substr(0, 4) + "1f";
+           }
 
 
 Framerate
@@ -132,7 +143,9 @@ a. For the encoding direction, configure ``encFmt``:
 
        - The value may be adjusted to follow remote capability — for
          example, if the peer signals a maximum of 10 fps but you set
-         30 fps locally, 10 fps will be used.
+         30 fps locally, 10 fps will be used. That is how H.263, VP8 and
+         VP9 behave; for H.264, the size is lowered instead to fit the
+         peer's level or ``max-mbps``.
        - **Limitation:** if preview is enabled before the call is
          established, the capture device opens at the device's default
          framerate, and subsequent calls reusing that device run at
@@ -155,9 +168,11 @@ b. For the decoding direction:
 
         .. code-block:: c++
 
-           // 3000 / (1.001 × 2) fps for CIF
+           // Replace the codec's default list (CIF and QCIF at 1):
+           param.decFmtp.clear();
+           // 30 / (1.001 × 2) ≈ 15 fps for CIF
            param.decFmtp.push_back({"CIF",  "2"});
-           // 3000 / (1.001 × 1) fps for QCIF
+           // 30 / (1.001 × 1) ≈ 29.97 fps for QCIF
            param.decFmtp.push_back({"QCIF", "1"});
 
       - **H.264:** like resolution, framerate is implicitly specified
@@ -165,8 +180,11 @@ b. For the decoding direction:
 
         .. code-block:: c++
 
-           // Can receive up to 1280 × 720 @ 30 fps
-           param.decFmtp.push_back({"profile-level-id", "xxxx1f"});
+           // Can receive up to 1280 × 720 @ 30 fps (level 3.1)
+           for (CodecFmtp &fmtp : param.decFmtp) {
+               if (fmtp.name == "profile-level-id")
+                   fmtp.val = fmtp.val.substr(0, 4) + "1f";
+           }
 
 
 Bitrate
@@ -193,7 +211,8 @@ This is configurable via ``avgBps`` and ``maxBps`` on ``encFmt``:
      ticket :issue:`1244`).
    - The negotiated encoding bitrate may be adjusted to follow the
      remote setting (read from the SDP ``b=TIAS`` line in the remote
-     SDP). For example, if the peer signals a max bitrate of 128 kbps
+     SDP or, since 2.18 (:pr:`5121`), from ``b=AS`` when there is no
+     ``b=TIAS``). For example, if the peer signals a max bitrate of 128 kbps
      but you set 512 kbps locally, 128 kbps will be used.
    - For codec-specific bitrate signalling via SDP fmtp (e.g. *MaxBR*
      for H.263), set the fmtp manually:
@@ -216,22 +235,28 @@ account, via two fields on ``AccountVideoConfig``:
     no shaping; RTP packets are sent immediately after encoding.
   - :cpp:any:`PJMEDIA_VID_STREAM_RC_SIMPLE_BLOCKING
     <pjmedia_vid_stream_rc_method::PJMEDIA_VID_STREAM_RC_SIMPLE_BLOCKING>`
-    (PJSUA2 default): the thread invoking ``put_frame()`` (typically
+    (since 2.0, :issue:`1476`; the default before 2.16): the thread invoking ``put_frame()`` (typically
     the capture thread) blocks when transmission is ahead of schedule.
   - :cpp:any:`PJMEDIA_VID_STREAM_RC_SEND_THREAD
     <pjmedia_vid_stream_rc_method::PJMEDIA_VID_STREAM_RC_SEND_THREAD>`
-    (PJMEDIA / PJSUA-LIB default): a dedicated sending thread queues
-    and paces RTP packets, so the capture thread never blocks.
+    (the default since 2.16, :pr:`4332`): a dedicated sending thread
+    queues and paces RTP packets, so the capture thread never blocks.
     Generally yields better video latency than the blocking method.
 
-  Note the PJSUA2 ``AccountVideoConfig`` constructor initialises
-  ``rateControlMethod`` to ``SIMPLE_BLOCKING``, which differs from
-  the PJSUA-LIB / PJMEDIA default of ``SEND_THREAD``. Set it
-  explicitly if you want ``SEND_THREAD`` from PJSUA2.
+  A PJSUA2 ``AccountConfig`` takes its defaults from PJSUA-LIB, so its
+  ``videoConfig.rateControlMethod`` is ``SEND_THREAD`` too. Only an
+  ``AccountVideoConfig`` constructed on its own starts with
+  ``SIMPLE_BLOCKING``.
 
 - ``rateControlBandwidth`` — explicit upstream bandwidth in bps. When
-  ``0`` (default), the rate controller follows the codec's ``maxBps``.
+  ``0`` (default), the rate controller follows the codec's ``maxBps``,
+  plus :c:macro:`PJMEDIA_VID_STREAM_RC_OVERHEAD_PCT` (25 %) since 2.18
+  (:pr:`5121`). With ``SIMPLE_BLOCKING`` it is at least three times
+  ``avgBps``.
   Set this if you need stricter shaping than the encoder target.
+
+In the account configuration, where ``MyAccount`` is the
+application's subclass of :cpp:any:`pj::Account`:
 
 .. code-block:: c++
 

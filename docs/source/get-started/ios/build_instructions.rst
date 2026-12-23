@@ -137,4 +137,4 @@ device orientation), application needs to do the following:
 to set the video device to the correct orientation.
 
 For sample usage, please refer to :source:`ipjsuaAppDelegate.m <pjsip-apps/src/pjsua/ios/ipjsua/ipjsuaAppDelegate.m>`.
-Ticket :pr:`1861` explains this feature in detail.
+Ticket :issue:`1861` explains this feature in detail.

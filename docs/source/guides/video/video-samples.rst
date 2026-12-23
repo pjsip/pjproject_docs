@@ -18,7 +18,7 @@ and for verifying that a video build works end-to-end.
   thoroughly exercised sample and effectively serves as the reference
   full-featured SIP video client: interactive command-line UI, video
   calls and preview, codec selection and parameter tuning, video
-  conference, AVI playback, key-frame request, etc. Use this when you
+  conference, AVI playback, etc. Use this when you
   need to verify that a video build works or when you want a feature to
   copy from.
 

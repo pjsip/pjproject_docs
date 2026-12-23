@@ -57,7 +57,7 @@ Capture devices
 +----------------------------------------+---------+--------+--------+--------+----------+
 | :ref:`Video4Linux2 <video4linux>`      | ✗       | ✗      | **✓**  | ✗      | ✗        |
 +----------------------------------------+---------+--------+--------+--------+----------+
-| :ref:`FFmpeg <ffmpeg_capture>`         | ✓       | ✓      | ✓      | ✗      | ✗        |
+| :ref:`FFmpeg <ffmpeg_capture>`         | ✓       | ✗      | ✓      | ✗      | ✗        |
 +----------------------------------------+---------+--------+--------+--------+----------+
 | :ref:`AVI virtual device <avi_device>` | ✓       | ✓      | ✓      | ✓      | ✓        |
 +----------------------------------------+---------+--------+--------+--------+----------+
@@ -65,7 +65,10 @@ Capture devices
 +----------------------------------------+---------+--------+--------+--------+----------+
 
 The AVI and Colorbar virtual devices are bundled and enabled by default; they
-are useful for testing without a real camera.
+are useful for testing without a real camera. Android Camera2 is available
+since 2.12 (:pr:`2797`). A :ref:`null video device <null_video>` (since
+2.18, :pr:`4994`, enabled by default) provides a capture device and a renderer that do
+nothing, for tests and for video calls that are not displayed.
 
 The :ref:`AVI virtual device <avi_device>` reads media from an AVI file
 on disk and presents it as a capture source. The underlying file
@@ -74,23 +77,23 @@ reader (:cpp:any:`pjmedia_avi_player_create_streams()`) accepts:
 - **Video**: raw I420 / IYUV / UYVY / YUY2 / DIB / RGB24 / RGB32, plus
   the compressed formats MJPEG, H.264, and MPEG-4 (also recognised
   under the FourCC aliases ``XVID`` / ``xvid`` / ``DIVX`` / ``FMP4`` /
-  ``DX50``). Compressed AVIs require a matching codec for downstream
-  processing — the conference bridge itself only handles raw video, so
-  you must connect the player to a codec port (or send the bitstream
-  directly into a call's encoder slot) rather than to a renderer.
+  ``DX50``). Compressed AVIs require a matching codec: the conference
+  bridge itself only handles raw video, so the AVI virtual device
+  decodes them with the video codec registered for that format.
 - **Audio**: 16-bit linear PCM, **A-law (G.711a, PCMA)**, and **μ-law
-  (G.711u, PCMU)**. Other compressed audio codings (Opus, AMR, etc.)
-  in an AVI file will be rejected by the reader with an
-  *"Unsupported audio stream"* warning.
+  (G.711u, PCMU)**. Other audio codings (8-bit PCM, Opus, AMR, etc.)
+  in an AVI file are skipped by the reader, which logs
+  *"Unsupported audio stream"*; the file opens with its other streams.
 
 Build flags:
 
 - **CMake**: ``PJMEDIA_WITH_VIDEODEV_DSHOW``, ``PJMEDIA_WITH_VIDEODEV_V4L2``,
   ``PJMEDIA_WITH_VIDEODEV_FFMPEG``, ``PJMEDIA_WITH_VIDEODEV_AVI``.
   AVFoundation (Apple) and Android Camera2 are auto-enabled by platform.
-- **GNU autoconf**: ``--disable-v4l2`` to drop V4L2; FFmpeg capture rides on
-  FFmpeg detection (see ``--with-ffmpeg``); DirectShow on Mingw is enabled
-  with ``--enable-video=yes``. AVFoundation and Android Camera2 are
+- **GNU autoconf**: ``--disable-v4l2`` to drop V4L2; FFmpeg capture is not
+  enabled by ``configure`` (set ``PJMEDIA_VIDEO_DEV_HAS_FFMPEG`` in
+  ``config_site.h``; its header calls it unfinished); DirectShow on Mingw is
+  enabled with ``--enable-video=yes``. AVFoundation and Android Camera2 are
   auto-enabled when building for Apple/Android targets.
 - **Visual Studio**: set the corresponding macros in ``config_site.h``,
   e.g. ``PJMEDIA_VIDEO_DEV_HAS_DSHOW=1``.
@@ -102,20 +105,25 @@ Renderer devices
 +----------------------------------------+---------+--------+--------+--------+----------+
 | Backend                                | Windows | macOS  | Linux  | iOS    | Android  |
 +========================================+=========+========+========+========+==========+
-| :ref:`OpenGL / OpenGL ES <opengl>`     | ✓       | ✓      | ✓      | **✓**  | **✓**    |
+| :ref:`OpenGL / OpenGL ES <opengl>`     | ✗       | ✗      | ✗      | ✓      | **✓**    |
 +----------------------------------------+---------+--------+--------+--------+----------+
-| :ref:`Metal <metal>`                   | ✗       | ✓      | ✗      | ✓      | ✗        |
+| :ref:`Metal <metal>`                   | ✗       | **✓**  | ✗      | **✓**  | ✗        |
 +----------------------------------------+---------+--------+--------+--------+----------+
-| :ref:`SDL <sdl>`                       | **✓**   | **✓**  | **✓**  | ✗      | ✗        |
+| :ref:`SDL <sdl>`                       | **✓**   | ✓      | **✓**  | ✗      | ✗        |
 +----------------------------------------+---------+--------+--------+--------+----------+
 | :ref:`UIView (iOS) <avfoundation>`     | ✗       | ✗      | ✗      | ✓      | ✗        |
 +----------------------------------------+---------+--------+--------+--------+----------+
+
+Only OpenGL ES is supported, so the OpenGL renderer exists on iOS and
+Android only. Metal (since 2.15, :pr:`3841`) is registered before SDL and
+OpenGL, so it is the default on macOS and iOS when it is built.
 
 An additional renderer-side option exists at the *port* level (not as a
 registered video device), available on every platform when video is
 enabled:
 
-- **AVI writer** (:cpp:any:`pjmedia_avi_writer_create_streams()`) —
+- **AVI writer** (:cpp:any:`pjmedia_avi_writer_create_streams()`,
+  since 2.16, :pr:`4385`) —
   writes the incoming video (and optionally audio) frames to an AVI
   file. Useful for recording a call or a local preview to disk.
 
@@ -129,14 +137,14 @@ enabled:
 
 Build flags:
 
-- **CMake**: ``PJMEDIA_WITH_VIDEODEV_OPENGL``, ``PJMEDIA_WITH_VIDEODEV_SDL``,
-  ``PJMEDIA_WITH_VIDEODEV_METAL``.
+- **CMake**: ``PJMEDIA_WITH_VIDEODEV_OPENGL`` (Android and iOS),
+  ``PJMEDIA_WITH_VIDEODEV_SDL``, ``PJMEDIA_WITH_VIDEODEV_METAL``.
 - **GNU autoconf**: SDL is auto-detected (override with ``--with-sdl=DIR``,
   disable with ``--disable-sdl``). OpenGL/OpenGL ES, Metal, and UIView are
   auto-enabled for Apple/Android targets when their frameworks are
   detected.
-- **Visual Studio**: set ``PJMEDIA_VIDEO_DEV_HAS_OPENGL=1`` /
-  ``PJMEDIA_VIDEO_DEV_HAS_SDL=1`` in ``config_site.h``.
+- **Visual Studio**: set ``PJMEDIA_VIDEO_DEV_HAS_SDL=1`` in
+  ``config_site.h``.
 
 
 Video codecs
@@ -149,8 +157,8 @@ Video codecs
 +----------------------------------------+---------+--------+--------+--------+----------+
 | :ref:`libvpx <libvpx>` (VP8, VP9)      | ✓       | ✓      | ✓      | ✓      | ✓        |
 +----------------------------------------+---------+--------+--------+--------+----------+
-| :ref:`FFmpeg <ffmpeg>` (H.261/263/263P,|         |        |        |        |          |
-| H.264, MJPEG, VP8, VP9)                | ✓       | ✓      | ✓      | ✓      | ✓        |
+| :ref:`FFmpeg <ffmpeg>` (H.263-1998,    |         |        |        |        |          |
+| H.264, VP8, VP9)                       | ✓       | ✓      | ✓      | ✓      | ✓        |
 +----------------------------------------+---------+--------+--------+--------+----------+
 | :ref:`Android MediaCodec <amediacodec>`|         |        |        |        |          |
 | (H.264, VP8, VP9 — native/HW)          | ✗       | ✗      | ✗      | ✗      | ✓        |
@@ -160,7 +168,10 @@ Video codecs
 +----------------------------------------+---------+--------+--------+--------+----------+
 
 There is no built-in default video codec; at least one of the above must be
-present (and detected) for video calls to negotiate a codec.
+present (and detected) for video calls to negotiate a codec. FFmpeg also
+provides H.261, H.263, MJPEG and MPEG-4, but PJSIP has no RTP packetizer for
+them, so calls do not use them; its VP8 and VP9 are available since 2.12
+(:pr:`2863`). Android MediaCodec is available since 2.11 (:pr:`2552`).
 
 Build flags:
 
@@ -199,7 +210,9 @@ Two backends are available:
 +----------------------------------------+---------+--------+--------+--------+----------+
 
 libyuv is shipped with PJPROJECT in ``third_party/yuv`` and is built and
-enabled by default on every platform when video is enabled. libswscale is
+enabled by default on every platform when video is enabled, with
+``configure`` and CMake; with Visual Studio it must be enabled in
+``config_site.h`` (see below). libswscale is
 registered in addition to libyuv when FFmpeg is enabled, and it acts as a
 fallback for format/size combinations that libyuv does not support.
 
@@ -208,11 +221,11 @@ Build flags:
 - **CMake**: ``PJMEDIA_WITH_LIBYUV`` (default ``ON``);
   ``PJMEDIA_WITH_FFMPEG_SWSCALE`` (rides on ``PJMEDIA_WITH_FFMPEG``).
 - **GNU autoconf**: ``--disable-libyuv`` to drop libyuv;
-  ``--with-external-libyuv`` to use a system-installed libyuv instead of
+  ``--with-external-yuv`` to use a system-installed libyuv instead of
   the bundled one. libswscale rides on FFmpeg detection.
-- **Visual Studio**: ``PJMEDIA_HAS_LIBYUV`` is set automatically when the
-  bundled libyuv project is included; ``PJMEDIA_HAS_LIBSWSCALE`` rides on
-  ``PJMEDIA_HAS_FFMPEG``.
+- **Visual Studio**: the solution builds the bundled libyuv, but
+  ``PJMEDIA_HAS_LIBYUV`` is 0 unless ``config_site.h`` sets it to 1;
+  ``PJMEDIA_HAS_LIBSWSCALE`` rides on ``PJMEDIA_HAS_FFMPEG``.
 
 
 .. _video_media_events:
@@ -224,30 +237,31 @@ PJMEDIA emits asynchronous events through ``pjmedia_event`` (see
 ``pjmedia/event.h``). A video application typically needs to subscribe and
 handle the following:
 
-- ``PJMEDIA_EVENT_FMT_CHANGED`` — the negotiated stream format has changed
-  (commonly a resolution change after re-INVITE or a peer-side codec
-  reconfiguration). The application must reconfigure the renderer to the
-  new size; otherwise the output will be wrong or blank.
+- ``PJMEDIA_EVENT_FMT_CHANGED`` — the decoded video format has changed,
+  typically when the peer changes its resolution. The library reconfigures
+  its renderer itself; the application resizes the view that holds the
+  video window.
 - ``PJMEDIA_EVENT_KEYFRAME_FOUND`` /
   ``PJMEDIA_EVENT_KEYFRAME_MISSING`` — a keyframe was decoded, or the
   decoder cannot proceed because a keyframe is missing. Apps may use
   these to update UI state or to trigger an explicit keyframe request to
-  the peer (FIR/PLI).
-- ``PJMEDIA_EVENT_ORIENT_CHANGED`` — the capture device's physical
-  orientation changed. The app should signal the new orientation to the
-  remote peer; the capture device handles its own rotation locally.
+  the peer (SIP INFO or RTCP PLI).
+- ``PJMEDIA_EVENT_ORIENT_CHANGED`` — defined for a change of the capture
+  device's orientation, but no capture device publishes it as of 2.18.
+  Applications learn of orientation changes from the OS; see
+  :doc:`/guides/video/video-orientation`.
 - ``PJMEDIA_EVENT_WND_CLOSING`` / ``PJMEDIA_EVENT_WND_CLOSED`` /
   ``PJMEDIA_EVENT_WND_RESIZED`` — the renderer's window was closed or
-  resized by the user. Apps typically tear down or reconfigure the call's
+  resized by the user. Published by the SDL renderer only. Apps typically tear down or reconfigure the call's
   video on these.
 - ``PJMEDIA_EVENT_MOUSE_BTN_DOWN`` — the user clicked inside the video
   window. Available where the renderer surfaces it (e.g. SDL).
-- ``PJMEDIA_EVENT_RX_RTCP_FB`` — incoming RTCP feedback (e.g. PLI/FIR) was
-  received. Apps that drive their own keyframe-on-demand logic can hook
+- ``PJMEDIA_EVENT_RX_RTCP_FB`` — incoming RTCP feedback (generic NACK or
+  PLI) was received. Apps that drive their own keyframe-on-demand logic can hook
   this.
-- ``PJMEDIA_EVENT_VID_DEV_ERROR`` — a video device stopped because of an
-  error (e.g. camera unplugged, permission revoked). The app should
-  surface the error and recover.
+- ``PJMEDIA_EVENT_VID_DEV_ERROR`` — a video device error. As of 2.18 it is
+  published only when the video port fails to set a device's new format
+  after a format change. The app should surface the error and recover.
 
 
 Where to look next
