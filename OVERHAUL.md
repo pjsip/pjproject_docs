@@ -79,11 +79,16 @@ after the maintainer confirms. For each library:
   submitted to pjproject as one pull request. Comment fixes found while writing
   the guides are separate commits on the same branch (the rules are in
   `CLAUDE.md`, "Editing pjproject").
-- Keep `PR.md` in step with the work (maintainer, 2026-12-23): its Summary describes
-  the whole overhaul (the reasons, the main changes, what was checked and what is left,
-  and the size of the change), so update it whenever one of those changes, and add each
-  comment fix to its library's section.
-- The pin points to that branch (pjproject `606acadc6`, moved with each comment fix), so
+- Keep both pull request descriptions in step with the work (maintainer, 2026-12-23):
+  - `PR.md` at the root of this repository describes this repository's pull request,
+    the whole overhaul: the Summary (the reasons, the eight main changes, the size of
+    the change), "Changes" with one section per main change, "Found in the code, not
+    fixed", "To do" and "Testing". Update it with each piece of work.
+  - The submodule's `PR.md` describes the pjproject pull request: the Doxygen fixes by
+    library, and the comment fixes found while writing the guides. Add each comment
+    fix there, and a summary of it under item 5 of the root `PR.md` if it changes
+    what that says.
+- The pin points to that branch (pjproject `456c798d5`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -333,7 +338,7 @@ In this order:
    `PJ_ENABLE_EXTRA_CHECK` since 2.13, :pr:`3008`, `PJ_HASH_USE_OWN_TOLOWER` since 2.10,
    `PJMEDIA_HAS_LIBRESAMPLE`/`_SPEEX_RESAMPLE`, now `PJMEDIA_RESAMPLE_IMP`,
    `PJMEDIA_SOUND_IMPLEMENTATION`); the text was corrected. One header fix:
-   `pj_timer_heap_dump()` shown with `|| defined(DOXYGEN)` (in `PR.md`).
+   `pj_timer_heap_dump()` shown with `|| defined(DOXYGEN)` (in the submodule's `PR.md`).
    `PJ_QOS_IMPLEMENTATION` stays plain code: it is defined only on Windows Mobile and
    Darwin, so Doxygen never sees it, and `@def` does not help.
 5. The pjproject pull request (delete the submodule's `PR.md` first; rebase the branch
@@ -341,8 +346,10 @@ In this order:
 6. Review the Guides pages (`guides/`, 67 pages) one by one against the source at the
    pin (maintainer, 2026-12-23). They were moved and renamed from "Specific Guides";
    only errors found along the way were fixed. Propose the batches first. When done,
-   update point 6 of the Summary in the submodule's `PR.md`, which says they have not
-   been reviewed yet.
+   update item 6 of the root `PR.md` (Summary and Changes) and its To do list, which
+   say they have not been reviewed yet. Known already: `guides/sip/dns-srv-failover`
+   still says failover is limited to TCP and TLS, which pjsip/pjproject#5293 changed
+   (see "Goals").
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`
