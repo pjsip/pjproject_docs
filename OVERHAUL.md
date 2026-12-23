@@ -88,7 +88,7 @@ after the maintainer confirms. For each library:
     library, and the comment fixes found while writing the guides. Add each comment
     fix there, and a summary of it under item 5 of the root `PR.md` if it changes
     what that says.
-- The pin points to that branch (pjproject `c19f54f12`, moved with each comment fix), so
+- The pin points to that branch (pjproject `5ca8c8ed9`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -471,11 +471,11 @@ In this order:
    cross-compiling); `opencore-amr` (AMR-WB/16000/1 and default priorities in the
    excerpt, which could not be run here; `--with-opencore-amrwbenc`, 2.1, #1608; the
    BB10 script and `configure-bb10` are gone, 2.14, #3337). WebSocket client added to
-   the features datasheet. To ask the maintainer: whether Intel IPP is deprecated (the
-   page says so; the source still builds it, and #5387 added a CMake option in 2.18);
-   header comment fixes found (`pjsua_call_send_text_param_default` says "send DTMF",
-   `PJMEDIA_HAS_LIBAVCODEC` says "libavformat", `PJMEDIA_HAS_FFMPEG_CODEC_H263P` says
-   "Default: 1").
+   the features datasheet. Committed 2026-12-23. The Intel IPP page stays as it is
+   (maintainer, 2026-12-23), though the source still builds IPP. Three header comments
+   fixed in pjproject `5ca8c8ed9` (`pjsua_call_send_text_param_default` said "send
+   DTMF", `PJMEDIA_HAS_LIBAVCODEC` said "libavformat", `PJMEDIA_HAS_FFMPEG_CODEC_H263P`
+   said "Default: 1"), and the pin moved to it.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`
