@@ -9,7 +9,9 @@ Checking for Sound Device Underflows and Overflows
 Check for audio underflows/overflows, by looking at the log (at log level 5) 
 when the sound device is closed. 
 
-Look for line similar to this in the log:
+Look for line similar to this in the log (the sender is ``pa_dev.c`` in
+current versions; PortAudio is off by default, see
+:c:macro:`PJMEDIA_AUDIO_DEV_HAS_PORTAUDIO`):
 
 ::
 

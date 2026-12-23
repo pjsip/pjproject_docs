@@ -19,19 +19,21 @@ Recovery flow:
    re-INVITE/UPDATE.
 
 #. **If video still doesn't auto-recover after the IP change
-   completes**, send an explicit re-INVITE with the current call
-   setting:
+   completes**, send an explicit re-INVITE with
+   :cpp:any:`PJSUA_CALL_REINIT_MEDIA <pjsua_call_flag::PJSUA_CALL_REINIT_MEDIA>`
+   in the call setting's flags (with
    :cpp:any:`pjsua_call_reinvite2()` /
-   :cpp:any:`pjsua_call_update2()`. This forces a fresh SDP
-   negotiation that includes the new transport addresses.
+   :cpp:any:`pjsua_call_update2()`). This recreates the media transports
+   and forces a fresh SDP negotiation that includes the new transport
+   addresses; the flag is not kept for later re-INVITEs.
 
 #. **Once the stream is live again, force a keyframe**. The
    peer's previous decoder context is invalid after the break.
    Either:
 
    - request a keyframe from the peer (the library does this
-     automatically via PLI/FIR if the decoder reports missing
-     keyframes), or
+     automatically, by SIP INFO, or RTCP PLI if the peer supports it,
+     when the decoder reports missing keyframes), or
    - force our outgoing keyframe so the peer can re-anchor:
      :cpp:any:`pjsua_call_set_vid_strm()` with
      :cpp:any:`PJSUA_CALL_VID_STRM_SEND_KEYFRAME <pjsua_call_vid_strm_op::PJSUA_CALL_VID_STRM_SEND_KEYFRAME>`.
@@ -43,7 +45,7 @@ Recovery flow:
    :doc:`/troubleshooting/audio/checks/rtp-received`.
 
 For mid-call stream changes after a network event, see
-*Modifying video during a call* in
+*Changing the video of a call* in
 :any:`/pjsua2/using/media_video`.
 
 Related: :doc:`/troubleshooting/video/video-stops-after-backgrounding`.

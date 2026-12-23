@@ -68,12 +68,13 @@ Capturing logs
 Choosing a log level
 ~~~~~~~~~~~~~~~~~~~~
 
-The :c:macro:`PJ_LOG` macro takes a level 0–6 (:sourcedir:`pjlib/src/pj/log.c`):
+Log levels run from 0 to 6 (:source:`pjlib/src/pj/log.c`). The :c:macro:`PJ_LOG` macro
+takes 1 to 6; as a setting, 0 logs nothing:
 
 +-------+--------+--------------------------------------+
 | Level | Name   | What you see                         |
 +=======+========+======================================+
-| 0     | FATAL  | fatal-only — nothing else            |
+| 0     | FATAL  | nothing is logged                    |
 +-------+--------+--------------------------------------+
 | 1     | ERROR  | unrecoverable errors                 |
 +-------+--------+--------------------------------------+
@@ -120,16 +121,18 @@ Three patterns to be aware of:
 
 - **``config_site.h`` macros** — e.g.,
   :c:macro:`PJMEDIA_STREAM_TRACE_JB` enables the jitter-buffer
-  CSV trace in :sourcedir:`pjmedia/src/pjmedia/stream.c`. Set in
-  ``pjlib/include/pj/config_site.h`` and rebuild.
+  CSV trace in :source:`pjmedia/src/pjmedia/stream.c` and
+  :source:`pjmedia/src/pjmedia/vid_stream.c`. As of 2.18 it is defined
+  without ``#ifndef`` in :source:`pjmedia/include/pjmedia/stream_common.h`,
+  so ``config_site.h`` cannot set it: change it there and rebuild.
 - **In-source ``#define X 0`` knobs** — e.g., ``DTLS_DEBUG`` at
-  the top of :sourcedir:`pjmedia/src/pjmedia/transport_srtp_dtls.c`,
-  ``ENABLE_LOG`` in :sourcedir:`pjnath/src/pjnath/upnp.c`. Edit the
+  the top of :source:`pjmedia/src/pjmedia/transport_srtp_dtls.c`,
+  ``ENABLE_LOG`` in :source:`pjnath/src/pjnath/upnp.c`. Edit the
   ``.c`` file to flip them to ``1`` and rebuild.
 - **Local ``TRACE_(...)`` macros** at high log level — e.g.,
-  the per-frame trace in
-  :sourcedir:`pjmedia/src/pjmedia/vid_conf.c` emits at level 5 by
-  default; raising your runtime level to 5 or 6 surfaces it
+  the render-state trace in
+  :source:`pjmedia/src/pjmedia/vid_conf.c` (when connections change)
+  emits at level 5 by default; raising your runtime level to 5 or 6 surfaces it
   without a rebuild.
 
 You don't need to enable these speculatively. If you know which
@@ -141,7 +144,8 @@ specific trace is worth enabling.
 Configuring the log via PJSUA2 / PJSUA-LIB
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-PJSUA2 (set on :cpp:any:`pj::EpConfig::logConfig`):
+PJSUA2 (set on :cpp:any:`pj::EpConfig::logConfig`), where ``endpoint`` is the
+application's :cpp:any:`pj::Endpoint`:
 
 .. code-block:: c++
 
@@ -185,19 +189,19 @@ markers, etc. The default produces lines like:
    10:24:33.451   pjsua_core.c  Start handling IP address change
 
 Each ``PJ_LOG_HAS_*`` flag toggles one column
-(:sourcedir:`pjlib/include/pj/log.h`). Defaults
-(:sourcedir:`pjlib/src/pj/log.c`) enable: ``PJ_LOG_HAS_TIME``,
+(:source:`pjlib/include/pj/log.h`). Defaults
+(:source:`pjlib/src/pj/log.c`) enable: ``PJ_LOG_HAS_TIME``,
 ``PJ_LOG_HAS_MICRO_SEC``, ``PJ_LOG_HAS_SENDER``,
 ``PJ_LOG_HAS_NEWLINE``, ``PJ_LOG_HAS_SPACE``,
 ``PJ_LOG_HAS_THREAD_SWC`` (a marker on thread changes),
-``PJ_LOG_HAS_INDENT``, and on Windows ``PJ_LOG_HAS_COLOR`` (ANSI
-colour by level).
+``PJ_LOG_HAS_INDENT``, and on Windows ``PJ_LOG_HAS_COLOR`` (colour
+by level, set with the console API).
 
 For threading visibility, the default decor already enables
-``PJ_LOG_HAS_THREAD_SWC`` — a one-line marker emitted only when
-the logging thread *changes*, which is the lightweight default and
+``PJ_LOG_HAS_THREAD_SWC`` — a ``!`` in the line's prefix when the
+logging thread *changes*, which is the lightweight default and
 usually enough. For a richer view, add ``PJ_LOG_HAS_THREAD_ID``,
-which appends the thread name to every line (more readable in
+which puts the thread name in every line's prefix, after the sender (more readable in
 heavy-concurrency bugs at the cost of wider lines).
 
 Other flags useful for issue reports that aren't on by default:
@@ -225,20 +229,20 @@ Thread-safety / dropped lines
 Worth knowing for diagnostic work:
 
 - With the default ``PJ_LOG_USE_STACK_BUFFER=1``
-  (:sourcedir:`pjlib/include/pj/config.h`), each ``PJ_LOG`` call
+  (:source:`pjlib/include/pj/config.h`), each ``PJ_LOG`` call
   uses its own stack buffer — concurrent logs from different
   threads are safe and don't corrupt each other. If you've set
-  ``PJ_LOG_USE_STACK_BUFFER=0`` for footprint, the writer becomes
-  non-reentrant — concurrent calls from multiple threads can
+  ``PJ_LOG_USE_STACK_BUFFER=0`` for footprint, ``pj_log()`` uses
+  a static buffer and becomes non-reentrant — concurrent calls from multiple threads can
   interleave or lose data.
 - PJLIB suppresses logging *recursively* on the same thread — if
   a log call's internal formatting triggers another log (e.g.
   via a PJLIB API the formatter calls), the nested log is
-  **silently dropped**. This also applies inside a custom
-  ``LogWriter`` / ``cb``: any ``PJ_LOG`` you emit from within the
-  writer is dropped, not recursed. The mechanism prevents
-  infinite recursion but can confuse "where did my log line go?"
-  debugging.
+  **silently dropped**. The mechanism prevents infinite recursion
+  but can confuse "where did my log line go?" debugging. It does
+  not cover a custom ``LogWriter`` / ``cb``: logging is resumed
+  before the writer is called, so a ``PJ_LOG`` emitted from within
+  the writer is logged and calls the writer again.
 
 pjsua CLI
 ~~~~~~~~~
@@ -247,9 +251,11 @@ pjsua CLI
 
    $ ./pjsua --log-file=/tmp/pjsip.log --log-level=5 --app-log-level=4 --log-append
 
-- ``--log-file=path`` — write to file (otherwise stderr only).
-- ``--log-level=N`` — file/callback level (default 5).
-- ``--app-log-level=N`` — console level (default 4).
+- ``--log-file=path`` — also write to this file (the console, stdout,
+  gets its lines either way).
+- ``--log-level=N`` — overall and file level (default 5).
+- ``--app-log-level=N`` — console level (default 4); a custom callback
+  gets the same lines as the console.
 - ``--log-append`` — append on each run instead of overwriting.
 
 
@@ -260,7 +266,11 @@ Sometimes you need the library's log to land somewhere other than
 stdout or a file — for example a platform logger (logcat,
 ``os_log``, ``OutputDebugString``, syslog), an in-app log viewer,
 or your own crash/diagnostic uploader. Install a custom writer
-and the library delegates every log line to it.
+and the library hands it the lines it would print on the console:
+those up to the console level (:cpp:any:`pjsua_logging_config::console_level`,
+:cpp:any:`pj::LogConfig::consoleLevel`, 4 by default), while the log
+file still gets every line up to the overall level. Set the console
+level as high as the overall level to get every line.
 
 PJSUA2 — subclass :cpp:any:`pj::LogWriter` and override ``write()``:
 
@@ -269,7 +279,7 @@ PJSUA2 — subclass :cpp:any:`pj::LogWriter` and override ``write()``:
    class MyLogWriter : public LogWriter {
    public:
        void write(const LogEntry &entry) override {
-           // entry.msg, entry.level, entry.threadId, entry.time, ...
+           // entry.msg, entry.level, entry.threadId, entry.threadName
            // Forward to your sink:
            //   - syslog():            POSIX system log
            //   - os_log():            Apple unified logging
@@ -279,8 +289,9 @@ PJSUA2 — subclass :cpp:any:`pj::LogWriter` and override ``write()``:
        }
    };
 
-   MyLogWriter writer;        // must outlive the Endpoint
-   epcfg.logConfig.writer = &writer;
+   // The Endpoint deletes the writer in libDestroy(): allocate it with
+   // new, and don't delete it yourself.
+   epcfg.logConfig.writer = new MyLogWriter;
 
 PJSUA-LIB — set the C callback on :cpp:any:`pjsua_logging_config::cb`:
 
@@ -294,12 +305,13 @@ PJSUA-LIB — set the C callback on :cpp:any:`pjsua_logging_config::cb`:
         */
    }
 
+   pjsua_logging_config log_cfg;
    pjsua_logging_config_default(&log_cfg);
    log_cfg.cb = &my_log_callback;
    pjsua_init(NULL, &log_cfg, NULL);
 
-Raw PJLIB — :cpp:any:`pj_log_set_log_func` (signature is the same
-``pj_log_func``):
+Raw PJLIB — :cpp:any:`pj_log_set_log_func`, with the same callback
+(the signature is the same ``pj_log_func``):
 
 .. code-block:: c
 
@@ -380,7 +392,7 @@ Per-platform fetching
 
 Where the default log ends up, and how to capture it, varies by
 platform. The default writer
-(:sourcedir:`pjlib/src/pj/log_writer_stdout.c`) is just
+(:source:`pjlib/src/pj/log_writer_stdout.c`) is just
 ``printf()`` — so behaviour depends on where stdout goes on each
 platform.
 
@@ -401,8 +413,8 @@ itself (preferable for daemons).
 Windows
 ~~~~~~~
 
-Default writer uses ``printf()`` with ANSI colour codes. On modern
-Windows the console renders them natively. For redirection:
+Default writer uses ``printf()``, and colours the console's lines with
+the Windows console API. For redirection:
 
 .. code-block:: shell
 
@@ -469,7 +481,8 @@ via ``run-as`` (debuggable build only):
    # Internal files dir (debuggable build only):
    adb exec-out run-as com.example.myapp cat files/pjsip.log > pjsip.log
 
-Forwarding to logcat (custom writer):
+Forwarding to logcat, in a custom writer with the ``pj_log_func``
+signature above (``level``, ``data``, ``len``):
 
 .. code-block:: c
 
@@ -518,7 +531,8 @@ attach a recorder port on the same slot the call is connected to,
 and the library writes a ``.wav`` (audio) or ``.avi`` (video) you
 can attach to the issue.
 
-PJSUA2:
+PJSUA2, where ``call`` is the :cpp:any:`pj::Call` and ``ep`` the
+:cpp:any:`pj::Endpoint`:
 
 .. code-block:: c++
 
@@ -542,9 +556,10 @@ PJSUA2:
    // Stop & close — the WAV header is finalised on destruction.
    // `rec` going out of scope is enough; explicit cleanup not required.
 
-Video (PJSUA2) — :cpp:any:`pj::VideoRecorder` works analogously
+Video (PJSUA2) — :cpp:any:`pj::VideoRecorder` (since 2.16, :pr:`4443`;
+PJSUA-LIB :cpp:any:`pjsua_avi_recorder_create`) works analogously
 against the video conference bridge; see the AVI writer reference
-in :sourcedir:`pjmedia/include/pjmedia/avi_stream.h`.
+in :source:`pjmedia/include/pjmedia/avi_stream.h`.
 
 PJSUA-LIB equivalents:
 :cpp:any:`pjsua_recorder_create` for audio (and the underlying
@@ -553,7 +568,7 @@ control). Then :cpp:any:`pjsua_conf_connect` to wire the
 recorder's slot to the call leg's slot.
 
 Where to put the file: same recommendation as for log files — on
-Android use ``getExternalFilesDir(null)``, on iOS use the
+Android use ``context.getFilesDir()``, on iOS use the
 Documents directory with file-sharing enabled, on desktop a
 writable path the user knows.
 
@@ -617,9 +632,9 @@ backtraces will be unsymbolised addresses you can't act on.
   .. code-block:: shell
 
      ./configure CFLAGS="-O2 -g" && make
-     # On the build server, keep libpjproject.so.unstripped
-     cp libpjproject.so libpjproject.so.unstripped
-     strip libpjproject.so
+     # On the build server, keep an unstripped copy of the app
+     cp myapp myapp.unstripped
+     strip myapp
 
 - **MSVC**: build with ``/Zi`` and link with ``/DEBUG`` to produce
   a ``.pdb`` file alongside the ``.exe`` / ``.dll``. Ship the
@@ -765,8 +780,8 @@ Reporting checklist
 For an issue report that can be acted on, attach:
 
 - **PJSIP version**: usually already in the log — pjsua's
-  initialisation prints a line like ``pjsua version 2.17 for
-  Linux-x86_64 initialized`` at level 3, which is enough. For
+  initialisation prints a line like ``pjsua version 2.18-dev for
+  Linux-7.0.0.44/x86_64/glibc-2.39 initialized`` at level 3, which is enough. For
   ``git`` builds, also include the commit SHA so the exact source
   tree can be identified.
 - **Platform**: OS / OS version, CPU architecture, SSL backend
@@ -818,8 +833,8 @@ For an issue report that can be acted on, attach:
     into the conference bridge or stream. See
     :doc:`/guides/audio/custom-audio-stream-port` and
     :ref:`custom_port_lifecycle` for the contract.
-  - **Custom transport adapter**
-    (:cpp:any:`pjmedia_tp_adapter_create()`) — wraps the
+  - **Custom transport adapter** (modelled on the sample's
+    :cpp:any:`pjmedia_tp_adapter_create()`) — wraps the
     underlying media transport; see
     :doc:`/guides/media/media-transport-adapter`.
   - **Third-party media** — custom codecs, custom audio / video
@@ -875,8 +890,8 @@ References
 ----------
 
 - :c:macro:`PJ_LOG` macro and level conventions:
-  :sourcedir:`pjlib/include/pj/log.h`
+  :source:`pjlib/include/pj/log.h`
 - :cpp:any:`pjsua_logging_config`:
-  :sourcedir:`pjsip/include/pjsua-lib/pjsua.h`
+  :source:`pjsip/include/pjsua-lib/pjsua.h`
 - :cpp:any:`pj::LogConfig` / :cpp:any:`pj::LogWriter`:
   :sourcedir:`pjsip/include/pjsua2/endpoint.hpp`

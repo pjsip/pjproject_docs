@@ -2,7 +2,8 @@ Green Frames in PJSIP Video
 ===========================
 
 Green output at the renderer (the typical YUV uninitialised pattern:
-full luma, zero chroma offset, which renders as solid green) means
+a zero-filled buffer, zero luma and both chroma values at the bottom
+of their range, which renders as solid green) means
 the decoder is failing to produce frames *and* the renderer is
 repainting an unset buffer.
 
@@ -13,7 +14,8 @@ green in recent builds. Persistent green therefore indicates an
 active fault, not just startup. Likely causes:
 
 #. **You are on an older build that pre-dates the fill-black
-   mitigation.** The simplest fix is to upgrade. As a workaround,
+   mitigation** (the video port's buffer since 2.8, :issue:`2103`, the video
+   conference bridge's since 2.11, :pr:`2510`). The simplest fix is to upgrade. As a workaround,
    gate the renderer on the first FMT_CHANGED event so the user
    never sees the pre-decode buffer; see :ref:`vid_ug_show_window`.
 
@@ -30,9 +32,10 @@ active fault, not just startup. Likely causes:
    :cpp:any:`PJMEDIA_EVENT_KEYFRAME_MISSING <pjmedia_event_type::PJMEDIA_EVENT_KEYFRAME_MISSING>`
    events and for codec WARN-level errors emitted by ``ffmpeg``,
    ``openh264``, ``vpx``, or the platform-native codec. Persistent
-   keyframe-missing events without a corresponding
-   :cpp:any:`PJMEDIA_EVENT_KEYFRAME_FOUND <pjmedia_event_type::PJMEDIA_EVENT_KEYFRAME_FOUND>`
-   indicate the decoder cannot recover.
+   keyframe-missing events indicate the decoder cannot recover. (As of
+   2.18 only the FFmpeg codecs also report
+   :cpp:any:`PJMEDIA_EVENT_KEYFRAME_FOUND <pjmedia_event_type::PJMEDIA_EVENT_KEYFRAME_FOUND>`,
+   so with the others its absence means nothing.)
 
 #. **Severe packet loss preventing decode.** Diagnose the link the
    same way as for audio rx-quality issues:
@@ -41,7 +44,8 @@ active fault, not just startup. Likely causes:
 #. **Renderer-specific uninitialised state.** A renderer that
    manages its own GPU surface (Metal, OpenGL, SDL with GL) may
    briefly show its surface's clear colour before the first
-   decoded frame is presented. Application code that hides the
+   decoded frame is presented (black for the Metal renderer, so a
+   brief dark frame rather than green). Application code that hides the
    window until FMT_CHANGED (:ref:`vid_ug_show_window`) avoids this
    entirely.
 

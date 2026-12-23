@@ -6,9 +6,13 @@ Troubleshooting ICE Negotiation Failure in PJSIP
 
 
 ICE negotiation may fail because of several reasons, which will be
-explained below. With pjsua application, ICE negotiation failure will
-cause pjsua to disconnect the call with call disconnection reason set to
-500 “ICE negotiation failed”.
+explained below. When ICE negotiation fails, PJSUA-LIB does not
+disconnect the call: it sets the media's state to
+:cpp:any:`PJSUA_CALL_MEDIA_ERROR <pjsua_call_media_status::PJSUA_CALL_MEDIA_ERROR>`
+and calls :cpp:any:`pjsua_callback::on_call_media_state` (PJSUA2:
+:cpp:func:`pj::Call::onCallMediaState`), and the application decides
+what to do. The pjsua application logs the media's status as "Error"
+and keeps the call, and pjnath logs "ICE negotiation failed after ...".
 
 
 How ICE works
@@ -68,8 +72,17 @@ Sample session
 --------------
 
 ICE process can be traced in the log by turning up log verbosity to 5.
-The ICE events can be seen by looking at ``icstr`` letters in the log
-sender column. Below are sample of ICE logging.
+The ICE events can be seen by looking at the ICE transport's name in the log
+sender column: ``icetp00``, ``icetp01`` and so on in PJSUA-LIB (``icstr`` in the
+old version that produced the samples below). Below are sample of ICE logging.
+
+.. note::
+
+   These samples come from an old version (2008). The sequence of events is the
+   same today, but current versions print the candidate types as ``host``,
+   ``srflx``, ``prflx`` and ``relay``, the result as "ICE negotiation failed after
+   7s:955" or "ICE negotiation success after 0s:090" followed by one line per
+   component, and give the candidates different priorities.
 
 Failed scenario
 ~~~~~~~~~~~~~~~
@@ -168,11 +181,17 @@ request* will not reach the destination, and the connectivity check will
 fail with time out error :c:macro:`PJNATH_ESTUNTIMEDOUT`.
 
 To assist troubleshooting this type of problem, pjsip (pjsua-lib) adds
-the NAT type information in the SDP content, for example:
+the NAT type information in the SDP content, by default as the number
+only, ``a=X-nat:6``, or with the name when
+:cpp:any:`pjsua_config::nat_type_in_sdp` is 2 (PJSUA2:
+:cpp:any:`pj::UaConfig::natTypeInSdp`), for example:
 
 ::
 
    a=X-nat:6 Symmetric
+
+The NAT type is detected once a STUN server is resolved; without one it
+stays 0 (unknown).
 
 The possible types as classified by pjnath are:
 

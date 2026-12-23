@@ -21,7 +21,7 @@ work through these in order:
    on the account, or start it explicitly per call with
    :cpp:any:`pjsua_call_set_vid_strm()` and
    ``PJSUA_CALL_VID_STRM_START_TRANSMIT`` /
-   ``PJSUA_CALL_VID_STRM_ADD``. See *Modifying video during a call*
+   ``PJSUA_CALL_VID_STRM_ADD``. See *Changing the video of a call*
    in :any:`/pjsua2/using/media_video`.
 #. **Verify the SDP carries video sendrecv.** Inspect the
    ``media[i].dir`` field of :cpp:any:`pjsua_call_info` and look for
@@ -43,8 +43,10 @@ work through these in order:
    :cpp:any:`pjsua_call_set_vid_strm()` with
    :cpp:any:`PJSUA_CALL_VID_STRM_SEND_KEYFRAME <pjsua_call_vid_strm_op::PJSUA_CALL_VID_STRM_SEND_KEYFRAME>`.
    Conversely, the peer requests a keyframe from us via SIP INFO or
-   RTCP PLI; allowed transports are governed by
-   :cpp:any:`pjsua_call_setting::req_keyframe_method`. The default
+   RTCP PLI. Incoming SIP INFO requests are always handled; incoming
+   PLI only when our SDP advertised it, which
+   :cpp:any:`pjsua_call_setting::req_keyframe_method` with
+   ``PJSUA_VID_REQ_KEYFRAME_RTCP_PLI`` does. The default
    already enables both. See :ref:`vid_key`.
 #. **Hook the call media-state callback.** Implement
    :cpp:any:`pjsua_callback::on_call_media_state` and read the

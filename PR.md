@@ -225,14 +225,18 @@ submodule pins):
   and limits), and the media, internals and third-party pages (the transport ops an
   adapter needs since 2.18, the limits of real-time text, the AI port's events), and the
   performance pages (what changed since their measurements, and settings whose defaults
-  or effect changed), and the porting pages (corrections to what PJLIB needs from a
-  platform, the passthrough codecs, the media clock).
+  or effect changed), the porting pages (corrections to what PJLIB needs from a
+  platform, the passthrough codecs, the media clock), the Troubleshooting pages (pjsua's
+  output from real runs, what `peer=` shows, PJSUA-LIB keeping a call when ICE fails,
+  which log lines reach a custom writer) and the pjsua CLI manual (checked against
+  pjsua's CLI for the first time).
   Their wording is kept
   where it is correct and clear. The DNS SRV failover page now covers the failover on
   timeouts and 503 of 2.18; the DTMF, server affinity, dialog event, redirection and
   message size pages had wrong defaults, options or API names, and some snippets did
   not compile.
-- **Not yet done:** reviewing the other Guides pages one by one.
+- **Done:** every Guides and Troubleshooting page, and the pjsua CLI manual, reviewed one
+  by one.
 
 ### 7. Checks
 
@@ -350,6 +354,20 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   `PJ_THREAD_ALLOCATE_STACK` it becomes `PJ_THREAD_DEFAULT_STACK_SIZE`; and
   `PJ_IOQUEUE_HAS_SAFE_UNREG` says it may be disabled without threads, while the Zephyr
   preset says it must stay on.
+- `PJMEDIA_STREAM_TRACE_JB` is defined without `#ifndef` in `stream_common.h`, so
+  `config_site.h` cannot turn the jitter buffer trace on.
+- Comments and help texts that differ from the code, found while checking the
+  Troubleshooting pages: `PJ_LOG`'s level 0 ("fatal error") cannot be used, and
+  `PJ_LOG_MAX_LEVEL` says the least important level is 5, though 6 exists;
+  `log_file_flags`/`fileFlags` say the default is `PJ_O_WRONLY`, but `PJ_O_CLOEXEC` is
+  added; `pjsua_init()` does not say `ua_cfg` may be NULL, which it accepts;
+  `PJMEDIA_SOUND_BUFFER_COUNT` names `dsound.c`, which no longer exists, and not its
+  current users; `PJMEDIA_EVENT_KEYFRAME_FOUND` is published only by the FFmpeg codecs,
+  and `PJMEDIA_EVENT_VID_DEV_ERROR` only for a failed format change; pjsua's help says
+  `--log-file` defaults to stderr (the console log goes to stdout) and that `--rec-file`
+  takes `.mp3` (not supported).
+- pjsua's `call transfer_replaces` (`X`) takes its call choices from code compiled only
+  with video, so it may fail in a build without video (not run).
 - `PJSIP_MAX_TSX_COUNT` and `PJSIP_MAX_DIALOG_COUNT` are described as maximum counts,
   but they only size the hash tables (and the initial timer heap); no limit is enforced.
 - `pj_grp_lock_replace()` moves only the destroy handlers, though its comment says it

@@ -39,7 +39,9 @@ rate (i.e. there's no lost frames), but it's just that these frames are
 not delivered in timely manner.
 
 Audio jitter in the capture direction will cause outgoing RTP packet
-to be delivered in uneven time. This shouldn't cause too much problem
+to be delivered in uneven time, when the sound device clock drives the
+transmission (not the case with PJSUA-LIB's default software clock since
+2.16, :pr:`4255`). This shouldn't cause too much problem
 because remote should be able to accomodate the jitter.
 
 Audio jitter in the playback direction should be okay too. Much worse

@@ -39,9 +39,10 @@ visibly compressed compared to what the resolution suggests.
    note in :doc:`/guides/video/video-codec-parameters`
    under *Size or resolution*.
 
-#. **Encoder is being asked to slow down by the AV synchronizer.**
-   If audio is leading and video is being constantly slowed to
-   match, motion can look jerky. This is a tuning issue rather
+#. **Received video is being delayed or skipped by the AV synchronizer.**
+   The synchronizer acts on the receiving side: it adds decoding delay
+   to video, or skips received frames to catch up, and if that happens
+   constantly, motion can look jerky. This is a tuning issue rather
    than a quality issue per se; see :doc:`/troubleshooting/video/lipsync-drift`.
 
 Related: :doc:`/troubleshooting/video/choppy-video` (where the underlying cause is

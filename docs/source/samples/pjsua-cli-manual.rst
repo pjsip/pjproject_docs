@@ -9,12 +9,16 @@ Introduction
 -------------
 
 CLI is a feature of pjsua that enables user to execute commands from telnet/console interface.
+It is available since PJSIP 2.2 (:issue:`1643`).
 
 Features:
 
 * Command completion, the system will detect if a fraction of a word makes up a unique command.
-* Arguments/command-params completion.
-* Command history (the use of up and down arrow).
+* Arguments/command-params completion (telnet only).
+* Command history (the use of up and down arrow; telnet only).
+
+The console interface reads whole lines: it shows the choices of a command when the line
+ends with "?", after Enter, and has no Tab completion or history.
 
 CLI mode is enabled/disabled by running pjsua with these options:
 
@@ -24,13 +28,18 @@ CLI mode is enabled/disabled by running pjsua with these options:
    * - **--use-cli**
      - Enables CLI mode
    * - **--cli-telnet-port=PORT**
-     - Telnet port, set to 0 to disable telnet (default=0)
+     - Enable the telnet interface on this port; 0 picks any free port, which pjsua prints
+       as "Telnet to ADDRESS:PORT" (telnet is off without this option; it needs TCP support)
    * - **--no-cli-console**
      - Disable console interface
 
+``--cli-telnet-port`` and ``--no-cli-console`` take effect only with ``--use-cli``. An
+argument with spaces can be quoted with ``'…'``, ``"…"`` or ``{…}``.
+
 .. note:: 
 
-   for mobile pjsua (iOS, BB10, Symbian) CLI (telnet) will be enabled by default.
+   for mobile pjsua (Android, iOS, BB10, Symbian) CLI (telnet) will be enabled by default,
+   on port 2323 (any free port on Symbian), without the console interface.
 
 Commands
 ---------
@@ -45,7 +54,8 @@ Command shortcuts are executed on the root command without the need to specify t
 
 Some commands might need parameters/arguments to be entered. There are 3 types of arguments:
 
-* Choice. User needs to pick the option from the option list (by typing “tab” or “?” key).
+* Choice. User needs to pick the option from the option list (by typing “tab” or “?” key in
+  telnet, or ending the line with “?” in the console).
   
   e.g : select next account ("**acc next**") + tab
    
@@ -123,6 +133,15 @@ Root commands
    * - **restart**
      - 
      - Restart application
+   * - **video**
+     - 
+     - Video commands (in builds with video)
+   * - **ip_change**
+     - 
+     - Handle IP change (since 2.7, :issue:`2041`)
+   * - **toggle_sdp_offer**
+     - **o**
+     - Toggle SDP offer use on subsequent calls and UPDATEs (since 2.15, :pr:`3869`)
 
 Call and related commands [**call**]
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -187,6 +206,18 @@ Call and related commands [**call**]
    * - **list**
      -
      - Show current call
+   * - **rtt**
+     - **rt**
+     - Send real-time text via RTP (since 2.16, :pr:`4344`)
+   * - **playwav start** / **playwav stop**
+     -
+     - Start or stop playing a WAV file to a call (since 2.17, :pr:`4723`)
+   * - **recwav start** / **recwav stop**
+     -
+     - Start or stop recording a call to a WAV file (since 2.17, :pr:`4723`)
+   * - **media_dir**
+     -
+     - Set media direction for subsequent call offers/answers (since 2.18, :pr:`5291`)
 
 IM and Presence commands [**im**]
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -219,7 +250,7 @@ IM and Presence commands [**im**]
      - **T**
      - Specify custom presence text
    * - **bud_list**
-     - **b**
+     - **bl**
      - Show buddy list
 
 Account commands [**acc**]
@@ -249,7 +280,7 @@ Account commands [**acc**]
    * - **next**
      - **<**
      - Select the next account for sending outgoing requests
-   * - **previous**
+   * - **prev**
      - **>**
      - Select the previous account for sending outgoing requests
    * - **show**
@@ -336,6 +367,9 @@ Video commands [**video**]
    * - **win**
      - 
      - Video windows settings/commands
+   * - **conf**
+     - 
+     - Video conference commands: **list**, **cc** (connect), **cd** (disconnect)
 
 Video setting for current account [**video acc**]
 ``````````````````````````````````````````````````
@@ -346,24 +380,21 @@ Video setting for current account [**video acc**]
    * - Commands
      - Shortcut
      - Description
-   * - **rx**
+   * - **show**
      -
-     - Enable/disable video RX for stream in curr call
-   * - **tx**
-     -
-     - Enable/disable video TX for stream in curr call
-   * - **add**
-     -
-     - Add video stream for current call
-   * - **enable**
-     -
-     - Enable stream #N in current call
-   * - **disable**
-     -
-     - Disable stream #N in current call
-   * - **cap**
-     -
-     - Set capture dev ID for stream #N in current call
+     - Show video setting for current account
+   * - **autorx**
+     - **ar**
+     - Automatically show incoming video (On/Off)
+   * - **autotx**
+     - **at**
+     - Automatically offer video (On/Off)
+   * - **cap_id**
+     - **ci**
+     - Set default capture device for current account
+   * - **ren_id**
+     - **ri**
+     - Set default renderer device for current account
 
 Video call commands/settings [**video call**]
 `````````````````````````````````````````````

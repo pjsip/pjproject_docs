@@ -60,7 +60,7 @@ Relay RTP via TURN/TCP
 
         #. You will need to install and provision a TURN relay server (e.g. from http://www.turnserver.org) 
         #. Enable TCP client connection in your TURN server
-        #. In your PJSIP client, enable ICE and TURN and TURN TCP connection (i.e.-turn-tcp option). When TURN is used, the TURN address will be used as the default address in SDP, so this solution would still work even if remote doesn't support ICE.
+        #. In your PJSIP client, enable ICE and TURN and TURN TCP connection (i.e. the ``--turn-tcp`` option of pjsua). When TURN is used, the TURN address will be used as the default address in SDP, so this solution would still work even if remote doesn't support ICE.
 
 Use Non-standard Ports for VoIP Services
 ----------------------------------------
@@ -84,7 +84,7 @@ Use Non-standard Ports for VoIP Services
 
         Alternatively, you could override PJSIP settings to allow using port number in To and From headers with the following code (but mind you this would inject a non-standard SIP messages in your network):
 
-        .. code-block:: shell
+        .. code-block:: c
 
                 pjsip_cfg()->endpt.allow_port_in_fromto_hdr = PJ_TRUE;
 

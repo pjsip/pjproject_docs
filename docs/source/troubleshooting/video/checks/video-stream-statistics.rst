@@ -9,20 +9,20 @@ without needing to peek at packets.
 From an interactive ``pjsua`` session
 --------------------------------------
 
-The ``pjsua`` sample app has built-in commands that dump everything
+The ``pjsua`` sample app has a built-in command that dumps everything
 relevant for the current call:
 
-- ``cd`` — call dump. Shows each media stream's index, type
-  (audio/video), direction, codec, and the conference-bridge slot
-  IDs. Useful for confirming whether a video stream is actually
-  active in each direction.
-- ``dq`` — dump quality of the current call. Shows per-stream RTP
-  reception statistics (packets received, lost, jitter, RTT) for
-  both audio and video. The video line tells you whether RTP is
-  arriving at all and whether the receive path is healthy.
+- ``dq`` — dump of the current call. Shows each media stream's index,
+  type (audio/video), codec, direction and the address its RTP comes
+  from, which confirms whether a video stream is actually active in
+  each direction, and per-stream RTP statistics (packets received,
+  lost, jitter, RTT) for both audio and video. The video line tells
+  you whether RTP is arriving at all and whether the receive path is
+  healthy.
 
-These two together rule out or confirm the network-level
-hypotheses without leaving pjsua.
+This rules out or confirms the network-level hypotheses without
+leaving pjsua. (``cd`` is not a dump: it disconnects conference
+ports.)
 
 Programmatic access
 --------------------
@@ -43,8 +43,8 @@ the API:
   and the negotiated fmtp.
 
 - :cpp:any:`pjsua_call_get_stream_stat()` returns RTP/RTCP
-  statistics: send/receive packet counts, byte counts, loss, jitter,
-  round-trip time, and the most recent RTCP SR/RR.
+  statistics: send/receive packet counts, byte counts, loss, jitter
+  and round-trip time, and the jitter buffer's state.
 
 A typical "is video flowing?" check loop is:
 
@@ -62,8 +62,9 @@ A typical "is video flowing?" check loop is:
    /
    :cpp:any:`PJMEDIA_EVENT_KEYFRAME_MISSING <pjmedia_event_type::PJMEDIA_EVENT_KEYFRAME_MISSING>`
    (decoder ability to render). Persistent
-   ``KEYFRAME_MISSING`` without a corresponding ``KEYFRAME_FOUND``
-   points at a codec or packetization fault — see
+   ``KEYFRAME_MISSING`` points at a codec or packetization fault (as of
+   2.18 only the FFmpeg codecs report ``KEYFRAME_FOUND``, so its absence
+   means nothing with the others) — see
    :doc:`/troubleshooting/video/green-frames`.
 
 What to log

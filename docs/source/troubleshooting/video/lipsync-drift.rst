@@ -7,7 +7,8 @@ call.
 
 PJSIP includes an inter-media synchronizer
 (:cpp:any:`pjmedia_av_sync`) that PJSUA-LIB sets up automatically
-for every call with two or more media streams. If lipsync is
+for every call with two or more audio and video streams (since 2.16,
+:pr:`4325`; text streams don't count). If lipsync is
 visibly drifting, the synchronizer is either disabled or unable to
 do its job. Things to check:
 
@@ -23,8 +24,8 @@ do its job. Things to check:
    doesn't emit SRs (e.g. an old SBC strips RTCP, or RTCP-mux is
    misconfigured), the synchronizer has nothing to anchor on and
    cannot align the streams. Verify SRs are being received by
-   inspecting RTCP traffic or
-   :cpp:any:`pjsua_call_get_stream_stat()` output.
+   inspecting RTCP traffic (the stream statistics do not show the
+   received SRs).
 
 #. **The lag tolerance is set unreasonably tight or loose.** Two
    compile-time tunables in ``pjmedia/config.h`` shape the
@@ -47,7 +48,7 @@ do its job. Things to check:
    Consider whether the audio buffer setting is excessive for your
    network conditions.
 
-If the call is two-way video but no audio (uncommon), the
-synchronizer is still created (≥2 media streams) but it has
-nothing meaningful to align — that's a degenerate case and you can
-disable it with :cpp:any:`PJSUA_CALL_NO_MEDIA_SYNC`.
+If the call has video but no audio, there is only one stream and no
+synchronizer is created. With two video streams and no audio, one is
+created but has nothing meaningful to align — that's a degenerate
+case and you can disable it with :cpp:any:`PJSUA_CALL_NO_MEDIA_SYNC`.

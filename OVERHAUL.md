@@ -501,6 +501,27 @@ In this order:
    unregistration test runs everywhere; the SRTP key time; the threaded pjsip-test and
    the CI conditions; smaller details). Comment and code mismatches and a WMME bug
    recorded in PR.md.
+   Committed 2026-12-23. Batch 10 (Troubleshooting and the pjsua CLI manual) reviewed
+   2026-12-23, staged: pjsua's output (`dq`, `cl`, `cc`, the device log) replaced with
+   output from real runs on Linux (pjsua calling a second pjsua on 127.0.0.1, with
+   `--null-audio`, and once with the ALSA device); `rtp-transmit-address` (`peer=` is
+   where RTP comes from, since 1.0-rc3, #631; where RTP is sent); the port numbers in the
+   `cl`/`cc` steps (pjsua's ring and ringback tones take ports); `incoming-rtp-quality`
+   (discard counter, percentages, TX totals counted locally); `codec-negotiation` (iLBC
+   modes normalized to 30, #919; `lock_codec`; the mode shows as ptime);
+   `logging-and-diagnostics` (the custom writer gets only the console's lines; the
+   Endpoint deletes the LogWriter; a log inside the writer is not dropped; levels; decor
+   flags; `PJMEDIA_STREAM_TRACE_JB` cannot be set from config_site.h; colours on Windows;
+   build and version examples); `ice-negotiation-failure` (PJSUA-LIB keeps the call; the
+   ICE log sender; the samples are from 2008; `X-nat`); `blocked-networks`
+   (`--turn-tcp`); the video pages (`dq`, not `cd`; stream stat contents; when the A/V
+   synchronizer exists and what it does; keyframe requests, no FIR; `REINIT_MEDIA`;
+   capture device change; Android camera errors; iOS background modes; the null and
+   Colorbar devices); audio latency and jitter with the software clock of 2.16, #4255;
+   `--clock-rate`; pjsystest (menu name, removed Windows Mobile project, file locations);
+   the CLI manual (wrong shortcuts and the `video acc` table; telnet port 0; Tab and
+   history in telnet only; eight missing commands with their releases; 2.2, #1643).
+   Comment, help text and code mismatches recorded in PR.md.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

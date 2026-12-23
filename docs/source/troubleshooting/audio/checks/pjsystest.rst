@@ -52,7 +52,8 @@ Invoking On Linux/MacOS X
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Just build the distribution and run pjsystest from ``pjsip-apps/bin``
-directory.
+directory, where it is named ``pjsystest-<target>``, e.g.
+``pjsystest-x86_64-pc-linux-gnu``.
 
 
 iOS/iPhone Support
@@ -64,7 +65,8 @@ iOS/iPhone Support
 (Legacy) Invoking On Windows Mobile
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-With Visual Studio: 
+The Visual Studio 2005 project that built pjsystest for Windows Mobile was removed in
+2.18 (:pr:`5440`). With it:
 
 - build the distribution and pjsystest 
 - run pjsystest from the IDE 
@@ -88,7 +90,7 @@ Invoking on Embedded Targets
 Running the application
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Once the application is running, just choose **Test Wizard** to run all
+Once the application is running, just choose **Run test wizard** to run all
 the tests, and follow the wizard instruction.
 
 The console application may be a bit awkward to use with all the dialog
@@ -98,8 +100,10 @@ Getting the result
 ~~~~~~~~~~~~~~~~~~
 
 Results are recorded to ``PJSYSTEST_RESULT.TXT`` file once the program exits. On Windows
-Mobile, the file location is in the root device, while on other targets
-it is in the directory where the application is run from.
+Mobile, the file location is in the root device, on iOS in the application's
+Documents directory, while on other targets it is in the directory where the
+application is run from. The WAV files are also looked up there, then in
+``../../tests/pjsua/wavs``.
 
 Additional info and instructions are given the application is run.
 

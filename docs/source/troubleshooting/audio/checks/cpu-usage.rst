@@ -15,9 +15,8 @@ If the CPU utilization is too high, the following suggestions can be followed:
    (pjsua by default uses Speex/16KHz. Use ``--add-codec pcmu`` to use PCMU).
 #. Use the release build instead of debug build (remove ``-g`` option from 
    ``CFLAGS`` if gcc is used).
-#. Lower the pjmedia's internal sampling rate (by default pjsua uses 16KHz or 
-   44.1KHz-48KHz in Mac OS. 
-   Use ``---clock-rate 8000`` command line argument to *pjsua* to override the 
+#. Lower the pjmedia's internal sampling rate (by default pjsua uses 16KHz.
+   Use ``--clock-rate 8000`` command line argument to *pjsua* to override the 
    internal clockrate to 8000). However, when changing the clock rate, make sure 
    that this clock rate matches the clock rate of the codec to be used, or otherwise 
    resampling will be applied!

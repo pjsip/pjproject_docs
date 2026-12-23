@@ -7,10 +7,18 @@ for example when a call is established, it should display something like this:
 
 ::
 
- 15:05:37.978      pasound.c Opened device Primary Sound Capture Driver(Windows 
- DirectSound)/Primary Sound Driver(Windows DirectSound) for recording and playback, 
- sample rate=16000, ch=1, bits=16, 160 samples per frame, input latency=0 ms,
- output latency=120 ms
+ 16:41:56.909            pjsua_aud.c  ..Opening sound device (speaker + mic) PCM@16000/1/20ms
+ 16:41:56.938             alsa_dev.c  ...Opened device alsa(pipewire) for playing, sample rate=16000, ch=1, bits=16, period size=320 frames, latency=140 ms
+ 16:41:56.973             alsa_dev.c  ...Opened device alsa(pipewire) for capture, sample rate=16000, ch=1, bits=16, period size=320 frames, latency=100 ms
+
+The "Opened device" lines with the device's name come from the ALSA backend on Linux;
+other backends (Core Audio, WMME, WASAPI, Android, iOS) do not log the name when they
+open the device. On every platform, once the device is open, ``cl`` shows its name as
+the name of port 0:
+
+::
+
+ Port #00[16KHz/20ms/1]             pipewire  transmitting to:
 
 Check that the correct device is being used from the log above.
 

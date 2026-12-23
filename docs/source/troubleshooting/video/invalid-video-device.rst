@@ -2,13 +2,14 @@ Invalid Video Device or No Preview in PJSIP
 ===========================================
 
 Symptom: starting a preview or a video call fails with an
-"Invalid video device" error, or
-:cpp:any:`pjsua_vid_dev_count()` returns 0, or no camera shows up
-in the enumerated device list.
+"Invalid video device" error, or no camera shows up in the
+enumerated device list. (A default build always has the Colorbar
+test source, and since 2.18, :pr:`4994`, the null capture device and
+renderer, so :cpp:any:`pjsua_vid_dev_count()` is rarely 0.)
 
 #. **Confirm the device backend is actually built in.** Use
    :cpp:any:`pjsua_vid_enum_devs()` to list what's registered. If
-   the list is empty or missing the camera you expect:
+   the list is missing the camera you expect:
 
    - The corresponding ``PJMEDIA_VIDEO_DEV_HAS_*`` macro is
      probably unset in your build (DirectShow on Windows, V4L2
@@ -16,8 +17,9 @@ in the enumerated device list.
      etc.). See
      :doc:`/guides/video/video-components`.
    - The corresponding native SDK was not detected at configure
-     time (e.g. SDL2 dev package not installed). Re-run the
-     configure step and check the output.
+     time (e.g. the V4L2 development headers on Linux; SDL2 provides
+     only a renderer). Re-run the configure step and check the
+     output.
 
 #. **Check OS-level camera permission.** macOS and iOS require an
    explicit camera privacy entitlement; Android requires the
