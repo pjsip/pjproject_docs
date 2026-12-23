@@ -104,11 +104,14 @@ Clearing the pin
 - **Transport down** — if the pinned ``pjsip_transport`` reports
   disconnect, the pin is dropped and the next REGISTER re-pins
   against fresh resolution.
-- **``reg_uri`` change** in :cpp:any:`pjsua_acc_modify` — the
-  previous pin no longer points at the same server hostname / FQDN,
-  so the next REGISTER re-resolves against the new URI.
+- **Account change** in :cpp:any:`pjsua_acc_modify` — when the
+  ``reg_uri`` or the proxies change, the previous pin no longer points
+  at the same server hostname / FQDN, so the next REGISTER re-resolves
+  against the new URI. The pin is also dropped when the change
+  disables affinity or changes ``transport_id``.
 - **Registration retry after failure** — when a REGISTER fails with
-  a retry-eligible status (408 / 5xx / 6xx) or the connection drops,
+  a retry-eligible status (408, 480, 500, 502, 503, 504 or 6xx) or the
+  connection drops,
   PJSUA schedules another REGISTER attempt (the built-in
   *automatic re-registration* mechanism, configured via
   :cpp:any:`pjsua_acc_config::reg_retry_interval`,
@@ -141,7 +144,9 @@ PJSUA2
 ~~~~~~
 
 Global default on :cpp:any:`pj::UaConfig`, per-account override on
-:cpp:any:`pj::AccountSipConfig`:
+:cpp:any:`pj::AccountSipConfig`. Here ``endpoint`` is the
+:cpp:any:`pj::Endpoint`, and ``account`` an instance of the
+application's :cpp:any:`pj::Account` subclass:
 
 .. code-block:: c++
 
@@ -176,8 +181,8 @@ Two runtime helpers on :cpp:any:`pj::Account`:
   :cpp:any:`pj::AccountSipConfig::transportId` is set.
   The address is a :cpp:any:`pj::SocketAddress` — a string typedef
   parsed via :cpp:any:`pj_sockaddr_parse`, so use the standard
-  ``host:port`` form (or just ``host`` to let the parser pick a
-  default port).
+  ``host:port`` form. Give the port: without one, the address has
+  port 0.
 
 .. code-block:: c++
 
@@ -227,8 +232,8 @@ Runtime helpers:
   expresses pinning, and the affinity layer is bypassed in that
   case).
 
-pjsua CLI
-~~~~~~~~~
+pjsua command line
+~~~~~~~~~~~~~~~~~~
 
 A single flag controls both the global default and the current
 account's setting:
@@ -377,7 +382,7 @@ PJSUA-LIB equivalents
 References
 ----------
 
-- TCP/TLS pinning: :pr:`4964` (merged via :pr:`4966`)
+- TCP/TLS pinning: :issue:`4964` (merged via :pr:`4966`)
 - UDP destination-pinning + auto-rereg retry fixes: :pr:`4977`
 - Smoke test: :source:`tests/pjsua/scripts-run/210_server_affinity.py`
 - Available since PJSIP 2.18.

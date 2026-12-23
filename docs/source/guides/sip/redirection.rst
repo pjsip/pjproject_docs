@@ -127,10 +127,13 @@ Call redirection handling in *pjsua* is as follows:
 -  Use command line argument ``--accept-redirect``, with valid
    values:
 
-   -  ``0``: reject/stop,
-   -  ``1``: follow automatically (default),
-   -  ``2``: ask
+   -  ``0``: reject,
+   -  ``1``: follow automatically,
+   -  ``2``: follow automatically, replacing the To header (default),
+   -  ``3``: ask
 
--  the default behavior is to follow redirection automatically
--  when ``--accept-redirect`` is set to 2 (ask), user can enter ``Ra``,
-   ``Rr``, or ``Rd`` to accept, reject, or stop/disconnect the redirection.
+-  the default behavior is to follow redirection automatically, replacing
+   the To header
+-  when ``--accept-redirect`` is set to 3 (ask), user can enter ``Ra``
+   (accept and replace the To header), ``RA`` (accept), ``Rr`` (reject), or
+   ``Rd`` (stop/disconnect the redirection).

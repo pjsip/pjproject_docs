@@ -6,10 +6,15 @@ Customizing SIP Messages
 .. contents:: Table of Contents
     :depth: 2
 
-PJSIP generates the headers and body of outgoing SIP messages
+This guide is for applications that use PJSUA2 or PJSUA-LIB, which
+have accounts and calls. PJSUA-LIB (and PJSUA2, which is built on it)
+generates the headers and body of outgoing SIP messages
 automatically from the account configuration and dialog state.
 This guide covers four ways to customize what gets sent, from
-simplest to most flexible:
+simplest to most flexible. The first three are PJSUA2 and PJSUA-LIB
+features; the fourth, a module, uses the PJSIP API, which these
+applications can also use. The examples use PJSUA2, with the
+PJSUA-LIB names in the table at the end:
 
 - **Account-level fields**, for values that apply to every message
   sent on behalf of an account: default From URI, default Contact,
@@ -21,10 +26,10 @@ simplest to most flexible:
   URI, body, multipart, custom headers), set the field on the
   parameter struct you pass to the API.
 - **The** ``onCallSdpCreated`` **callback for locally generated
-  SDP.** Fires every time PJSIP creates an SDP for the call —
+  SDP.** Fires every time PJSUA-LIB creates an SDP for the call —
   initial offer, answer, re-INVITE / UPDATE on either side.
   Receive the just-created SDP and mutate it in place before
-  PJSIP sends it — for codec ordering, custom attributes, QoS /
+  it is sent — for codec ordering, custom attributes, QoS /
   bandwidth lines.
 - **A PJSIP module — a hook registered into PJSIP's message
   processing pipeline.** Modules are how PJSIP itself implements
@@ -61,9 +66,9 @@ of being re-passed per call. Configure these on
        a single call.
    * - ``sipConfig.contactForced``
      - Pin a Contact URI for every outgoing message from this
-       account, instead of letting PJSIP auto-generate from the
-       transport. Useful when the auto-generated Contact is wrong
-       (e.g. behind a reverse proxy / odd NAT layout PJSIP can't
+       account, instead of letting PJSUA-LIB auto-generate it from
+       the transport. Useful when the auto-generated Contact is wrong
+       (e.g. behind a reverse proxy / odd NAT layout PJSUA-LIB can't
        infer).
    * - ``sipConfig.contactParams`` / ``sipConfig.contactUriParams``
      - Semicolon-separated parameters appended to every Contact
@@ -114,7 +119,8 @@ Overriding the From URI
 
 Set :cpp:any:`pj::SipTxOption::localUri` on the
 ``CallOpParam::txOption`` you pass to
-:cpp:func:`pj::Call::makeCall()`:
+:cpp:func:`pj::Call::makeCall()`. In these examples, ``call`` is a new
+instance of the application's :cpp:any:`pj::Call` subclass:
 
 .. code-block:: c++
 
@@ -187,8 +193,8 @@ outgoing call:
    } catch(Error& err) {
    }
 
-Empty string falls back to PJSIP's auto-generated unique Call-ID.
-Note that **the application is responsible for uniqueness** — PJSIP
+Empty string falls back to PJSUA-LIB's auto-generated unique Call-ID.
+Note that **the application is responsible for uniqueness** — PJSUA-LIB
 does no verification, and reusing a Call-ID across simultaneous
 calls will cause dialog matching to break.
 
@@ -262,7 +268,7 @@ the To header identifies the logical recipient.
    ``msgBody`` is honoured **only when the message doesn't already
    carry a body** — so it does not replace the auto-generated SDP on
    INVITE / re-INVITE / 200 OK. Use ``msgBody`` for request types
-   that PJSIP doesn't auto-populate a body for (e.g. SIP MESSAGE
+   that PJSUA-LIB doesn't auto-populate a body for (e.g. SIP MESSAGE
    via :cpp:func:`pj::Buddy::sendInstantMessage`, OPTIONS).
    To attach a custom payload alongside an auto-generated SDP on
    an INVITE, use ``multipartContentType`` /
@@ -299,7 +305,8 @@ push it into ``txOption.headers``:
    }
 
 In PJSUA-LIB, build each header as a ``pjsip_generic_string_hdr``
-and link it into ``msg_data.hdr_list``:
+and link it into ``msg_data.hdr_list``. Here it goes with an instant
+message from the account ``acc_id``:
 
 .. code-block:: c
 
@@ -307,13 +314,15 @@ and link it into ``msg_data.hdr_list``:
    pjsip_generic_string_hdr my_hdr;
    pj_str_t hname = pj_str("X-Customer-Id");
    pj_str_t hvalue = pj_str("42");
+   pj_str_t to = pj_str("sip:peer@example.com");
+   pj_str_t text = pj_str("Hello");
 
    pjsua_msg_data_init(&msg_data);
    pjsip_generic_string_hdr_init2(&my_hdr, &hname, &hvalue);
    pj_list_push_back(&msg_data.hdr_list, &my_hdr);
 
    /* Pass msg_data to the outgoing API, e.g. pjsua_im_send(): */
-   pjsua_im_send(.., &msg_data, NULL);
+   pjsua_im_send(acc_id, &to, NULL, &text, &msg_data, NULL);
 
 
 .. _modifying-sdp-callback:
@@ -324,14 +333,15 @@ Modifying locally generated SDP
 For SDP-specific edits — adjusting codec ordering on a per-call
 basis, injecting custom ``a=`` attributes, applying QoS / bandwidth
 lines — use the dedicated callback rather than a module. The
-callback fires every time PJSIP creates an SDP for the call:
+callback fires every time PJSUA-LIB creates an SDP for the call:
 initial offer, answer to an incoming offer, and any subsequent
 re-INVITE / UPDATE generated by either side.
 Override :cpp:func:`pj::Call::onCallSdpCreated`:
 
 .. code-block:: c++
 
-   void MyCall::onCallSdpCreated(OnCallSdpCreatedParam &prm) override
+   // In the class of MyCall, derived from Call:
+   void onCallSdpCreated(OnCallSdpCreatedParam &prm) override
    {
        // prm.sdp    — the just-created local SDP
        // prm.remSdp — remote SDP if we're answering, empty if offering
@@ -346,7 +356,9 @@ is offering, populated = local is answering an incoming offer).
 In PJSUA2 the application mutates the ``wholeSdp`` string on the
 ``SdpSession`` member; PJSUA2 re-parses it after the callback returns
 and replaces the underlying ``pjmedia_sdp_session`` if the string
-changed. PJSUA-LIB applications get a ``pjmedia_sdp_session *`` and
+changed (if it cannot be parsed, PJSUA2 logs an error and keeps the
+original). An SDP longer than ``PJSUA2_MAX_SDP_BUF_LEN`` (1024 bytes)
+reaches the callback with an empty ``wholeSdp``. PJSUA-LIB applications get a ``pjmedia_sdp_session *`` and
 a pool argument and edit the parsed structure directly via
 ``pjmedia_sdp_*`` helpers.
 
@@ -500,35 +512,35 @@ Sample implementations
 
 Working modules in the source tree, ordered by complexity:
 
-- :sourcedir:`pjsip-apps/src/samples/sipecho.c` — minimal echo
+- :source:`pjsip-apps/src/samples/sipecho.c` — minimal echo
   responder; demonstrates the bare ``on_rx_request`` pattern at
   ``PJSIP_MOD_PRIORITY_APPLICATION``. The same file also defines a
   separate bidirectional message-logger module
   (``mod-msg-log``) at ``TRANSPORT_LAYER - 1`` hooking all four
   ``rx``/``tx`` callbacks — a clean example of the both-directions
   logger pattern.
-- :sourcedir:`pjsip-apps/src/samples/sipstateless.c` — minimal
+- :source:`pjsip-apps/src/samples/sipstateless.c` — minimal
   stateless responder; replies to every incoming request with a
   configurable status code (default ``501 Not Implemented``).
   ``on_rx_request`` only, at ``APPLICATION`` priority.
-- :sourcedir:`pjsip/src/pjsua-lib/pjsua_core.c` — PJSUA-LIB's own
+- :source:`pjsip/src/pjsua-lib/pjsua_core.c` — PJSUA-LIB's own
   built-in ``pjsua_msg_logger`` module (``mod-pjsua-log``). Same
   priority and shape as the ``sipecho.c`` logger; this is the
   module behind the ``Request msg INVITE/cseq/...`` traces every
   PJSUA-based application emits, and a useful real-world reference.
-- :sourcedir:`pjsip-apps/src/samples/stateless_proxy.c` — stateless
+- :source:`pjsip-apps/src/samples/stateless_proxy.c` — stateless
   proxy module at ``UA_PROXY_LAYER`` (``on_rx_request`` only,
   forwards via ``pjsip_endpt_send_request_stateless``).
-- :sourcedir:`pjsip-apps/src/samples/stateful_proxy.c` — stateful
+- :source:`pjsip-apps/src/samples/stateful_proxy.c` — stateful
   proxy module at ``UA_PROXY_LAYER`` with both
   ``on_rx_request`` and ``on_rx_response``, plus a separate
   transaction-state observer (``mod_tu``) at ``APPLICATION`` for
   forwarding via UAC transactions.
-- :sourcedir:`pjsip-apps/src/samples/proxy.h` — shared helpers used
+- :source:`pjsip-apps/src/samples/proxy.h` — shared helpers used
   by the two proxy samples, including the bidirectional
   ``mod_msg_logger`` module at ``TRANSPORT_LAYER - 1`` (same shape
   as ``sipecho.c``'s logger).
-- :sourcedir:`pjsip-apps/src/samples/invtester.c` — transaction-
+- :source:`pjsip-apps/src/samples/invtester.c` — transaction-
   state observer at ``APPLICATION`` priority using ``on_tsx_state``
   for INVITE flow tracking (no rx/tx hooks).
 - `mod_contact_tp_compat.c <../../_static/mod_contact_tp_compat.c>`__

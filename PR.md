@@ -212,7 +212,12 @@ submodule pins):
 - **Troubleshooting**, a section of its own: logging and diagnostics first, then audio
   and video problems (symptoms, then checks) and network problems (ICE negotiation
   failure, blocked networks). 38 pages moved, with descriptive titles.
-- **Not yet done:** reviewing the Guides pages one by one against the source.
+- **Reviewed one by one** against the source: the SIP pages. Their wording is kept
+  where it is correct and clear. The DNS SRV failover page now covers the failover on
+  timeouts and 503 of 2.18; the DTMF, server affinity, dialog event, redirection and
+  message size pages had wrong defaults, options or API names, and some snippets did
+  not compile.
+- **Not yet done:** reviewing the other Guides pages one by one.
 
 ### 7. Checks
 
@@ -303,6 +308,8 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   the `url` of `pjsip-apps/src/python/setup.py` and `setup-vc.py`.
 - pjproject's pull request template asks contributors to read a CONTRIBUTING document
   that does not exist.
+- pjsua's `--help` says `--server-affinity` is "TCP/TLS only in this version"; UDP is
+  supported since #4977.
 
 ## To do
 

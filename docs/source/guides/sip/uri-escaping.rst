@@ -25,13 +25,15 @@ The general rules about escaping and unescaping reserved characters in SIP messa
 
        pjsip_sip_uri sip_uri;
        char buf[PJSIP_MAX_URL_SIZE];
+       int len;
 
        pjsip_sip_uri_init(&sip_uri, PJ_FALSE);
        sip_uri.user = pj_str("good user");
        sip_uri.host = pj_str("example.com");
 
        len = pjsip_uri_print(PJSIP_URI_IN_FROMTO_HDR, 
-                             &sip_uri, buf, sizeof(buf));
-       buf[len] = '\0';
+                             &sip_uri, buf, sizeof(buf) - 1);
+       if (len > 0)
+           buf[len] = '\0';
 
        // buf now contains "sip:good%20user@example.com"

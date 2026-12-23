@@ -36,7 +36,7 @@ Enabling the package
 ------------------------
 
 Dialog event support is gated by a compile-time flag in
-``pjsip_config.h``/``config_site.h``:
+``pjsua.h``, which ``config_site.h`` can override:
 
 .. code-block:: c
 
@@ -98,6 +98,11 @@ state from the callback via :cpp:any:`pjsua_buddy_get_dlg_event_info()`:
                   buddy_id, pjsip_evsub_get_state_name(sub)));
    }
 
+Register the callbacks in the settings before :cpp:any:`pjsua_init()`,
+and add the buddy after :cpp:any:`pjsua_start()`:
+
+.. code-block:: c
+
    /* Registration */
    pjsua_config ua_cfg;
    pjsua_config_default(&ua_cfg);
@@ -113,9 +118,10 @@ state from the callback via :cpp:any:`pjsua_buddy_get_dlg_event_info()`:
    pjsua_buddy_id bid;
    pjsua_buddy_add(&bcfg, &bid);
 
-The library refreshes the subscription periodically. To force an
-immediate refresh (e.g. after the user presses a "refresh" button),
-call :cpp:any:`pjsua_buddy_update_dlg_event()`.
+The library refreshes the subscription periodically.
+:cpp:any:`pjsua_buddy_update_dlg_event()` starts the subscription again
+when it is not active (e.g. after the server terminated it); while the
+subscription is active, it does nothing.
 
 **Fields on ``pjsua_buddy_dlg_event_info``**
 
@@ -169,6 +175,10 @@ Subclass :cpp:any:`pj::Buddy`, override
        }
    };
 
+Then create the buddy:
+
+.. code-block:: c++
+
    // Setup
    pj::BuddyConfig bcfg;
    bcfg.uri                 = "sip:alice@example.com";
@@ -177,12 +187,16 @@ Subclass :cpp:any:`pj::Buddy`, override
    BlfBuddy *b = new BlfBuddy();
    b->create(*account, bcfg);
 
-To force an immediate refresh, call ``b->updateDlgEvent()``.
+Here ``account`` points to the account that subscribes.
+``b->updateDlgEvent()`` behaves as its PJSUA-LIB counterpart: it starts
+the subscription again when it is not active, and does nothing while it
+is.
 
 .. warning::
 
-   As of 2.17, PJSUA2 has **no** ``BuddyDlgEventInfo`` struct and no
-   ``Buddy::getDlgEventInfo()`` accessor — the callback fires but the
+   As of 2.18, PJSUA2 does not yet have a ``BuddyDlgEventInfo`` struct
+   or a ``Buddy::getDlgEventInfo()`` accessor; there has never been one.
+   The callback fires but the
    state must be read via the C API
    (:cpp:any:`pjsua_buddy_get_dlg_event_info()`) as shown. The
    presence side has the symmetric ``BuddyInfo`` + ``getInfo()``;
@@ -262,7 +276,11 @@ Known limitations
   dialog-event source would have to construct the XML itself and use
   raw :cpp:any:`pjsip_evsub_create_uas()` together with
   :cpp:any:`pjsip_evsub_notify()` or
-  :cpp:any:`pjsip_evsub_current_notify()`.
+  :cpp:any:`pjsip_evsub_current_notify()`. PJSIP-SIMPLE has functions
+  to build a dialog-info document (``dialog_info.h``), but the ones
+  that create the document and its ``<local>`` and ``<remote>``
+  elements have crashed since they were added in 2.15, and still do as
+  of 2.18, so build the XML another way.
 - **PJSUA2 info getter is missing.** See the warning under the PJSUA2
   section — use the C API in the meantime.
 - **Single-``<dialog>`` cap in the PJSUA-LIB struct.** The

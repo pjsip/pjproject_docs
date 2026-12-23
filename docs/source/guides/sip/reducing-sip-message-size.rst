@@ -20,10 +20,10 @@ This article provides several guidelines to reduce SIP message size.
    
    .. code-block:: c
         
-        extern pj_bool_t pjsip_use_compact_form;
-
         // enable compact form
-        pjsip_use_compact_form = PJ_TRUE;
+        pjsip_cfg()->endpt.use_compact_form = PJ_TRUE;
+
+   Or set :c:macro:`PJSIP_ENCODE_SHORT_HNAME` to 1 in :any:`config_site.h`.
         
 #. Suppress the inclusion of *Allow* header in outgoing requests, by setting
    :c:macro:`PJSIP_INCLUDE_ALLOW_HDR_IN_DLG` macro to 0 in :any:`config_site.h`.
@@ -48,8 +48,24 @@ This article provides several guidelines to reduce SIP message size.
 #. If DTMF via RFC2833/``telephone-event`` is not needed, it can
    be disabled by setting :c:macro:`PJMEDIA_RTP_PT_TELEPHONE_EVENTS` macro to 0 in
    :any:`config_site.h`. This will reduce SIP message size by approximately 53 bytes.
+#. If :doc:`real-time text </guides/media/real-time-text>` is not needed, do not
+   offer a text stream. Since 2.16 (:pr:`4344`), a call offers one by default
+   (:cpp:any:`pjsua_call_setting::txt_cnt` is 1). Set
+   :cpp:any:`pjsua_call_setting::txt_cnt` (``CallSetting::textCount`` in PJSUA2) to 0
+   in the settings of the calls the application makes and answers. Measured with
+   pjsua calling itself on 127.0.0.1, without ICE, this reduces the INVITE by 198 bytes
+   with the default redundancy level (:c:macro:`PJSUA_TXT_DEFAULT_REDUNDANCY_LEVEL`,
+   2), and by 150 bytes without redundancy; with ICE, the text stream's candidates add
+   more. pjsua offers no text stream unless given ``--text``.
+#. Offer only the codecs and media that are needed. Each codec adds an ``rtpmap``
+   line, and some an ``fmtp`` line: disable the codecs that are not used by setting
+   their priority to 0 with :cpp:any:`pjsua_codec_set_priority()`
+   (:cpp:any:`pj::Endpoint::codecSetPriority()` in PJSUA2). In a build with video, a
+   call offers a video stream by default (:cpp:any:`pjsua_call_setting::vid_cnt` is
+   1); set it to 0 for audio-only calls.
 #. Disable some unused network interfaces in the
    system to reduce the number of ICE candidates advertised in SDP. It's quite common
    to have some loopback network interfaces which probably are unused.
 #. In pjsua, you can use ``--use-compact-form`` option to reduce the message
-   size.
+   size. It enables the compact form, and suppresses the *Allow* header and the
+   ``rtpmap`` of static payload types (the first three items above).

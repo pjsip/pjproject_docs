@@ -350,21 +350,43 @@ In this order:
    say they have not been reviewed yet. Known already: `guides/sip/dns-srv-failover`
    still says failover is limited to TCP and TLS, which pjsip/pjproject#5293 changed
    (see "Goals").
-   Agreed 2026-12-23: each page is reviewed for structure, correctness and language
-   (plain English; the authors are not native speakers), in nine batches: 1. SIP,
-   2. Network 1 (NAT introduction, getting around NAT, ICE without SIP, trickle ICE,
-   manual ICE candidates, TURN over TCP/TLS), 3. Network 2 (IP address change, IPv6
-   and NAT64, QoS, UPnP), 4. Security, 5. Audio, 6. Video, 7. Media, Internals,
-   Third-party, 8. Performance, 9. Porting; then Troubleshooting and the CLI manual.
-   Build the preview after each page; `check` before each commit. Keep the complete
-   programs of `threads-init-shutdown` and `video-best-practices`. Benchmark pages
-   keep their data, with when and on what it was measured if known; only the text
-   around it is fixed. The Mbed TLS page was converted from a `mbedtls-guide.md` that
-   no longer exists: ask the maintainer before batch 4 whether the page is now the
-   master copy.
-   Progress: batch 1, `dns-srv-failover` done (rewritten: send-error failover since
-   0.8.0, timeout and 503 failover of 2.18, server affinity released in 2.18, the
-   external resolver destroys PJSIP's DNS resolver).
+   Agreed 2026-12-23: each page is reviewed for structure, correctness and language,
+   in nine batches: 1. SIP, 2. Network 1 (NAT introduction, getting around NAT, ICE
+   without SIP, trickle ICE, manual ICE candidates, TURN over TCP/TLS), 3. Network 2
+   (IP address change, IPv6 and NAT64, QoS, UPnP), 4. Security, 5. Audio, 6. Video,
+   7. Media, Internals, Third-party, 8. Performance, 9. Porting; then Troubleshooting
+   and the CLI manual. **Keep the original wording** wherever it is correct and clear:
+   many pages were written by an LLM with the feature and explain it well, and a
+   rewrite for compactness loses detail (maintainer, 2026-12-23). Change only what is
+   wrong (facts, defaults, versions, API names), code that does not compile, missing
+   or wrong symbol roles, a title that is not descriptive, a missing statement of the
+   API layer, and sentences that are actually unclear or ungrammatical. Ask before
+   restructuring a page. Say "as of 2.18" for what is still missing or broken, not "in
+   2.18". Where a page is about accounts or calls, say PJSUA-LIB (or PJSUA2), not
+   PJSIP. Build the preview after each page; `check` before staging; commit only when
+   the maintainer says so. Keep the complete programs of `threads-init-shutdown` and
+   `video-best-practices`. Benchmark pages keep their data, with when and on what it
+   was measured if known; only the text around it is fixed. The Mbed TLS page was
+   converted from a `mbedtls-guide.md` that no longer exists: ask the maintainer
+   before batch 4 whether the page is now the master copy.
+   Progress: batch 1 (SIP) reviewed 2026-12-23, staged. `dns-srv-failover` was
+   rewritten and committed (send-error failover since 0.8.0, timeout and 503 failover
+   of 2.18, server affinity released in 2.18, the external resolver destroys PJSIP's
+   DNS resolver). The other eight keep their wording, with these corrections:
+   `server-affinity` (the retry codes, what else clears the pin, no default port,
+   #4964 is an issue); `dtmf` (title; the send duration is 160 ms, the stream duration
+   applies only to a zero duration, PJSUA2 has `dialDtmf()`, RFC 4733 digits have no
+   duration in `onDtmfDigit()`, the fmtp is 0-16, stale line references removed);
+   `customizing-sip-messages` (the API layers, PJSUA-LIB where the account layer is
+   meant, snippets that compile, the 1024-byte SDP limit of PJSUA2, `:source:` for
+   files); `blf-dialog-event` (the update functions do nothing while subscribed, "as
+   of 2.18", the dialog-info builder crashes, blocks split to compile);
+   `sip-over-tcp` (smart quotes in code, declarations, #831 is an issue, versions);
+   `redirection` (pjsua's `--accept-redirect` values and commands); `uri-escaping`
+   (the snippet); `reducing-sip-message-size` (`pjsip_use_compact_form` no longer
+   exists; the text stream offered since 2.16, measured; codecs and video). Header
+   comment candidate, not changed (ask the maintainer): `PJSUA_HAS_DLG_EVENT_PKG`
+   says the dialog event package came in 2.16; it came in 2.15 (#3754).
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

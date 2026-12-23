@@ -1,5 +1,5 @@
-DTMF
-=========================================
+DTMF: Sending and Receiving Digits
+==========================================
 
 .. contents:: Table of Contents
     :depth: 2
@@ -79,9 +79,11 @@ digit string. It supersedes the legacy ``Call::dialDtmf()`` (the C
        // telephone-event rtpmap — fall back to SIP INFO here.
    }
 
-The default ``duration`` is ``PJSUA_CALL_SEND_DTMF_DURATION_DEFAULT``,
-in turn derived from ``PJMEDIA_DTMF_DURATION_MSEC`` (200 ms by default;
-see :pr:`3540`). Passing ``0`` selects the default.
+The default ``duration`` is ``PJSUA_CALL_SEND_DTMF_DURATION_DEFAULT``
+(160 ms). For RFC 4733, passing ``0`` selects the stream's duration:
+``PJMEDIA_DTMF_DURATION_MSEC`` (200 ms by default since 2.14; see
+:pr:`3540`), or the one set with
+:cpp:any:`pjmedia_stream_set_tx_dtmf_options`.
 
 When ``method`` is ``PJSUA_DTMF_METHOD_RFC2833``, ``sendDtmf`` enqueues
 the digits in the audio stream's DTMF send queue and returns immediately;
@@ -108,7 +110,8 @@ Send-queue management
 For RFC 4733, ``sendDtmf`` doesn't block: digits queue and play out at
 the configured cadence. To inspect backpressure (e.g. before queuing
 more digits from a dial-pad), PJSUA-LIB exposes
-:cpp:any:`pjsua_call_get_queued_dtmf_digits` (:pr:`4645`):
+:cpp:any:`pjsua_call_get_queued_dtmf_digits` (:pr:`4645`). Here
+``call_id`` is the call's ID (:cpp:any:`pj::Call::getId()` in PJSUA2):
 
 .. code-block:: c
 
@@ -149,9 +152,10 @@ the per-stream send parameters:
 
 Knobs:
 
-- **``duration_ms``** — single-event duration. Overrides the
-  ``CallSendDtmfParam::duration`` and ``PJMEDIA_DTMF_DURATION_MSEC``
-  defaults at the stream level.
+- **``duration_ms``** — single-event duration, used when the digits
+  are sent with a duration of ``0``. It replaces the
+  ``PJMEDIA_DTMF_DURATION_MSEC`` default of the stream; a non-zero
+  ``CallSendDtmfParam::duration`` still takes precedence.
 - **``pause_ms``** — gap inserted between consecutive events when the
   send queue has more than one digit.
 - **``pt``** — RTP payload type. Defaults to whatever the SDP
@@ -194,8 +198,9 @@ PJSUA2 exposes two virtual callbacks on :cpp:class:`pj::Call`:
 
 - :cpp:func:`pj::Call::onDtmfDigit` — fires for each digit; the
   :cpp:any:`pj::OnDtmfDigitParam` carries the method (RFC 4733 vs SIP
-  INFO), digit, and total duration in milliseconds (or
-  ``PJSUA_UNKNOWN_DTMF_DURATION``).
+  INFO) and digit. Its duration is the one in the INFO body for SIP
+  INFO; for RFC 4733 it is always ``PJSUA_UNKNOWN_DTMF_DURATION``,
+  since the callback is called when the digit starts.
 - :cpp:func:`pj::Call::onDtmfEvent` — fires for **every** RTP event
   packet (including update packets while a key is held), giving the
   application start / update / end semantics. Carries an extra
@@ -204,7 +209,7 @@ PJSUA2 exposes two virtual callbacks on :cpp:class:`pj::Call`:
 
 The most-specific implemented callback wins. ``onDtmfEvent`` —
 when implemented — fully suppresses ``onDtmfDigit``, regardless of
-method (verified at ``pjsua_aud.c:746-757``). Pick the callback that
+method. Pick the callback that
 matches what your dial-plan needs:
 
 - **Single shot per digit** — implement ``onDtmfDigit``. Easiest for
@@ -223,7 +228,7 @@ matches what your dial-plan needs:
            cout << "DTMF digit '" << (char)prm.digit << "'"
                 << " via " << (prm.method == PJSUA_DTMF_METHOD_RFC2833
                                ? "RFC 4733" : "SIP INFO")
-                << ", duration=" << prm.duration << " ms" << endl;
+                << endl;
        }
    };
 
@@ -248,8 +253,7 @@ For the event-based callback, distinguish phases by inspecting
    }
 
 For SIP INFO digits, ``onDtmfEvent`` fires once per digit with
-``PJMEDIA_STREAM_DTMF_IS_END`` set (verified at ``pjsua_call.c:6749-6770``)
-— SIP INFO has no incremental update mechanism.
+``PJMEDIA_STREAM_DTMF_IS_END`` set — SIP INFO has no incremental update mechanism.
 
 
 SDP / capability negotiation
@@ -263,9 +267,10 @@ offer looks like::
    a=rtpmap:0 PCMU/8000
    a=rtpmap:8 PCMA/8000
    a=rtpmap:120 telephone-event/8000
-   a=fmtp:120 0-15
+   a=fmtp:120 0-16
 
-The exact payload type negotiated may differ — many peers (Asterisk,
+``0-16`` includes event 16, flash; it is ``0-15`` when
+``PJMEDIA_HAS_DTMF_FLASH`` is 0. The exact payload type negotiated may differ — many peers (Asterisk,
 Cisco, FreeSWITCH defaults) use 101, and PJSIP picks whatever PT
 survives negotiation. When the remote answers with a matching rtpmap,
 RFC 4733 send is enabled. When the remote omits it, ``sendDtmf`` with
@@ -440,7 +445,7 @@ PJSUA-LIB equivalents
        :cpp:any:`pj::CallSendDtmfParam`
      - :cpp:any:`pjsua_call_send_dtmf` /
        :cpp:any:`pjsua_call_send_dtmf_param`
-   * - (no equivalent — PJSUA2 standardised on the param-struct form)
+   * - Legacy: :cpp:any:`pj::Call::dialDtmf()` (RFC 4733 only)
      - Legacy: :cpp:any:`pjsua_call_dial_dtmf` /
        :cpp:any:`pjsua_call_dial_dtmf2` (RFC 4733 only)
    * - :cpp:func:`pj::Call::onDtmfDigit` /
