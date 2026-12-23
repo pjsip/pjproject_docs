@@ -128,3 +128,5 @@ get-started/cmake/index                            get-started/build-systems/cma
 get-started/cmake/build_instructions               get-started/build-systems/cmake/build_instructions
 get-started/cmake/options                          get-started/build-systems/cmake/options
 get-started/cmake/using                            get-started/build-systems/cmake/using
+specific-guides/other/cli_cmd                      samples/pjsua-cli-manual
+specific-guides/index                              index

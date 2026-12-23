@@ -169,6 +169,9 @@ On the site, for each library from PJLIB to PJSUA2:
 - **Checked against the source:** the PJMEDIA codec, audio device and video device
   pages (what is built by default, the macros, `configure` and CMake options, and the
   backends that were missing: null devices, desktop WASAPI, VideoToolbox).
+- **pjsua:** its page, an orphan placeholder, is now "pjsua, the PJSUA-LIB Reference
+  Application", in the All Samples menu, with the CLI manual under it (moved from
+  "Specific Guides" to `samples/pjsua-cli-manual`, redirected).
 - **Samples:** every PJMEDIA sample, the TURN client and server, `embedded_ua.c`, the
   third-party media sample, the Rust binding and `ipjsystest` added.
 
@@ -193,7 +196,7 @@ submodule pins):
 
 ### 6. Guides and Troubleshooting
 
-- **Guides** replaces most of "Specific Guides": SIP, Network and NAT, Security, Audio,
+- **Guides** replaces "Specific Guides", which is removed: SIP, Network and NAT, Security, Audio,
   Video, Media, Third-party libraries, Performance and footprint, and Programming and
   internals, each with a section page and short menu titles. 56 pages moved, with
   descriptive, hyphenated file names (`guides/sip/dns-srv-failover`), all redirected;

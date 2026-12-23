@@ -112,13 +112,6 @@ PJSIP Project Online Documentation
 
 .. toctree::
    :maxdepth: 1
-   :name: specific_guides_toc
-   :caption: Specific Guides
-
-   specific-guides/index
-
-.. toctree::
-   :maxdepth: 1
    :name: api_ref_samples_toc
    :caption: API Reference & Samples
    

@@ -47,7 +47,7 @@ Build the project and run.
 
 You will see telnet instructions on the device's screen. Telnet to this address to 
 operate the application. 
-See :doc:`CLI Manual </specific-guides/other/cli_cmd>` for commands available.
+See :doc:`CLI Manual </samples/pjsua-cli-manual>` for commands available.
 
 .. note::
 

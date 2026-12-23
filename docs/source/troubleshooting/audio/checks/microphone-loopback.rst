@@ -21,7 +21,7 @@ by using **pjsua** and looping the microphone to the speaker in the conference b
           $ telnet 192.168.1.101 2323
 
       Wait until telnet session is established. Check 
-      :any:`/specific-guides/other/cli_cmd` for more info about pjsua CLI.
+      :any:`/samples/pjsua-cli-manual` for more info about pjsua CLI.
 
 #. loopback microphone to the speaker:
 

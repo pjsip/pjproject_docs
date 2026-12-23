@@ -105,8 +105,10 @@ Links to sections in the menu:
 - :any:`overview_toc`
 - :any:`building_toc`
 - :any:`developing_toc`
+- :any:`pjsua_lib_guide_toc`
 - :any:`pjsua2_toc`
-- :any:`specific_guides_toc`
+- :any:`pjsip_guide_toc`
+- :any:`guides_toc`
 
   - :any:`spec_guide_audio_toc`
   - :any:`build_int_guide_toc`
@@ -117,10 +119,10 @@ Links to sections in the menu:
   - :any:`security_guide_toc`
   - :any:`sip_guide_toc`
   - :any:`video_guide_toc`
-  - :any:`other_guide_toc`
 
-
+- :any:`troubleshooting_toc`
 - API Reference & Samples: :any:`api_ref_samples_toc`
+- :any:`contributing_toc`
 
 
 

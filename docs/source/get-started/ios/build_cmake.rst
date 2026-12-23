@@ -197,7 +197,7 @@ Running the sample application
 ---------------------------------
 Open ``ipjsua.xcodeproj`` using Xcode in :source:`pjsip-apps/src/pjsua/ios`, then build and run it.
 You will see telnet instructions on the device's screen. Telnet to this address to operate the
-application. See :doc:`CLI Manual </specific-guides/other/cli_cmd>` for commands available.
+application. See :doc:`CLI Manual </samples/pjsua-cli-manual>` for commands available.
 
 If you configured TLS with OpenSSL, or other libraries, add them to the project first.
 

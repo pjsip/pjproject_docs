@@ -170,7 +170,7 @@ You can telnet to the address shown on the device. At any point, you can type **
     localhost>  acc 
 
 
-For more information about the CLI commands, see :doc:`/specific-guides/other/cli_cmd`.
+For more information about the CLI commands, see :doc:`/samples/pjsua-cli-manual`.
 
 
 What's next
