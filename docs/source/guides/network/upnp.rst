@@ -24,7 +24,7 @@ mapping — but established locally rather than discovered.
 
 PJSIP can use UPnP to request port mappings for the SIP UDP transport
 and for the RTP/RTCP media sockets of each call. The implementation
-was added in :pr:`3184` and later moved into PJNATH (:pr:`3195`); it
+was added in 2.13 (:pr:`3184`) and moved into PJNATH in the same release (:pr:`3195`); it
 ships as the optional :doc:`PJNATH UPnP module </api/generated/pjnath/group/group__PJNATH__UPNP>`.
 
 When to use UPnP
@@ -81,7 +81,7 @@ CMake
 ~~~~~
 
 The relevant CMake option is :samp:`PJNATH_WITH_UPNP` (default
-``ON``). When the bundled :sourcedir:`cmake/FindUPNP.cmake` module
+``ON``). When the bundled :source:`cmake/FindUPNP.cmake` module
 fails to locate ``libupnp``, the option is force-set to ``OFF`` and
 ``PJNATH_HAS_UPNP`` is not defined. To force-disable even when
 libupnp is installed:
@@ -110,7 +110,9 @@ global setting.
 PJSUA2
 ~~~~~~
 
-Endpoint-level enable, then optional per-account opt-out:
+Endpoint-level enable, then optional per-account opt-out (``endpoint``
+is the :cpp:any:`pj::Endpoint`, and ``account`` an instance of the
+application's :cpp:any:`pj::Account` subclass):
 
 .. code-block:: c++
 
@@ -212,7 +214,7 @@ call and advertised in the SDP ``c=`` / ``a=rtcp`` lines.
 
 UPnP for media runs **only on the non-ICE path** — the call that
 maps the sockets lives in ``create_rtp_rtcp_sock``
-(:sourcedir:`pjsip/src/pjsua-lib/pjsua_media.c`), invoked
+(:source:`pjsip/src/pjsua-lib/pjsua_media.c`), invoked
 exclusively by ``create_udp_media_transport``. When ICE is enabled
 (``ice_cfg.enable_ice = PJ_TRUE``), PJSUA-LIB takes the
 ``create_ice_media_transport`` branch instead and the UPnP code is
@@ -230,7 +232,7 @@ Direct PJNATH API
 ~~~~~~~~~~~~~~~~~
 
 For standalone PJNATH applications (no PJSUA / PJSUA2), the four
-public functions in :sourcedir:`pjnath/include/pjnath/upnp.h` are:
+public functions in :source:`pjnath/include/pjnath/upnp.h` are:
 
 - :cpp:any:`pj_upnp_init` — start IGD discovery, takes a
   :cpp:any:`pj_upnp_init_param` (factory, optional interface name,
@@ -250,12 +252,12 @@ that composes with the others. In the current PJSUA-LIB
 implementation:
 
 - **vs STUN (SIP UDP transport).** STUN wins. The relevant code in
-  :sourcedir:`pjsip/src/pjsua-lib/pjsua_core.c` uses an
+  :source:`pjsip/src/pjsua-lib/pjsua_core.c` uses an
   ``if (stun) ... else if (upnp) ...`` chain when discovering the
   SIP UDP transport's public address. Setting both ``stun_srv`` and
   ``enable_upnp`` means UPnP is not consulted for SIP signalling.
 - **vs STUN (media, non-ICE).** Same pattern in
-  :sourcedir:`pjsip/src/pjsua-lib/pjsua_media.c` —
+  :source:`pjsip/src/pjsua-lib/pjsua_media.c` —
   ``create_rtp_rtcp_sock`` tries STUN first and falls through to
   UPnP only if STUN is not configured for the account.
 - **vs ICE (media).** UPnP and ICE are **mutually exclusive for
@@ -282,7 +284,7 @@ Limitations
 
 - **IPv4 only.** UPnP mapping is skipped on IPv6 transports unless
   NAT64 is enabled (see
-  :sourcedir:`pjsip/src/pjsua-lib/pjsua_media.c` — the check is
+  :source:`pjsip/src/pjsua-lib/pjsua_media.c` — the check is
   ``!use_ipv6 || use_nat64``). For dual-stack hosts the IPv6 side
   uses the bound local address directly; no UPnP request is sent.
 - **UDP transports only.** TCP and TLS SIP transports are not

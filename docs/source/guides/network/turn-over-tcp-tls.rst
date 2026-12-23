@@ -49,7 +49,8 @@ the data path* below.
 
 Client-server TCP and TLS support is long-standing in PJNATH
 (the TURN integration originally landed via ticket #485 and TURN
-TLS via :pr:`1017`). :pr:`2754` is a separate, later addition that
+TLS via :issue:`1017`, in 2.9). :pr:`2754`, in 2.12, is a separate,
+later addition that
 implements RFC 6062 *TCP allocations*, i.e. TCP between the TURN
 server and a peer — useful for application protocols that need a
 reliable byte stream end-to-end. SIP media does not use this.
@@ -74,11 +75,13 @@ decide which to use based on local probing. PJSIP itself does not do
 automatic UDP→TCP→TLS fallback; the application picks one.
 
 
-PJSUA2 — TURN over UDP or TCP
------------------------------
+PJSUA2 — TURN over UDP, TCP, or TLS
+------------------------------------
 
 Set :cpp:any:`pj::AccountNatConfig::turnConnType` to one of
-``PJ_TURN_TP_UDP`` or ``PJ_TURN_TP_TCP``:
+``PJ_TURN_TP_UDP``, ``PJ_TURN_TP_TCP`` or ``PJ_TURN_TP_TLS``. Here
+``account`` is an instance of the application's :cpp:any:`pj::Account`
+subclass:
 
 .. code-block:: c++
 
@@ -96,18 +99,26 @@ Set :cpp:any:`pj::AccountNatConfig::turnConnType` to one of
    } catch(Error& err) {
    }
 
+For TLS, the TLS settings are in
+:cpp:any:`pj::AccountNatConfig::turnTlsConfig` (a
+:cpp:any:`pj::TlsConfig`, since 2.18, :pr:`5278`). It starts with the
+TURN TLS defaults, so modify its fields in place rather than assigning
+a new :cpp:any:`pj::TlsConfig`, which has the SIP TLS defaults. The
+server certificate is verified only when ``verifyServer`` is set:
+
+.. code-block:: c++
+
+   acfg.natConfig.turnServer    = "turn.example.com:5349";
+   acfg.natConfig.turnConnType  = PJ_TURN_TP_TLS;
+   acfg.natConfig.turnTlsConfig.CaListFile   = "/etc/ssl/certs/turn-ca.pem";
+   acfg.natConfig.turnTlsConfig.verifyServer = true;
+
 .. warning::
 
-   The PJSUA2 ``AccountNatConfig`` does not currently surface the TURN
-   TLS settings struct (:cpp:any:`pj_turn_sock_tls_cfg`). The doxygen
-   on :cpp:any:`pj::AccountNatConfig::turnConnType` lists only
-   ``PJ_TURN_TP_UDP`` and ``PJ_TURN_TP_TCP``. Setting ``turnConnType``
-   to ``PJ_TURN_TP_TLS`` in PJSUA2 will attempt a TLS connection, but
-   with the TLS configuration left at its zero-initialised default
-   the verification behaviour is whatever the SSL backend defaults
-   to — typically no CA verification, which is insecure. To configure
-   TURN TLS properly — CA file, client cert, ciphers — drop down to
-   the PJSUA-LIB :cpp:any:`pjsua_turn_config` struct (next section).
+   Before 2.18, PJSUA2 had no TURN TLS settings, and the TURN server
+   certificate was not verified. Since 2.18 (:pr:`5278`) it is verified only when
+   ``verifyServer`` (``verify_server`` in PJSUA-LIB) is set; it is not
+   set by default.
 
 
 PJSUA-LIB — TURN over UDP, TCP, or TLS
@@ -136,6 +147,7 @@ TURN configuration including TLS:
 
     /* TLS-specific bits — only applicable when turn_conn_type is TLS */
     t->turn_tls_setting.ca_list_file = pj_str("/etc/ssl/certs/turn-ca.pem");
+    t->turn_tls_setting.verify_server = PJ_TRUE;   /* since 2.18, #5278 */
     t->turn_tls_setting.cert_file    = pj_str("/etc/pjsip/turn-client.pem");
     t->turn_tls_setting.privkey_file = pj_str("/etc/pjsip/turn-client.key");
 
@@ -149,8 +161,19 @@ exist on :cpp:any:`pjsua_media_config` directly (``enable_turn``,
 ``turn_tls_setting``).
 
 The :cpp:any:`pj_turn_sock_tls_cfg` struct in
-:sourcedir:`pjnath/include/pjnath/turn_sock.h` includes additional
+:source:`pjnath/include/pjnath/turn_sock.h` includes additional
 fields:
+
+- ``verify_server`` — since 2.18 (:pr:`5278`), close the connection
+  with ``PJNATH_ETURNTLSCERTVERIF`` when the server certificate is not
+  trusted or does not identify the TURN server name (:rfc:`9525`).
+  Default ``PJ_FALSE``: a verification failure is only logged. Some
+  backends, e.g. Mbed TLS with a CA configured, abort the handshake on
+  failure regardless.
+- ``cert_name_match_flags`` — since 2.18 (:pr:`5278`), how the server name is
+  matched: by default only the SubjectAltName DNS and IP entries;
+  ``PJ_SSL_CERT_NAME_MATCH_CN`` also accepts a certificate that
+  identifies the server by its Common Name only.
 
 - ``ca_buf`` / ``cert_buf`` / ``privkey_buf`` — for in-memory
   credentials instead of file paths (useful on platforms without a
@@ -175,6 +198,7 @@ The pjsua sample app exposes the full set:
               --turn-srv turn.example.com:5349 \
               --turn-tls \
               --turn-tls-ca-file /etc/ssl/certs/turn-ca.pem \
+              --turn-tls-verify-server \
               --turn-tls-cert-file /etc/pjsip/turn-client.pem \
               --turn-tls-privkey-file /etc/pjsip/turn-client.key \
               --turn-user user --turn-passwd secret
@@ -185,6 +209,8 @@ Relevant flags:
 - ``--turn-tcp`` — use TCP connection to TURN
 - ``--turn-tls`` — use TLS connection to TURN
 - ``--turn-tls-ca-file`` — CA bundle for server verification
+- ``--turn-tls-verify-server`` — verify the server certificate (since
+  2.18, :pr:`5278`; off by default)
 - ``--turn-tls-cert-file`` / ``--turn-tls-privkey-file`` /
   ``--turn-tls-privkey-pwd`` — client cert (when mutual TLS is
   required)
@@ -265,12 +291,13 @@ PJSUA-LIB equivalents
      - :cpp:any:`pjsua_turn_config::enable_turn`
    * - :cpp:any:`pj::AccountNatConfig::turnServer`
      - :cpp:any:`pjsua_turn_config::turn_server`
-   * - :cpp:any:`pj::AccountNatConfig::turnConnType` (UDP/TCP only)
+   * - :cpp:any:`pj::AccountNatConfig::turnConnType` (UDP/TCP/TLS)
      - :cpp:any:`pjsua_turn_config::turn_conn_type` (UDP/TCP/TLS)
    * - :cpp:any:`pj::AccountNatConfig::turnUserName` /
        ``turnPassword`` / ``turnPasswordType``
      - :cpp:any:`pjsua_turn_config::turn_auth_cred`
-   * - *(not exposed)*
+   * - :cpp:any:`pj::AccountNatConfig::turnTlsConfig` (since 2.18,
+       :pr:`5278`)
      - :cpp:any:`pjsua_turn_config::turn_tls_setting`
        (:cpp:any:`pj_turn_sock_tls_cfg`)
 

@@ -136,7 +136,7 @@ already inserted TCP entries into the resolved address list and acquiring
 the TCP transport fails, the stack simply moves on to the next entry —
 the original UDP address. That fallback is logged at level 5 as
 *"Unable to acquire ... transport ..., trying next address"*; in releases
-before 2.18, which added that message, it is silent, and the only symptom is an
+before 2.18, which added that message (:pr:`5076`), it is silent, and the only symptom is an
 oversized request going out over UDP and the transaction timing out.
 
 This TCP switching feature can be disabled as follows:

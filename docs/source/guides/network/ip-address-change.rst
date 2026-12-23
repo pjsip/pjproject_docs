@@ -74,8 +74,8 @@ runs the following in order. Parameters live on
    :cpp:any:`pj::IpChangeParam::shutdownTransport` is set).
    This is the key step for mobile responsiveness — sockets still
    alive on the old interface won't sit waiting for a remote FIN
-   while the OS retransmits over a dead path. Added in :pr:`3781`,
-   default ``true``. UDP is *not* covered here; UDP "transports"
+   while the OS retransmits over a dead path. Added in 2.15
+   (:pr:`3781`), default ``true``. UDP is *not* covered here; UDP "transports"
    are the listener itself, handled by the next step.
 
 2. **Restart the SIP transport listener** (if
@@ -113,7 +113,7 @@ On a mobile hand-off, the total time between "old IP gone" and
   the now-dead interface will queue / retransmit until the OS gives
   up — typically tens of seconds. Set
   :cpp:any:`pj::IpChangeParam::shutdownTransport` to ``true`` (the
-  default since :pr:`3781`) to force-close all TCP/TLS transports
+  default since 2.15, :pr:`3781`) to force-close all TCP/TLS transports
   immediately.
 
 - **Stale UDP listener bound to the old IP.** If you created the
@@ -129,14 +129,14 @@ On a mobile hand-off, the total time between "old IP gone" and
   to fire a REGISTER immediately — on the *old* transport, which is
   dead. Set
   :cpp:any:`pj::AccountRegConfig::disableRegOnModify` to ``true``
-  (added in :pr:`3910`) to suppress that, then let
+  (added in 2.15, :pr:`3910`) to suppress that, then let
   :cpp:func:`pj::Endpoint::handleIpChange` drive the re-REGISTER on
   the new transport.
 
 For active calls, prefer **UPDATE** over re-INVITE when the peer
 supports it: set
 :cpp:any:`pj::AccountIpChangeConfig::reinvUseUpdate` to ``true``
-(added in :pr:`3146`). Both methods carry a new SDP offer / answer
+(added in 2.13, :pr:`3146`). Both methods carry a new SDP offer / answer
 with the post-change addresses; the win of UPDATE (:rfc:`3311`) is
 that it's a generally lighter exchange than re-INVITE. PJSUA-LIB
 falls back to re-INVITE if the peer didn't advertise UPDATE in
@@ -154,17 +154,19 @@ falls back to re-INVITE if the peer didn't advertise UPDATE in
    - :c:macro:`PJSIP_TLS_TRANSPORT_DONT_CREATE_LISTENER`
 
    With listeners disabled, outbound TCP/TLS still works and the
-   listener-restart step on IP change is a graceful no-op (per
-   :pr:`3873`). See the macro doxygen for the additional
+   listener-restart step on IP change is a graceful no-op (since
+   2.15, :pr:`3873`). See the macro doxygen for the additional
    :cpp:any:`pjsua_acc_config::contact_use_src_port` /
    :cpp:any:`pj::AccountNatConfig::contactUseSrcPort` setting they
    require. To remove TLS code entirely for footprint, set
-   :c:macro:`PJSIP_HAS_TLS_TRANSPORT` to ``0`` (TCP cannot be
-   disabled at build time).
+   :c:macro:`PJSIP_HAS_TLS_TRANSPORT` to ``0``; setting
+   :c:macro:`PJ_HAS_TCP` to ``0`` removes TCP, and with it TLS.
 
 A reasonable mobile-tuned configuration in PJSUA2 (set the
 per-account knobs on the :cpp:any:`pj::AccountConfig` you pass to
-:cpp:func:`pj::Account::create` or :cpp:func:`pj::Account::modify`):
+:cpp:func:`pj::Account::create` or :cpp:func:`pj::Account::modify`;
+``account`` is an instance of the application's :cpp:any:`pj::Account`
+subclass):
 
 .. code-block:: c++
 
@@ -180,7 +182,8 @@ per-account knobs on the :cpp:any:`pj::AccountConfig` you pass to
                                     // shutdownTransport=true
     Endpoint::instance().handleIpChange(param);
 
-PJSUA-LIB equivalent:
+PJSUA-LIB equivalent, with ``acc_cfg`` the configuration of the
+account ``acc_id``:
 
 .. code-block:: c
 
@@ -195,6 +198,7 @@ PJSUA-LIB equivalent:
     acc_cfg.ip_change_cfg.shutdown_tp      = PJ_TRUE;
     acc_cfg.ip_change_cfg.reinv_use_update = PJ_TRUE;  /* prefer UPDATE */
     acc_cfg.disable_reg_on_modify          = PJ_TRUE;  /* if you call modify() */
+    pjsua_acc_modify(acc_id, &acc_cfg);
 
     pjsua_handle_ip_change(&ip_change_param);
 
@@ -226,7 +230,10 @@ changes immediately. Set ``bound_addr`` only when you have a real
 need to pin to a specific interface.
 
 If you do need to pin, the field lives in two places — SIP transport
-and per-account media (RTP/RTCP):
+and per-account media (RTP/RTCP). In these examples,
+``old_sip_tp_id`` is the ID of the SIP transport to replace, and
+``acc_cfg`` the configuration of the account (``account`` in PJSUA2,
+``acc_id`` in PJSUA-LIB):
 
 .. code-block:: c++
 
@@ -332,7 +339,8 @@ must handle:
      with :cpp:any:`PJSUA_CALL_REINIT_MEDIA`.
 
 - **IP change before a call is confirmed.** For *outgoing* calls
-  the call is disconnected and reported via
+  the call is disconnected (PJSUA-LIB hangs it up with 410 Gone) and
+  reported via
   :cpp:func:`pj::Call::onCallState` (PJSUA-LIB:
   :cpp:any:`pjsua_callback::on_call_state`). For *incoming* calls
   the dialog stays active; hang up manually if the new IP makes
@@ -376,20 +384,27 @@ PJSUA-LIB:
 
 .. code-block:: c
 
-    static void ip_change_to_ip6()
+    static void ip_change_to_ip6(pjsua_acc_id acc_id, pj_pool_t *pool)
     {
-        ...
+        pjsua_transport_config tp_cfg;
+        pjsua_transport_id transport_id;
+        pjsua_acc_config acc_cfg;
+        pjsua_ip_change_param param;
+        pj_status_t status;
+
         // Create new IPv6 transport, if it's not yet available. e.g: TLS6
+        pjsua_transport_config_default(&tp_cfg);
         status = pjsua_transport_create(PJSIP_TRANSPORT_TLS6,
                                         &tp_cfg, &transport_id);
-        ...
+        if (status != PJ_SUCCESS)
+            return;
 
         // For PJSIP earlier than 2.14
         // Bind account to IPv6 transport
         // pjsua_acc_set_transport(acc_id, transport_id);
 
         // Modify account configuration
-        pjsua_acc_get_config(acc_id, app_config.pool, &acc_cfg);
+        pjsua_acc_get_config(acc_id, pool, &acc_cfg);
 
         // ******************************************************
         // ** For PJSIP 2.14 and above:
@@ -406,7 +421,6 @@ PJSUA-LIB:
         acc_cfg.disable_reg_on_modify = PJ_TRUE;
         pjsua_acc_modify(acc_id, &acc_cfg);
 
-        ...
         // Handle ip change
         pjsua_ip_change_param_default(&param);
         pjsua_handle_ip_change(&param);
@@ -432,6 +446,8 @@ Progress callback
 underlying :cpp:any:`pjsua_callback::on_ip_change_progress`
 (PJSUA-LIB) fire for each stage of the operation:
 
+- :cpp:any:`PJSUA_IP_CHANGE_OP_SHUTDOWN_TP` — shutdown of all
+  TCP/TLS transports
 - :cpp:any:`PJSUA_IP_CHANGE_OP_RESTART_LIS` — listener restart
 - :cpp:any:`PJSUA_IP_CHANGE_OP_ACC_SHUTDOWN_TP` — per-account
   transport shutdown

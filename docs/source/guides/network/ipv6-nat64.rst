@@ -23,7 +23,7 @@ via ``config_site.h`` (see below).
 
 IPv6 Support in pjlib
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The work for adding IPv6 support in pjlib is documented by ticket :pr:`415`.
+The work for adding IPv6 support in pjlib is documented by ticket :issue:`415` (0.9.0).
 
 pjlib supports IPv6; enable it in ``pj/config_site.h``:
 
@@ -66,13 +66,13 @@ pjlib supports IPv6; enable it in ``pj/config_site.h``:
 
 IPv6 Support in pjsip
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The work for adding IPv6 support in pjsip is documented by ticket :pr:`421`.
+The work for adding IPv6 support in pjsip is documented by ticket :issue:`421` (0.9.0).
 
 
 **IPv6 SIP Transport**:
 
 - The SIP UDP transport supports IPv6 sockets via :cpp:any:`pjsip_udp_transport_start6()` and :cpp:any:`pjsip_udp_transport_attach2()`. To serve both IPv4 and IPv6 UDP, create two separate UDP transport instances, one per address family.
-- The SIP TCP and TLS transports also support IPv6 sockets (ticket :pr:`1585`).
+- The SIP TCP and TLS transports also support IPv6 sockets (ticket :issue:`1585`, 2.1).
 
 
 **IPv6 Address Representation**:
@@ -83,14 +83,14 @@ The work for adding IPv6 support in pjsip is documented by ticket :pr:`421`.
 
 IPv6 Support in pjlib-util (DNS SRV and AAAA resolution)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The work for adding IPv6 support in pjlib-util is documented by ticket :pr:`419` and continued in ticket :pr:`1927`.
+The work for adding IPv6 support in pjlib-util is documented by ticket :issue:`419` (0.9.0) and continued in ticket :issue:`1927` (2.5.5).
 
 DNS AAAA resolution will be performed for each DNS SRV record when flag :cpp:any:`PJ_DNS_SRV_RESOLVE_AAAA` or  :cpp:any:`PJ_DNS_SRV_RESOLVE_AAAA_ONLY` is set in ``option`` param when invoking :cpp:any:`pj_dns_srv_resolve()`. Also flag :cpp:any:`PJ_DNS_SRV_FALLBACK_AAAA` will allow resolver to fallback to DNS AAAA resolution when the SRV resolution fails.
 
 
 IPv6 Support in pjmedia (SDP, media transport)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The work for adding IPv6 support in pjmedia is documented by ticket :issue:`420`.
+The work for adding IPv6 support in pjmedia is documented by ticket :issue:`420` (0.9.0).
 
 The SDP representation and the UDP media transport both support IPv6
 addresses. The following pjmedia fields carry addresses as a
@@ -104,7 +104,7 @@ addresses. The following pjmedia fields carry addresses as a
 
 IPv6 Support in pjnath (ICE)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The work for adding IPv6 support in pjnath is documented by ticket :issue:`422`.
+The work for adding IPv6 support in pjnath is documented by ticket :issue:`422` (2.5.5).
 
 STUN, TURN, and ICE stream transports all support IPv6. An ICE stream
 transport may carry multiple STUN and TURN transports, each of which
@@ -259,28 +259,30 @@ Here is sample code for IPv6 SIP transport initializations.
     pjsua_transport_config_default(&tp_cfg); 
     tp_cfg.port = 5060;
 
+    pj_status_t status;
+
     /* TCP */ 
     tp_type = PJSIP_TRANSPORT_TCP6; 
     status = pjsua_transport_create(tp_type, &tp_cfg, &tp_id); 
     if (status != PJ_SUCCESS)
-        ...
+        return status;
 
     /* UDP */ 
     tp_type = PJSIP_TRANSPORT_UDP6; 
     status = pjsua_transport_create(tp_type, &tp_cfg, &tp_id); 
     if (status != PJ_SUCCESS)
-        ...
+        return status;
 
     /* TLS */ 
     tp_type = PJSIP_TRANSPORT_TLS6; 
     tp_cfg.port = 5061;
     tp_cfg.tls_setting.ca_list_file = pj_str("<path to CA file>");
-    tp_cfg.tls_setting.cert_file = ...; 
-    tp_cfg.tls_setting.privkey_file = ...;
-    tp_cfg.tls_setting.password = ... 
+    tp_cfg.tls_setting.cert_file = pj_str("<path to certificate file>");
+    tp_cfg.tls_setting.privkey_file = pj_str("<path to private key file>");
+    tp_cfg.tls_setting.password = pj_str("<private key password>");
     status = pjsua_transport_create(tp_type, &tp_cfg, &tp_id); 
     if (status != PJ_SUCCESS)
-        ...
+        return status;
 
 
 **SIP Account (PJSIP 2.14+)**
@@ -312,7 +314,8 @@ is required in the dual-stack case:
 
     status = pjsua_acc_add(&acc_cfg, PJ_TRUE, NULL);
 
-The equivalent PJSUA2 setup:
+The equivalent PJSUA2 setup, with ``MyAccount`` the application's
+:cpp:any:`pj::Account` subclass:
 
 .. code-block:: c++
 
@@ -341,7 +344,9 @@ via :cpp:any:`pjsua_acc_config::transport_id` (or
     pjsua_acc_config_default(&acc_cfg);
     /* ... id, reg_uri, cred_info as above ... */
 
-    /* Bind the account to the IPv6 transport created earlier. */
+    /* Bind the account to the IPv6 transport created earlier, whose
+     * ID the application kept in udp6_tp_id.
+     */
     acc_cfg.transport_id   = udp6_tp_id;  /* or tcp6_tp_id / tls6_tp_id */
 
     /* Enable IPv6 for media. */
@@ -451,20 +456,23 @@ Therefore, to support IPv6-IPv4 interoperability in NAT64 environment:
    c. Configure the account as IPv6-only for both signalling and media,
       and enable NAT64.
 
-   PJSIP 2.14+ (PJSUA-LIB):
+   PJSIP 2.14+ (PJSUA-LIB), in the settings before :cpp:any:`pjsua_init()`
+   (``cfg``), and with ``tp_cfg`` and ``acc_cfg`` the transport and
+   account configurations:
 
    .. code-block:: c
 
-        cfg->stun_try_ipv6 = PJ_TRUE;
+        cfg.stun_try_ipv6 = PJ_TRUE;
 
-        tp_type = PJSIP_TRANSPORT_UDP6;
-        status = pjsua_transport_create(tp_type, &tp_cfg, &udp6_tp_id);
+        status = pjsua_transport_create(PJSIP_TRANSPORT_UDP6, &tp_cfg,
+                                        &udp6_tp_id);
 
         acc_cfg.ipv6_sip_use   = PJSUA_IPV6_ENABLED_USE_IPV6_ONLY;
         acc_cfg.ipv6_media_use = PJSUA_IPV6_ENABLED_USE_IPV6_ONLY;
         acc_cfg.nat64_opt      = PJSUA_NAT64_ENABLED;
 
-   PJSIP 2.14+ (PJSUA2):
+   PJSIP 2.14+ (PJSUA2), with ``ep_cfg`` the :cpp:any:`pj::EpConfig` and
+   ``acc_cfg`` the :cpp:any:`pj::AccountConfig`:
 
    .. code-block:: c++
 
@@ -486,10 +494,10 @@ References
 * Improve IP address change IPv4 ↔ IPv6 (PJSIP 2.15): :pr:`3910`
 * Update IP version choosing logic in media transport for SDP offer
   (PJSIP 2.15): :pr:`4067`
-* Enable IPv6 in ICE transport/TURN in PJSUA: :pr:`1971`
-* NAT64 support for IPv4 interoperability: :pr:`2032`
+* Enable IPv6 in ICE transport/TURN in PJSUA (PJSIP 2.6): :issue:`1971`
+* NAT64 support for IPv4 interoperability (PJSIP 2.7): :issue:`2032`
 * IPv6 support in PJNATH: :issue:`422`
-* Address resolution: :pr:`1926`
-* DNS SRV resolution: :pr:`1927`
+* Address resolution (PJSIP 2.5.5): :issue:`1926`
+* DNS SRV resolution (PJSIP 2.5.5): :issue:`1927`
 
 

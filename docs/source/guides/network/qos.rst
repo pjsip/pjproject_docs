@@ -27,7 +27,7 @@ At the Network Interface layer for IEEE 802.11 wireless, the Wi-Fi Alliance cert
 Layer 3: DSCP
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-At the Internet layer, you can use Differentiated Services/Diffserv and set the value of the Differentiated Services Code Point (DSCP) in the IP header. As defined in RFC 2472, the DSCP value is the high-order 6 bits of the IP version 4 (IPv4) TOS field and the IP version 6 (IPv6) Traffic Class field.
+At the Internet layer, you can use Differentiated Services/Diffserv and set the value of the Differentiated Services Code Point (DSCP) in the IP header. As defined in :rfc:`2474`, the DSCP value is the high-order 6 bits of the IP version 4 (IPv4) TOS field and the IP version 6 (IPv6) Traffic Class field.
 
 Layer 3: Other
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,19 +54,19 @@ The following table summarizes the availability/accessability of various QoS set
      - iPhone
      - Android
    * - High level API
-     - No
+     - Yes [2]
      - Yes
      - Yes
      - Yes
      - Yes
      - Yes [1]
    * - API backend
-     - qos_dummy.c
-     - qos_wm.c
-     - qos_bsd.c
-     - qos_bsd.c
-     - qos_bsd.c
-     - qos_bsd.c
+     - sock_qos_bsd.c [2]
+     - sock_qos_wm.c
+     - sock_qos_bsd.c
+     - sock_qos_darwin.c
+     - sock_qos_darwin.c
+     - sock_qos_bsd.c
    * - DSCP is supported
      - No
      - Yes
@@ -113,13 +113,14 @@ The following table summarizes the availability/accessability of various QoS set
 
 Notes:
  1) Via PJSUA2 API :cpp:any:`pj::TransportConfig::qosType` and :cpp:any:`pj::TransportConfig::qosParams` fields.
- 2) On win32, sock_qos_dummy.c is used by default. Set ``PJ_QOS_IMPLEMENTATION`` (in :source:`pjlib/include/pj/config.h`) to :c:macro:`PJ_QOS_BSD` to enable the use of sock_qos_bsd.c.
+ 2) On Windows, ``PJ_QOS_IMPLEMENTATION`` (in :source:`pjlib/include/pj/config.h`) is not set, so sock_qos_bsd.c is used: it sets DSCP with ``setsockopt(IP_TOS)``, which Windows ignores (see below). Set it to :c:macro:`PJ_QOS_DUMMY` to use sock_qos_dummy.c instead, which sets nothing.
  3) In our test, setting SO_PRIORITY showed no error, but wireshark traffic revealed that it's not set.
 
 Linux
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-DSCP is available via IP TOS option. 
+DSCP is available via IP TOS option (``IPV6_TCLASS`` for IPv6, since 2.6,
+:issue:`1963`). 
 
 Ethernet 802.1p tagging is done by setting ``setsockopt(SO_PRIORITY)`` option of the socket, then with the ``set_egress_map option`` of the ``vconfig utility`` to convert this to set vlan-qos field of the packet. 
 
@@ -128,7 +129,9 @@ WMM is not known to be available.
 MacOS X
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-DSCP is available via IP TOS option. 
+Since 2.6 (:issue:`1964`), macOS and iOS use sock_qos_darwin.c, which sets the
+traffic type with the ``SO_NET_SERVICE_TYPE`` socket option where available, and
+DSCP via the IP TOS option (``IPV6_TCLASS`` for IPv6) otherwise. 
 
 Windows and Windows Mobile
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -176,7 +179,7 @@ Both DSCP and WMM is supported via ``RSocket::SetOpt()`` with will set both Laye
 Objective
 ---------------------------
 
-The objective of this ticket is to add new API to PJLIB socket API to enable manipulation of the QoS parameters above in a uniform and portable manner.
+The PJLIB QoS API lets applications manipulate the QoS parameters above in a uniform and portable manner.
 
 
 
@@ -201,11 +204,11 @@ Based on the above, PJLIB classifies traffic types in :cpp:any:`pj_qos_type`. Th
      - :cpp:any:`PJ_QOS_WMM_PRIO_BULK`
      - 2
    * - :cpp:any:`PJ_QOS_TYPE_VIDEO`
-     - 0x28
+     - 0x20
      - :cpp:any:`PJ_QOS_WMM_PRIO_VIDEO`
      - 5
    * - :cpp:any:`PJ_QOS_TYPE_VOICE`
-     - 0x30
+     - 0x2E
      - :cpp:any:`PJ_QOS_WMM_PRIO_VOICE`
      - 6
    * - :cpp:any:`PJ_QOS_TYPE_CONTROL`
@@ -253,16 +256,16 @@ The Layer 2 and 3 QoS parameters are stored in :cpp:any:`pj_qos_params` structur
     typedef enum pj_qos_flag
     {
         PJ_QOS_PARAM_HAS_DSCP = 1,
-        PJ_QOS_PARAM_HAS_802_1_P = 2,
+        PJ_QOS_PARAM_HAS_SO_PRIO = 2,
         PJ_QOS_PARAM_HAS_WMM = 4
     } pj_qos_flag;
 
     typedef enum pj_qos_wmm_prio
     {
-        PJ_QOS_WMM_TYPE_BULK_EFFORT_PRIO,
-        PJ_QOS_WMM_TYPE_BULK_PRIO,
-        PJ_QOS_WMM_TYPE_VIDEO_PRIO,
-        PJ_QOS_WMM_TYPE_VOICE_PRIO
+        PJ_QOS_WMM_PRIO_BULK_EFFORT,
+        PJ_QOS_WMM_PRIO_BULK,
+        PJ_QOS_WMM_PRIO_VIDEO,
+        PJ_QOS_WMM_PRIO_VOICE
     } pj_qos_wmm_prio;
 
     typedef struct pj_qos_params
@@ -301,7 +304,9 @@ The :cpp:any:`pj_sock_get_qos_params()` and :cpp:any:`pj_sock_set_qos_params()` 
 Limitations
 ---------------------------
 
-Win32 currently is not be implemented.
+On Windows, the QoS2/qWAVE API is not supported, and the default backend's
+``setsockopt(IP_TOS)`` is ignored by Windows; use Policy-based QoS instead (see
+above).
 
 
 Using QoS in PJSIP Applications
@@ -332,14 +337,14 @@ To set QoS of RTP/RTCP traffic to **Voice** type (this will activate the appropr
 
   pjsua_acc_config_default(&acc_cfg);
   // Set account settings
-  ...
+  // ...
   // Set media transport settings (listening start port etc) according to app settings
-  ...
+  // ...
   // Set media transport traffic type to Voice
   acc_cfg.rtp_cfg.qos_type = PJ_QOS_TYPE_VOICE;
 
   // Create account with this config
-  pjsua_acc_add(&acc_cfg, ...);
+  pjsua_acc_add(&acc_cfg, PJ_TRUE, NULL);
 
 
 To tag SIP transport traffic with a specific DSCP value (in this case, DSCP CS3 or value 24). Note that not all platforms allow this, see the table above:
@@ -350,13 +355,13 @@ To tag SIP transport traffic with a specific DSCP value (in this case, DSCP CS3 
 
   pjsua_transport_config_default(&sip_tcfg);
   // Set listening port etc according to app settings
-  ...
+  // ...
   // Set QoS to DSCP CS3 (DSCP value 24)
   sip_tcfg.qos_params.flags = PJ_QOS_PARAM_HAS_DSCP;
   sip_tcfg.qos_params.dscp_val = 24;
 
   // Create SIP transport with this config
-  pjsua_transport_create(..., &sip_tcfg, ...);
+  pjsua_transport_create(PJSIP_TRANSPORT_UDP, &sip_tcfg, NULL);
 
 
 

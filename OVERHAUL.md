@@ -88,7 +88,7 @@ after the maintainer confirms. For each library:
     library, and the comment fixes found while writing the guides. Add each comment
     fix there, and a summary of it under item 5 of the root `PR.md` if it changes
     what that says.
-- The pin points to that branch (pjproject `456c798d5`, moved with each comment fix), so
+- The pin points to that branch (pjproject `c19f54f12`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -362,7 +362,8 @@ In this order:
    or wrong symbol roles, a title that is not descriptive, a missing statement of the
    API layer, and sentences that are actually unclear or ungrammatical. Ask before
    restructuring a page. Say "as of 2.18" for what is still missing or broken, not "in
-   2.18". Where a page is about accounts or calls, say PJSUA-LIB (or PJSUA2), not
+   2.18". Give the pull request (or issue) with every release named for a feature or
+   change, e.g. "since 2.18 (:pr:`5278`)" (maintainer, 2026-12-23). Where a page is about accounts or calls, say PJSUA-LIB (or PJSUA2), not
    PJSIP. Build the preview after each page; `check` before staging; commit only when
    the maintainer says so. Keep the complete programs of `threads-init-shutdown` and
    `video-best-practices`. Benchmark pages keep their data, with when and on what it
@@ -385,8 +386,28 @@ In this order:
    `redirection` (pjsua's `--accept-redirect` values and commands); `uri-escaping`
    (the snippet); `reducing-sip-message-size` (`pjsip_use_compact_form` no longer
    exists; the text stream offered since 2.16, measured; codecs and video). Header
-   comment candidate, not changed (ask the maintainer): `PJSUA_HAS_DLG_EVENT_PKG`
-   says the dialog event package came in 2.16; it came in 2.15 (#3754).
+   comment fixed (maintainer, 2026-12-23), on the pjproject branch: `PJSUA_HAS_DLG_EVENT_PKG`
+   said the dialog event package came in 2.16; it came in 2.15 (#3754).
+   Batch 2 (Network 1) reviewed 2026-12-23, staged: `getting-around-nat` (RTP ports
+   are allocated per account as calls are made, not by `max-calls`; `port_range`;
+   the API layer); `nat-traversal-introduction` (typos; UPnP since 2.13, #3195);
+   `ice-without-sip` (garbled sentence, Symbian, the 2009 notes now "as of 2.18",
+   mapped address changes reported since 2.5 with `PJ_ICE_STRANS_OP_ADDR_CHANGE`);
+   `trickle-ice` (the 18x retransmission schedule, `:source:` for files, 2.11);
+   `manual-ice-host-candidates` (the host limit is PJNATH's 64, all candidates of a
+   component are limited to `PJ_ICE_ST_MAX_CAND`, 8; manual hosts rank above the
+   auto-detected one and are added once per local address); `turn-over-tcp-tls`
+   (PJSUA2 has `turnTlsConfig` and the server certificate is verified with
+   `verify_server` since 2.18, #5278; #1017 is an issue, 2.9). The datasheet gets
+   TURN TLS certificate verification.
+   Batch 3 (Network 2) reviewed 2026-12-23, staged: `ip-address-change` (TCP can be
+   disabled with `PJ_HAS_TCP`; `PJSUA_IP_CHANGE_OP_SHUTDOWN_TP`; releases; unconfirmed
+   outgoing calls hung up with 410; snippets that compile); `ipv6-nat64` (eight trac
+   tickets cited as pull requests, now issues with their releases; snippets that
+   compile); `qos` (RFC 2474, not 2472; macOS and iOS use `sock_qos_darwin.c` since
+   2.6; Windows uses the BSD backend by default, not the dummy one; the real enum
+   names; the video and voice DSCP values are 0x20 and 0x2E); `upnp` (releases,
+   `:source:` for files).
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

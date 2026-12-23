@@ -44,7 +44,7 @@ The following are some terms used throughout this article:
 Fitting ICE in the application
 ------------------------------
 
-To use ICE, the application would need to replace it's send/receive socket(s) with :cpp:any:`pj_ice_strans` object (will be called *ice_strans* for short). Once the ICE session in *ice_strans* is up and running, application uses :cpp:any:`pj_ice_strans_sendto()` to send data, and registers :cpp:any:`pj_ice_strans_cb::on_rx_data` to receive incoming data.
+To use ICE, the application would need to replace its send/receive socket(s) with :cpp:any:`pj_ice_strans` object (will be called *ice_strans* for short). Once the ICE session in *ice_strans* is up and running, application uses :cpp:any:`pj_ice_strans_sendto()` to send data, and registers :cpp:any:`pj_ice_strans_cb::on_rx_data` to receive incoming data.
 
 For SIP/SDP usage, one *ice_strans* is good for one media stream, and one media stream may contain more than one media transports, or called component in ICE terms (e.g. one RTP and one RTCP). Each component typically will be provided with more than one candidates, e.g. local candidates, STUN candidate, and TURN candidate. It will be then ICE's job to work out which candidate pair to use for the session.
 
@@ -69,7 +69,7 @@ Several PJLIB objects need to be prepared by applications:
 
 One object of each typically is enough, although application may create more to fine tune the performance (by limiting the number of objects that each manages) or for other reasons.
 
-Once these objects are created, there need to be something that polls the timer heap and the ioqueue (except on Symbian where polling is not used). Typically application would create at least one thread to do this polling.
+Once these objects are created, there need to be something that polls the timer heap and the ioqueue. Typically application would create at least one thread to do this polling.
 
 These are pretty *basic* tasks that are required for all PJLIB network based applications, so please see the samples for some code snippets.
 
@@ -103,7 +103,7 @@ To create the *ice_strans*:
 
 * initialize the :cpp:any:`pj_ice_strans_cfg`, calling :cpp:any:`pj_ice_strans_cfg_default()` beforehand. Among other things, this structure contains settings required to enable and use STUN and TURN, as well as instances of the memory pool  factory, timer heap and ioqueue (mentioned earlier) in the *stun_cfg* field.
 * call :cpp:any:`pj_ice_strans_create()`
-* wait for the :cpp:any:`pj_ice_strans_cb::on_ice_complete` callback to be called with *op* argument of :cpp:any:`PJ_ICE_STRANS_OP_INIT`, to indicate the status of the candidate gathering process (e.g. the result of STUN binding request and TURN allocation operations). The status of this candidate gathering process will be indicated in the *status* argument of the callback, with *PJ_SUCCESS* indicates succesful operation.
+* wait for the :cpp:any:`pj_ice_strans_cb::on_ice_complete` callback to be called with *op* argument of :cpp:any:`PJ_ICE_STRANS_OP_INIT`, to indicate the status of the candidate gathering process (e.g. the result of STUN binding request and TURN allocation operations). The status of this candidate gathering process will be indicated in the *status* argument of the callback, with *PJ_SUCCESS* indicates successful operation.
 
 Once *ice_strans* is created, it can be used to create ICE sessions. One ICE session represents one multimedia session between endpoints (i.e. one call session). After one session completes, the same *ice_strans* can be used to facilitate further sessions. Only one session may be active in one *ice_strans* at the same time.
 
@@ -125,7 +125,7 @@ Create the session by calling :cpp:any:`pj_ice_strans_init_ice()`, specifying th
 Exchanging ICE information with remote endpoint
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Before ICE negotiation can start, each ICE endpoint would need to know the ICE information of the other endpoint. On SIP/SDP usage, this will happen when the application exchanges SDP's between each other. For non-SIP usage, this will be up to exchange this information (as well as how to encode it).
+Before ICE negotiation can start, each ICE endpoint would need to know the ICE information of the other endpoint. On SIP/SDP usage, this will happen when the application exchanges SDP's between each other. For non-SIP usage, it will be up to the application to exchange this information (as well as how to encode it).
 
 The following information needs to be sent to remote ICE endpoint: 
 
@@ -193,7 +193,7 @@ ICE negotiation then will start.
 Getting ICE negotiation result
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Application will be notified about the result in the (again) in :cpp:any:`pj_ice_strans_cb::on_ice_complete` callback, although this time with *op* argument of :cpp:any:`PJ_ICE_STRANS_OP_NEGOTIATION`. The status of the operation will be indicated in the *status* argument of the callback, with PJ_SUCCESS indicates succesful negotiation.
+Application will be notified about the result (again) in :cpp:any:`pj_ice_strans_cb::on_ice_complete` callback, although this time with *op* argument of :cpp:any:`PJ_ICE_STRANS_OP_NEGOTIATION`. The status of the operation will be indicated in the *status* argument of the callback, with PJ_SUCCESS indicates successful negotiation.
 
 .. note::
 
@@ -213,7 +213,7 @@ Finishing with the session
 
 Once the session is done (e.g. call has ended), call :cpp:any:`pj_ice_strans_stop_ice()` to clean up local resources allocated for the session.
 
-Application may reuse this same *ice_strans* instance to start another session by repeating the steps from [#sess_create Session creation] above.
+Application may reuse this same *ice_strans* instance to start another session by repeating the steps from *Session creation* above.
 
 
 Destroying ICE stream transport
@@ -228,7 +228,7 @@ Note that *ice_strans* destruction will not complete immediately if TURN is used
 Notes
 ---------------
 
-Note that the information below applies to current PJSIP release (version 1.1 as of 2009/03/16). They may change (and definitely will be improved if we can) in subsequent releases.
+Note that the information below applies as of PJSIP 2.18. It may change in subsequent releases.
 
 
 Keep-alive
@@ -240,7 +240,7 @@ Once the *ice_strans* is created, the STUN and TURN keep-alive will be done auto
 IP address change
 ~~~~~~~~~~~~~~~~~
 
-Changes in STUN mapped address is handled automatically by *ice_strans* via the STUN keep-alive exchanges, although currently there is no callback to notify application about this event. Call to :cpp:any:`pj_ice_strans_enum_cands()` will get the updated address.
+Changes in STUN mapped address is handled automatically by *ice_strans* via the STUN keep-alive exchanges. Since 2.5 (:issue:`1913`), the application is notified in the :cpp:any:`pj_ice_strans_cb::on_ice_complete` callback, with *op* argument of :cpp:any:`PJ_ICE_STRANS_OP_ADDR_CHANGE`. Call to :cpp:any:`pj_ice_strans_enum_cands()` will get the updated address.
 
 Changes in local interface's IP address are not detected.
 

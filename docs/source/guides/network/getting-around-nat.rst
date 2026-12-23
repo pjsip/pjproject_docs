@@ -7,6 +7,11 @@ Getting around NAT (for media)
 
 Problems with NAT will cause no packets are getting received, either by
 local or remote party. Below are general guide to get around the NAT problem.
+The examples use the :doc:`pjsua </samples/pjsua>` application; in an
+application, the same settings are in :cpp:any:`pjsua_config` (STUN servers),
+:cpp:any:`pjsua_acc_config` (ICE and TURN), :cpp:any:`pjsua_media_config`
+(VAD) and :cpp:any:`pjsua_transport_config` (ports and public address), or
+their PJSUA2 counterparts.
 
 
 Use STUN and/or TURN and/or ICE
@@ -52,10 +57,14 @@ SIP UDP/TCP and media (RTP) transports. To do this, you have to
 configure your router to forward UDP/TCP port 5060 to the application,
 and also UDP ports for RTP. By default, *pjsua* (and *PJSUA-API*)
 allocates UDP ports for RTP/RTCP from port 4000 for RTP and 4001 for
-RTCP, and upwards up to the maximum number of calls configured in pjsua
-(for example, if *max-calls* is 10, then the port range allocated for
-RTP/RTCP will be UDP ports 4000 - 4019, since each call will need two
-UDP sockets).
+RTCP, and upwards: each media stream of a call (audio, video) needs two
+UDP sockets, and the ports are allocated as calls are made, each
+account counting from the start port on its own. Without a range, the
+ports keep going up as more calls are made. To keep them within the
+forwarded ports, set :cpp:any:`pjsua_transport_config::port_range` in
+the account's :cpp:any:`pjsua_acc_config::rtp_cfg`: the ports then stay
+within [start port, start port + range], and start again from the start
+port when they reach its end.
 
 .. note::
 

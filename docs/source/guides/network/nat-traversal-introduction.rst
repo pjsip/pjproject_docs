@@ -203,7 +203,7 @@ traffic so that the traffic could better traverse the NAT. Some tricks that are
 performed include for example replacing the private IP addresses/ports in the SIP/SDP 
 packet with the mapped public address/port of the host that sends the packet.
 
-Despite many claims about its usefullness, in reality this has given us more problems 
+Despite many claims about its usefulness, in reality this has given us more problems 
 than the fix. Too many devices such as these break the SIP signaling, and in more 
 advanced case, ICE negotiation. Some examples of bad situations that we have encountered 
 in the past:
@@ -211,14 +211,14 @@ in the past:
 * NAT device alters the Via address/port fields in the SIP response message, making the 
   response fail to pass SIP response verification as defined by SIP RFC.
 * In other case, the modifications in the Via headers of the SIP response hides the 
-  important information from the SIP server, nameny the actual IP address/port of the 
+  important information from the SIP server, namely the actual IP address/port of the 
   client as seen by the SIP server.
 * Modifications in the Contact URI of REGISTER request/response makes the client unable 
-  to detect it’s registered binding.
+  to detect its registered binding.
 * Modifications in the IP addresses/ports in SDP causes ICE negotiation to fail with 
   ice-mismatch status.
 * The complexity of the ALG processing in itself seems to have caused the device to 
-  behave erraticly with managing the address bindings (e.g. it creates a new binding 
+  behave erratically with managing the address bindings (e.g. it creates a new binding 
   for the second packet sent by the client, even when the previous packet was sent 
   just second ago, or it just sends inbound packet to the wrong host).
 
@@ -241,7 +241,7 @@ one NAT router), it will not work if the client is behind cascaded routers insta
 More over uPnP has serious issues with security due to its lack of authentication, it’s 
 probably not the preferred solution for organizations.
 
-uPnP is supported by PJNATH since version 2.13.
+UPnP is supported by PJNATH since version 2.13 (:pr:`3195`); see :doc:`upnp`.
 
 Other solutions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

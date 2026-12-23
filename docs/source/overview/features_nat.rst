@@ -20,7 +20,8 @@ NAT Traversal
 
    -  :rfc:`5766`
    -  DNS SRV resolution
-   -  UDP, TCP, :doc:`TLS </guides/security/ssl-tls>` client connection
+   -  UDP, TCP, :doc:`TLS </guides/security/ssl-tls>` client connection, with the TLS
+      server certificate verified (:rfc:`9525`) since 2.18 (:pr:`5278`)
    -  TCP allocations, `accept <https://github.com/pjsip/pjproject/issues/2197>`__ and 
       `connect <https://github.com/pjsip/pjproject/pull/2754>`__ mode 
       (:rfc:`6062`)

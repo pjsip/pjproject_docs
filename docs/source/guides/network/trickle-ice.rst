@@ -85,7 +85,9 @@ PJSUA2
 ~~~~~~
 
 Set :cpp:any:`pj::AccountNatConfig::iceTrickle` on the account
-configuration before the account is created or modified:
+configuration before the account is created or modified. Here
+``account`` is an instance of the application's :cpp:any:`pj::Account`
+subclass:
 
 .. code-block:: c++
 
@@ -170,7 +172,7 @@ contains:
   with a specific m-line
 
 PJSIP also adds ``trickle-ice`` to the ``Supported`` SIP header
-(see :sourcedir:`pjsip/src/pjsua-lib/pjsua_call.c` — the
+(see :source:`pjsip/src/pjsua-lib/pjsua_call.c` — the
 ``str_trickle_ice`` literal).
 
 Subsequent candidates: SIP INFO
@@ -203,10 +205,10 @@ Provisional responses (18x) before INFO
 
 When the dialog is not yet established (i.e. before the final
 response) trickling on the answerer side rides 18x provisional
-responses with SDP. PJSIP retransmits these provisional responses
-(exponential backoff, capped at 6 attempts) until either the dialog
-is established (so SIP INFO becomes available) or trickling
-completes.
+responses with SDP. PJSUA-LIB retransmits these provisional responses
+(the interval doubles from T1 for the first 6 retransmissions, then
+stays at 1.5 seconds) until either the dialog is established (so SIP
+INFO becomes available) or trickling starts.
 
 
 Detecting peer trickle support
@@ -236,7 +238,7 @@ PJMEDIA ICE transport, which forwards
 callback fires for each newly resolved srflx/relayed candidate and
 once more with ``end_of_cand=PJ_TRUE`` when gathering is complete.
 
-Most PJSIP applications don't need this — the PJSIP-LIB / PJSUA2
+Most PJSIP applications don't need this — the PJSUA-LIB / PJSUA2
 SIP-side wiring delivers candidates automatically.
 
 
@@ -260,7 +262,7 @@ expected:
   on a STUN or TURN server. Check the server is reachable; the
   ICE log at level 4 prints per-candidate progress (look for
   ``Trickle`` and ``ice trickle`` lines in
-  :sourcedir:`pjsip/src/pjsua-lib/pjsua_call.c`).
+  :source:`pjsip/src/pjsua-lib/pjsua_call.c`).
 
 - **Aggressive nomination warnings** — harmless once trickle is on,
   but they indicate the previously-set aggressive flag was
@@ -303,7 +305,7 @@ PJSUA-LIB equivalents
 
 Note: candidate trickling (SDP-fragment encoding, SIP INFO send/receive,
 checklist updates) is handled by PJSUA-LIB itself in
-:sourcedir:`pjsip/src/pjsua-lib/pjsua_call.c`; neither PJSUA-LIB nor
+:source:`pjsip/src/pjsua-lib/pjsua_call.c`; neither PJSUA-LIB nor
 PJSUA2 surfaces a per-candidate event. Applications needing that
 signal use the PJMEDIA-level callback
 :cpp:any:`pjmedia_ice_cb::on_new_candidate` (which itself wraps
@@ -323,4 +325,4 @@ References
 - Trickle ICE: :rfc:`8838`
 - SIP usage for Trickle ICE: :rfc:`8840`
 - Base ICE (for context): :rfc:`8445`
-- Initial implementation: :pr:`2588`; follow-up: :pr:`2667`
+- Initial implementation, in 2.11: :pr:`2588`; follow-up: :pr:`2667`

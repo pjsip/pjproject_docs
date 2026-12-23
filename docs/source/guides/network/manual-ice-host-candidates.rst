@@ -51,7 +51,7 @@ candidates in the initial SDP and the peer will pair-test against
 each one as part of normal ICE connectivity checks.
 
 Each manual address is processed as follows
-(:sourcedir:`pjnath/src/pjnath/ice_strans.c`):
+(:source:`pjnath/src/pjnath/ice_strans.c`):
 
 - **Address family must match the transport.** Manual entries for
   IPv4 are added only on IPv4 STUN transports, and IPv6 entries only
@@ -65,12 +65,20 @@ Each manual address is processed as follows
   auto-detected hosts are foundationed, so pairing behaves the same.
 - **Priority follows declaration order**: manual hosts are inserted
   with descending local preference, so the first manual entry is
-  preferred over the second, and so on.
+  preferred over the second, and so on. They are inserted before the
+  auto-detected host candidate, so they are also preferred over it.
+- **They are added once per local address,** since manual host
+  candidates were added in 2.16 (:pr:`4618`), and still as of 2.18. The manual
+  hosts are added again for each local interface address that ICE
+  enumerates, so on a host with several addresses each manual
+  candidate appears several times, within the limits below.
 - **Total host count is capped** by
   :cpp:any:`pj::AccountNatConfig::iceMaxHostCands` /
   :cpp:any:`pjsua_ice_config::ice_max_host_cands` (default ``-1``,
-  i.e. :c:macro:`PJ_ICE_ST_MAX_CAND`, currently 64). Auto-detected
-  and manual host candidates share this budget. PJSUA2 additionally
+  which keeps PJNATH's default of 64 host candidates). Auto-detected
+  and manual host candidates share this budget. All candidates of a
+  component, host, srflx and relayed, are also limited to
+  :c:macro:`PJ_ICE_ST_MAX_CAND` (8 by default). PJSUA2 additionally
   raises :c:macro:`PJ_ETOOMANY` if the input vector exceeds the
   internal array size.
 
@@ -84,7 +92,8 @@ PJSUA2 usage
 ------------
 
 Set :cpp:any:`pj::AccountNatConfig::iceManualHost` to a vector of
-bare host-address strings. Numeric IPv4 and IPv6 literals are the
+bare host-address strings (``account`` below is an instance of the
+application's :cpp:any:`pj::Account` subclass). Numeric IPv4 and IPv6 literals are the
 common case; hostnames are also accepted (resolved through the
 platform resolver by :cpp:any:`pj_sockaddr_set_str_addr()`), but
 since manual candidates exist precisely to pin a specific address,

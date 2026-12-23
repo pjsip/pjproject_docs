@@ -16,7 +16,8 @@ Why:
 - **Better organized:** pages grouped by what the reader is doing, with every moved page
   redirected.
 - **Friendlier to search engines and LLMs:** descriptive, unique titles and URLs,
-  self-contained pages, and symbols that link to the API reference.
+  self-contained pages that give the PJSIP release (and pull request) that introduced
+  each feature, and symbols that link to the API reference.
 - **Semi-automatic updates later:** the docs drift from the code. Right after 2.18, pages
   still called 2.18 features unreleased. The site now builds and checks itself on any
   OS, and fails on any broken API reference. That prepares the next step: updating the
@@ -53,7 +54,10 @@ The main changes:
    PJSIP Guides, the Get Started pages, the API reference pages and the features
    datasheet were checked against pjproject at the pinned commit. The datasheet now
    lists the features it missed, such as SHA-256 digest authentication, SIPREC,
-   real-time text and the AI media port, and cites the right RFCs. The example programs
+   real-time text and the AI media port, and cites the right RFCs. The pages written or
+   reviewed give the release that introduced each feature they describe, checked in
+   pjproject's history (the first tag that contains the change), and say "as of 2.18"
+   for what is still missing. The example programs
    were built and run, and the Linux and Android builds were tested as the pages
    describe them. Where pages covered the same thing differently, they were made
    consistent, or the shared part moved to one page that the others link to. The iOS and
@@ -212,7 +216,9 @@ submodule pins):
 - **Troubleshooting**, a section of its own: logging and diagnostics first, then audio
   and video problems (symptoms, then checks) and network problems (ICE negotiation
   failure, blocked networks). 38 pages moved, with descriptive titles.
-- **Reviewed one by one** against the source: the SIP pages. Their wording is kept
+- **Reviewed one by one** against the source: the SIP and network pages (NAT, ICE,
+  trickle ICE, manual ICE candidates, TURN over TCP and TLS, IP address change, IPv6
+  and NAT64, QoS, UPnP). Their wording is kept
   where it is correct and clear. The DNS SRV failover page now covers the failover on
   timeouts and 503 of 2.18; the DTMF, server affinity, dialog event, redirection and
   message size pages had wrong defaults, options or API names, and some snippets did
@@ -310,6 +316,9 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   that does not exist.
 - pjsua's `--help` says `--server-affinity` is "TCP/TLS only in this version"; UDP is
   supported since #4977.
+- `pj_ice_strans` adds the manual ICE host candidates once per local interface address:
+  `manual_host_added` is declared inside the loop over the addresses, so on a host with
+  several addresses each manual candidate is offered several times.
 
 ## To do
 
