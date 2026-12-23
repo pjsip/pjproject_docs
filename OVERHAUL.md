@@ -453,9 +453,7 @@ In this order:
    `video-best-practices` (the threads of the media callbacks, section names, a missing
    `return`); `video-samples` (pjsua has no keyframe command). Snippet variables
    explained. A/V sync, capture orientation and the AVI writer added to the features
-   datasheet. `:issue:` for trac ticket 1861 on two Get Started pages. Not done, to ask
-   the maintainer: whether `PJMEDIA_EVENT_FMT_CHANGED` is reliably published at the
-   start of a stream, which `video-best-practices` relies on to show the window.
+   datasheet. `:issue:` for trac ticket 1861 on two Get Started pages. Committed 2026-12-23.
 
 The CMake pages stay as they are on `master`, including the full options list in
 `options.rst` (maintainer, 2026-12-16); they moved to `get-started/build-systems/cmake/`

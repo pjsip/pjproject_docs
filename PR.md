@@ -326,9 +326,6 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - `AccountVideoConfig`'s constructor sets `rateControlMethod` to `SIMPLE_BLOCKING`, and
   its comment calls that the default, but PJSUA-LIB's default is `SEND_THREAD` since
   2.16 (#4332), which an `AccountConfig` gets.
-- `on_call_media_event` (`Call::onCallMediaEvent()`) is called from a timer since 2.11
-  (#2446), but `pjsua.h` and `call.hpp` still say it is most likely called from media
-  threads.
 - `PJMEDIA_EVENT_ORIENT_CHANGED` is defined but nothing publishes it.
 - `converter.h` says a higher priority number means a higher priority, but the converter
   manager tries the lowest number first, so libyuv (`NORMAL`) is tried before libswscale
