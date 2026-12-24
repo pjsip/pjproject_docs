@@ -18,7 +18,7 @@
 
 [[source]]
 file = "README_Zephyr.md"
-synced = "1a9e3634d"
+synced = "cd8cbc96c"
 
 [source.sections]
 "(intro)" = "get-started/zephyr/index"

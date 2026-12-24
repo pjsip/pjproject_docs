@@ -190,6 +190,13 @@ Backends on the Windows Audio Session API, in two implementations:
   endpoint disappears, or a direction moves no data for 3 seconds, it stops the stream
   and publishes ``PJMEDIA_EVENT_AUD_DEV_ERROR``. ``PJMEDIA_WASAPI_DEV_USE_RAW_MODE``
   (default 0, Windows 8.1 or later) bypasses the endpoint's audio effects.
+  ``PJMEDIA_WASAPI_DEV_USE_COMMUNICATIONS_CATEGORY`` (default 0, Windows 8.1 or later,
+  in pjproject ``master`` after 2.18, :pr:`5503`) puts the streams in the
+  Communications category instead, so that Windows can apply the endpoint's
+  communications processing, such as echo cancellation and noise suppression, if its
+  driver has any; a stream opens without the category when the endpoint refuses it.
+  The backend still does not report ``PJMEDIA_AUD_DEV_CAP_EC``, so the application
+  keeps its software echo canceller, and the two options cannot be combined.
   :cpp:any:`pjmedia_wasapi_get_endpoint()` gives a device's endpoint ID, see
   :doc:`WASAPI Audio Device </api/generated/pjmedia/group/group__PJMED__AUDDEV__WASAPI>`.
 

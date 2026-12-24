@@ -64,7 +64,11 @@ the account's calls use video:
 
 - ``autoTransmitOutgoing``: start sending video as soon as a call's video starts, for
   incoming and outgoing calls and for re-INVITEs and UPDATEs; false by default, so the
-  application starts it with :cpp:any:`pj::Call::vidSetStream()`.
+  application starts it with :cpp:any:`pj::Call::vidSetStream()`. If the capture device
+  cannot be set up when the stream is created or recreated, the call keeps receiving
+  video and sending stays paused, until the application retries with
+  ``PJSUA_CALL_VID_STRM_START_TRANSMIT`` (in pjproject ``master`` after 2.18,
+  :pr:`5443`; in 2.18 the call's video fails).
 - ``autoShowIncoming``: show the window of the incoming video; false by default.
 - ``defaultCaptureDevice`` and ``defaultRenderDevice``: the devices of the calls, the
   system's defaults (``PJMEDIA_VID_DEFAULT_CAPTURE_DEV`` and
@@ -328,7 +332,9 @@ these operations and a :cpp:any:`pj::CallVidSetStreamParam`:
 - ``PJSUA_CALL_VID_STRM_CHANGE_DIR``: change the direction of the stream, with a
   re-INVITE or UPDATE; for example ``PJMEDIA_DIR_DECODING`` to stop sending video.
 - ``PJSUA_CALL_VID_STRM_START_TRANSMIT``, ``PJSUA_CALL_VID_STRM_STOP_TRANSMIT``: start or
-  pause sending, without a re-INVITE or UPDATE.
+  pause sending, without a re-INVITE or UPDATE. The pause lasts only until the stream is
+  recreated, e.g. by a re-INVITE or UPDATE, if ``autoTransmitOutgoing`` is set: sending
+  then starts again.
 - ``PJSUA_CALL_VID_STRM_CHANGE_CAP_DEV``: change the capture device, without a
   re-INVITE or UPDATE.
 - ``PJSUA_CALL_VID_STRM_SEND_KEYFRAME``: send a keyframe as soon as possible.

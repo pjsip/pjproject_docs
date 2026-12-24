@@ -36,6 +36,8 @@ TLS
 
 Native TLS backend for iOS and MacOS, i.e: using Network framework, is supported,
 please check :pr:`2482` for more info. Note that currently this backend is still in experimental phase.
+With the GNU build, ``./configure-iphone --enable-apple-ssl`` selects it, in pjproject
+``master`` after 2.18 (:pr:`5476`); see :ref:`tls_backend_apple`.
 
 Alternatively, using OpenSSL backend is also supported. To enable TLS transport by using
 OpenSSL:

@@ -200,9 +200,8 @@ response with a specific algorithm:
 
 .. code-block:: c
 
-   /* nonce and opaque can be NULL — the framework fills them in with
-    * random values. Give a qop, as RFC 3261 section 22.4 requires: with
-    * NULL, the challenge has no qop.
+   /* nonce and opaque can be NULL: the framework fills them in with
+    * random values. Give a qop, as RFC 3261 section 22.4 requires.
     */
    pj_str_t qop = pj_str("auth");
 
@@ -211,6 +210,13 @@ response with a specific algorithm:
                              PJ_FALSE,                  /* not stale */
                              tdata,
                              PJSIP_AUTH_ALGORITHM_SHA256);
+
+In pjproject ``master`` after 2.18 (:pr:`5500`), a NULL ``qop`` sends ``qop="auth"``,
+and an empty string sends none; in 2.18, NULL sends none, so the example gives the qop
+to work with both. The random nonce and opaque come from the system's secure random
+generator, :cpp:any:`pj_csrand_bytes()`, in pjproject ``master`` after 2.18
+(:pr:`5491`), and from :cpp:any:`pj_rand()` in 2.18 (see
+:doc:`/guides/porting/porting-pjlib` for a platform without a secure generator).
 
 The legacy :cpp:any:`pjsip_auth_srv_challenge()` exists for backward
 compatibility but always issues an MD5 challenge — new server-side

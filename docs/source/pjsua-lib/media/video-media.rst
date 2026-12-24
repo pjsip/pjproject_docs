@@ -66,7 +66,10 @@ The account's video settings
 - :cpp:any:`pjsua_acc_config::vid_out_auto_transmit`: start sending video as soon as a
   call's video starts, for incoming and outgoing calls and for re-INVITEs and UPDATEs;
   ``PJ_FALSE`` by default, so the application starts it with
-  :cpp:any:`pjsua_call_set_vid_strm()`.
+  :cpp:any:`pjsua_call_set_vid_strm()`. If the capture device cannot be set up when the
+  stream is created or recreated, the call keeps receiving video and sending stays
+  paused, until the application retries with ``PJSUA_CALL_VID_STRM_START_TRANSMIT``
+  (in pjproject ``master`` after 2.18, :pr:`5443`; in 2.18 the call's video fails).
 - :cpp:any:`pjsua_acc_config::vid_in_auto_show`: show the window of the incoming video;
   ``PJ_FALSE`` by default.
 - :cpp:any:`pjsua_acc_config::vid_cap_dev` and :cpp:any:`pjsua_acc_config::vid_rend_dev`:
@@ -124,7 +127,9 @@ these operations and a :cpp:any:`pjsua_call_vid_strm_op_param`, filled by
 - ``PJSUA_CALL_VID_STRM_CHANGE_DIR``: change the direction of the stream, with a
   re-INVITE or UPDATE; for example ``PJMEDIA_DIR_DECODING`` to stop sending video.
 - ``PJSUA_CALL_VID_STRM_START_TRANSMIT``, ``PJSUA_CALL_VID_STRM_STOP_TRANSMIT``: start or
-  pause sending, without a re-INVITE or UPDATE.
+  pause sending, without a re-INVITE or UPDATE. The pause lasts only until the stream is
+  recreated, e.g. by a re-INVITE or UPDATE, if
+  :cpp:any:`pjsua_acc_config::vid_out_auto_transmit` is set: sending then starts again.
 - ``PJSUA_CALL_VID_STRM_CHANGE_CAP_DEV``: change the capture device, without a
   re-INVITE or UPDATE.
 - ``PJSUA_CALL_VID_STRM_SEND_KEYFRAME``: send a keyframe as soon as possible.

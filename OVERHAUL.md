@@ -27,7 +27,7 @@ that pjproject #5293 had removed.
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
 | 3. Content: rewrite and update pages, fix the known broken references | in progress: known broken references all fixed (2026-12-22); Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index, and the Java and C# binding pages, built and tested on Linux with make and CMake) |
-| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | tooling built 2026-12-24, staged; first test sync not started (see "Phase 4: sync with pjproject") |
+| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | tooling built 2026-12-24 and committed; first test step (up to 2026-12-10) done 2026-12-25, staged (see "Phase 4: sync with pjproject") |
 
 ## Phase 2: structure
 
@@ -270,7 +270,18 @@ pin and updates the pages.
 - **First test:** step by step, the first up to 2026-12-10 (`sync-list --until
   2026-12-10`, 59 changes: 26 to look at, 29 by title, 4 tests or CI only), then
   later dates; the pjproject pull request's merge is picked up by a later step.
-  Not started: it waits for the maintainer's review of the tooling.
+  Step 1 done 2026-12-25 (staged, not committed): triaged by three agents, every
+  proposed change checked in the source; `sync-apply` merged `cd8cbc96c` into the
+  submodule's `docs-overhaul` (`253d9c30d`, the new pin, not pushed yet). 9 changes
+  updated pages (#5476 configure's Apple TLS selectors, #5474 `verify_server_name`,
+  #5475 the AVFoundation capture error event, #5510 and #5513 the iOS renderers,
+  #5500 the default qop, #5491 the digest nonce generator, #5503 the WASAPI
+  Communications category, #5443 video auto-transmit after a capture failure); 50
+  need no doc change; none open. Not taken (optional, maintainer may ask): #5482 the
+  ICE keep-alive op, #5468 pcaputil reading a pipe, #5498 a Java object lifetime
+  note. Found: `pjsip_auth_srv_verify()` writes `status_code` though documented as
+  optional (PR.md); the iOS build page still calls the Network framework TLS
+  backend experimental, which the TLS page contradicts.
 
 ## Next
 

@@ -317,6 +317,8 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - `pjsip_dlg_info_local_construct()` and `pjsip_dlg_info_remote_construct()`
   dereference a NULL name in `xml_init_node()`, so creating a dialog-info document
   crashes.
+- `pjsip_auth_srv_verify()` documents `status_code` as filled "when not null", but
+  always writes to it, so a NULL pointer crashes (found in the first sync step).
 - `pjsua_conf_adjust_conn_level()` is missing: `pjmedia_conf_adjust_conn_level()` sets
   the level of one connection in the conference bridge, but neither PJSUA-LIB nor PJSUA2
   wraps it, as they wrap the per-port levels.

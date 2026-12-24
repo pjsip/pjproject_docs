@@ -8,6 +8,15 @@ pipeline by itself; the user typically sees a frozen or black
 remote view (and may also lose local preview) until the call is
 torn down.
 
+.. note::
+
+   In 2.18 the remote view on iOS can freeze for the rest of the stream: the
+   OpenGL ES renderer after a frame arrives while the app is in the background,
+   the Metal renderer when no drawable is available for a frame. The renderer
+   then ignores every later frame, and none of the steps below helps. In
+   pjproject ``master`` after 2.18 (:pr:`5510`, :pr:`5513`), both renderers skip
+   the frames that arrive in the background and draw again on return.
+
 Recovery on returning to the foreground:
 
 #. **Re-attach the capture device** to the active call. Call
@@ -45,8 +54,11 @@ Recovery on returning to the foreground:
    capture stops on such an error and logs it, but as of 2.18 publishes
    no media event for it
    (:cpp:any:`PJMEDIA_EVENT_VID_DEV_ERROR <pjmedia_event_type::PJMEDIA_EVENT_VID_DEV_ERROR>`
-   comes only from a failed format change); prompt the user to grant
-   the camera back to your app.
+   comes on Android only from a failed format change); prompt the user to grant
+   the camera back to your app. On iOS, in pjproject ``master`` after 2.18
+   (:pr:`5475`), the capture device publishes that event when its capture session
+   reports a runtime error or stops unexpectedly; an interruption, e.g. while the
+   app is in the background, is only logged.
 
 For mid-call capture-device changes (foreground recovery), see the
 *Changing the video of a call* section of

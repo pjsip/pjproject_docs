@@ -259,9 +259,13 @@ handle the following:
 - ``PJMEDIA_EVENT_RX_RTCP_FB`` — incoming RTCP feedback (generic NACK or
   PLI) was received. Apps that drive their own keyframe-on-demand logic can hook
   this.
-- ``PJMEDIA_EVENT_VID_DEV_ERROR`` — a video device error. As of 2.18 it is
-  published only when the video port fails to set a device's new format
-  after a format change. The app should surface the error and recover.
+- ``PJMEDIA_EVENT_VID_DEV_ERROR`` — a video device error. It is published
+  when the video port fails to set a device's new format after a format
+  change, and, in pjproject ``master`` after 2.18 (:pr:`5475`), by the macOS and iOS
+  capture device (AVFoundation) when its capture session reports a runtime error or
+  stops unexpectedly, at most once per start; an interruption is only logged, since
+  the session resumes by itself. In 2.18 only the format change publishes it. The app
+  should surface the error and recover.
 
 
 Where to look next

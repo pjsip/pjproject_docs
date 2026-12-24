@@ -168,8 +168,9 @@ fields:
   with ``PJNATH_ETURNTLSCERTVERIF`` when the server certificate is not
   trusted or does not identify the TURN server name (:rfc:`9525`).
   Default ``PJ_FALSE``: a verification failure is only logged. Some
-  backends, e.g. Mbed TLS with a CA configured, abort the handshake on
-  failure regardless.
+  backends abort the handshake regardless, e.g. Mbed TLS with a CA configured,
+  on a certificate that is not trusted (in 2.18, also on a name mismatch; no
+  longer in pjproject ``master`` after 2.18, :pr:`5474`).
 - ``cert_name_match_flags`` — since 2.18 (:pr:`5278`), how the server name is
   matched: by default only the SubjectAltName DNS and IP entries;
   ``PJ_SSL_CERT_NAME_MATCH_CN`` also accepts a certificate that

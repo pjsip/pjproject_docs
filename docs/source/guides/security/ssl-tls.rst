@@ -141,8 +141,9 @@ Apple Network framework
 
 :c:macro:`PJ_SSL_SOCK_IMP_APPLE` is the recommended backend on macOS
 10.15+ and iOS 13+. It requires the ``select`` I/O queue
-(``PJ_IOQUEUE_IMP_SELECT``). ``configure`` never selects it; set it in
-:ref:`config_site.h` or use CMake (see :ref:`tls_building`).
+(``PJ_IOQUEUE_IMP_SELECT``). ``configure --enable-apple-ssl`` selects it, in
+pjproject ``master`` after 2.18 (:pr:`5476`); in 2.18 ``configure`` never selects it.
+Otherwise set it in :ref:`config_site.h` or use CMake (see :ref:`tls_building`).
 
 Credentials differ from the other backends:
 
@@ -172,8 +173,10 @@ rejects a protocol set with TLS 1.3 only. New code should use the
 Credentials follow the same rules as for the Apple Network framework,
 and the same settings are unsupported.
 
-On macOS and iOS targets, ``configure`` selects this backend only if
-the SDK does not report it as deprecated, which current SDKs do.
+``configure --enable-darwin-ssl`` selects this backend, in pjproject
+``master`` after 2.18 (:pr:`5476`). In 2.18, ``configure`` selects it on
+macOS and iOS targets only if the SDK does not report it as deprecated,
+which current SDKs do.
 
 .. _tls_backend_schannel:
 
@@ -365,21 +368,31 @@ autoconf
    ./configure --with-ssl=DIR        # OpenSSL installed in DIR
    ./configure --with-gnutls=DIR     # GnuTLS
    ./configure --with-mbedtls=DIR    # Mbed TLS
+   ./configure --enable-apple-ssl    # Apple Network framework (macOS, iOS)
+   ./configure --enable-darwin-ssl   # Apple Secure Transport (macOS, iOS)
    ./configure --disable-ssl         # no TLS
 
 Without an option, ``configure`` looks for OpenSSL, then GnuTLS, then
-Mbed TLS, and uses the first one found. On macOS and iOS targets it
-first tries :ref:`tls_backend_darwin`, and uses it only if the SDK does
-not report it as deprecated, which current SDKs do;
-``--disable-darwin-ssl`` skips that check. ``--with-gnutls`` and
+Mbed TLS, and uses the first one found. ``--with-gnutls`` and
 ``--with-mbedtls`` select that library instead of OpenSSL. When cross
 compiling, no TLS library is detected unless one of the ``--with-*``
 options is given.
 
-``configure`` never selects :ref:`tls_backend_apple` or
-:ref:`tls_backend_schannel`. Set them in :ref:`config_site.h` (the
-Apple Network framework also needs ``PJ_IOQUEUE_IMP_SELECT``), or use
-CMake for the Apple Network framework.
+The Apple backends are chosen only with their option, in pjproject
+``master`` after 2.18 (:pr:`5476`): ``--enable-apple-ssl`` for
+:ref:`tls_backend_apple`, ``--enable-darwin-ssl`` for
+:ref:`tls_backend_darwin`. ``configure`` stops with an error when either
+is combined with the other, with ``--disable-ssl``, ``--with-gnutls`` or
+``--with-mbedtls``, or with a target other than macOS or iOS, and when
+``--enable-apple-ssl`` is combined with ``--enable-kqueue`` (the Network
+framework needs the ``select`` I/O queue). When it finds no TLS library
+on macOS or iOS, it names the two options. In 2.18, ``configure`` never
+selects the Network framework, and on macOS and iOS first tries Secure
+Transport, using it only if the SDK does not report it as deprecated,
+which current SDKs do (``--disable-darwin-ssl`` skips that check).
+
+``configure`` never selects :ref:`tls_backend_schannel`. Set it in
+:ref:`config_site.h`.
 
 For Debian/Ubuntu systems, the development headers are typically:
 
@@ -571,6 +584,13 @@ the top ``Route`` header or outbound proxy if there is one, otherwise
 the host (or ``maddr``) of the Request-URI. With an outbound proxy, the
 certificate must therefore match the proxy's name. PJSIP does this
 matching itself, with every backend.
+
+An application that uses :cpp:any:`pj_ssl_sock_t` directly gets this check only with
+:cpp:any:`pj_ssl_sock_param::verify_server_name`, off by default, in pjproject
+``master`` after 2.18 (:pr:`5474`): without it, no backend checks the server
+certificate against ``server_name``, except the Darwin and Apple backends on iOS, which
+always do when ``server_name`` is set. In 2.18 the Mbed TLS, Darwin, Apple and SChannel
+backends check the name by themselves, and OpenSSL and GnuTLS do not.
 
 There is no per-transport override field on
 :cpp:any:`pjsip_tls_setting`; to reach an SBC at a different host than

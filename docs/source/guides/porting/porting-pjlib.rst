@@ -144,8 +144,10 @@ What PJLIB needs from the platform
      - Yes
    * - A cryptographically secure random generator, from the platform or from the TLS
        library
-     - SRTP keys: :cpp:any:`pj_csrand_bytes()`, then :cpp:any:`pj_ssl_rand_bytes()`
-     - For SRTP [6]_
+     - SRTP keys: :cpp:any:`pj_csrand_bytes()`, then :cpp:any:`pj_ssl_rand_bytes()`;
+       the nonce and opaque of a SIP server's digest challenges:
+       :cpp:any:`pj_csrand_bytes()`
+     - For SRTP and digest challenges [6]_
    * - A file system
      - :cpp:any:`pj_file_open()` and the WAV player and recorder above it
      - No
@@ -179,8 +181,9 @@ What PJLIB needs from the platform
    sockets`_.
 
 
-.. [6] Only SRTP needs it, and either source will do. With neither, key generation falls
-   back to a slow and insecure stand-in: see `Random numbers`_.
+.. [6] SRTP needs it, and either source will do; so do the digest challenges of a SIP
+   server (a UAS or proxy that authenticates requests), which use only the platform's
+   generator. Without it, both fall back to an insecure stand-in: see `Random numbers`_.
 
 
 .. [7] None of the libraries needs an FPU, and the Zephyr port was verified without one:
@@ -832,6 +835,13 @@ Random numbers
   and an SDES offer generates one key for each enabled crypto suite (two with the Zephyr
   preset, about 85 ms), during which the calling thread is blocked. Do not ship a
   product on it.
+- A SIP server's digest challenges also need those bytes, in pjproject ``master`` after
+  2.18 (:pr:`5491`): when the application leaves the nonce and opaque to the library,
+  :cpp:any:`pjsip_auth_srv_challenge2()` takes them from :cpp:any:`pj_csrand_bytes()`
+  only, not from the TLS library. Where it returns :c:macro:`PJ_ENOTSUP`, PJSIP logs
+  "Warning: simple random generator is used for generating the digest challenge" and
+  falls back to :cpp:any:`pj_rand()`, which is not secure; any other error fails the
+  challenge. In 2.18 they always come from :cpp:any:`pj_rand()`.
 
 
 Memory
