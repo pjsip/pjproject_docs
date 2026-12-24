@@ -6,7 +6,9 @@
     python tools/docs.py serve            serve docs/build/html on http://localhost:8000
     python tools/docs.py check            full nitpicky build and every check
     python tools/docs.py move OLD NEW ... move or rename pages, rewrite references, add redirects
-    python tools/docs.py sync-status      what changed in pjproject files the docs convert
+    python tools/docs.py sync-status      where the docs stand against pjproject
+    python tools/docs.py sync-list        the pjproject changes to triage next (read only)
+    python tools/docs.py sync-apply       move the pin and record a sync step
     python tools/docs.py extract PAGE DIR write a page's code blocks to files, to test them
 
 Run it with Python 3.13 or newer (3.12 works, but builds are slower): after
@@ -286,6 +288,7 @@ def cmd_check(args):
     import check_site
     import check_upstream_docs
     import check_warnings
+    import sync_pjproject
 
     out = os.path.join(BUILD, 'check')
     warnings = os.path.join(out, 'warnings.log')
@@ -311,6 +314,9 @@ def cmd_check(args):
 
     print('\n== Pages converted from pjproject files')
     results['upstream'] = check_upstream_docs.main() == 0
+
+    print('\n== pjproject changes triaged (sync/pjproject.toml)')
+    results['triage'] = sync_pjproject.check() == 0
 
     placeholders = placeholder_pages()
     print(f'\n== Placeholder pages ({len(placeholders)}; listed, not a failure)')
@@ -369,7 +375,22 @@ def cmd_move(args):
 
 def cmd_sync_status(args):
     import check_upstream_docs
-    return check_upstream_docs.main(fail_on_changes=args.fail_on_changes)
+    import sync_pjproject
+    rc = check_upstream_docs.main(fail_on_changes=args.fail_on_changes)
+    sync_pjproject.status()
+    return rc
+
+
+def cmd_sync_list(args):
+    import sync_pjproject
+    return sync_pjproject.list_changes(until=args.until, to=args.to,
+                                       fetch=not args.no_fetch)
+
+
+def cmd_sync_apply(args):
+    import sync_pjproject
+    return sync_pjproject.apply(until=args.until, to=args.to, dry_run=args.dry_run,
+                                fetch=not args.no_fetch)
 
 
 def cmd_extract(args):
@@ -418,8 +439,28 @@ def main():
     p.add_argument('--dry-run', action='store_true', help='show what would change')
 
     p = sub.add_parser('sync-status',
-                       help='changes in the pjproject files the docs convert')
-    p.add_argument('--fail-on-changes', action='store_true')
+                       help='changes in the pjproject files the docs convert, '
+                            'and where the triage of pjproject changes stands')
+    p.add_argument('--fail-on-changes', action='store_true',
+                   help='fail if a converted file changed since its last sync')
+
+    for name, text in (('sync-list', 'list the pjproject changes to triage next; '
+                                     'changes nothing'),
+                       ('sync-apply', 'move the pin to the end of a sync step, set '
+                                      '"triaged" and add a row per change to '
+                                      'sync/pjproject-done.md')):
+        p = sub.add_parser(name, help=text, description=text)
+        g = p.add_mutually_exclusive_group()
+        g.add_argument('--until', metavar='YYYY-MM-DD',
+                       help='up to the last change merged on master on this day')
+        g.add_argument('--to', metavar='REF',
+                       help='up to this master commit or release tag '
+                            '(default: the tip of master)')
+        p.add_argument('--no-fetch', action='store_true',
+                       help='do not fetch pjproject first')
+        if name == 'sync-apply':
+            p.add_argument('--dry-run', action='store_true',
+                           help='show what would change, and change nothing')
 
     p = sub.add_parser('extract', help="write a page's code blocks to files")
     p.add_argument('page', help='page name, e.g. pjsua2/using/presence')
@@ -441,7 +482,9 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     return {'setup': cmd_setup, 'build': cmd_build, 'serve': cmd_serve,
             'check': cmd_check, 'move': cmd_move,
-            'sync-status': cmd_sync_status, 'extract': cmd_extract}[args.command](args)
+            'sync-status': cmd_sync_status, 'sync-list': cmd_sync_list,
+            'sync-apply': cmd_sync_apply,
+            'extract': cmd_extract}[args.command](args)
 
 
 if __name__ == '__main__':

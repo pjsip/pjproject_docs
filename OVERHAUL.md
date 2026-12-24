@@ -27,7 +27,7 @@ that pjproject #5293 had removed.
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
 | 3. Content: rewrite and update pages, fix the known broken references | in progress: known broken references all fixed (2026-12-22); Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index, and the Java and C# binding pages, built and tested on Linux with make and CMake) |
-| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | not started |
+| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | tooling built 2026-12-24, staged; first test sync not started (see "Phase 4: sync with pjproject") |
 
 ## Phase 2: structure
 
@@ -224,6 +224,54 @@ they are for now (the maintainer chose not to convert them yet):
 - `get-started/posix/using` and `get-started/build-systems/cmake/using`, whose programs test the build,
   and `guides/internals/threads-init-shutdown` and `guides/video/video-best-practices`.
 
+## Phase 4: sync with pjproject
+
+Agreed with the maintainer 2026-12-24. The docs follow pjproject `master` one step
+at a time; each step triages the changes merged since the last one, then moves the
+pin and updates the pages.
+
+- **Changes:** a change is a commit on pjproject `master`: a pull request
+  (squash-merged, "(#NNNN)" in the subject) or a security fix merged from a private
+  fork ("Merge commit from fork", no PR number, named by its commit hash). From
+  2026-12-01 to 2026-12-24: 124 changes, 27 of them security fixes.
+- **State:** `sync/pjproject.toml` (`start`, `triaged`, and the open items: doc work
+  found but not done) and `sync/pjproject-done.md` (one row per finished change, one
+  section per step; option B, with the finished changes in a separate file, as the
+  maintainer chose). `start` and `triaged` are `1a9e3634d`, the `master` commit the
+  pages were checked against.
+- **Tools** (`tools/sync_pjproject.py`; named by the maintainer, 2026-12-25):
+  `python tools/docs.py sync-list [--until DATE | --to REF]` changes nothing; it
+  fetches pjproject (not with `--no-fetch`) and lists the changes from `triaged`,
+  sorted into to look at (public headers, build and configuration files, the
+  applications, samples and bindings, converted files, the labels
+  `type: enhancement` and `note:api-break`; with the names declared on changed
+  header lines and the pages that mention them), to judge by title, and tests or CI
+  only. A security fix shows its published security advisory (ID, severity, affected
+  versions, summary, workaround), matched by the fix commit the advisory names or by
+  its ID in a PR title; only published advisories are asked for (maintainer,
+  2026-12-25). `sync-apply [--until | --to] [--dry-run]` moves the pin (merging into
+  the pin's branch while it has commits not on master), sets `triaged`, and adds a
+  row "to triage" per change to `pjproject-done.md`. `sync-status` also shows where
+  the triage stands.
+- **Check:** `check` fails when a change up to `triaged` is in neither file, or in
+  both, or is still "to triage", and when the pin contains a change on `master` after `triaged`. The pin may
+  contain commits of its own (the submodule's `docs-overhaul` branch).
+- **Skill:** `.claude/skills/sync-pjproject/SKILL.md`: plan, triage, propose, then
+  move the pin, update the pages and the `sync/` files, build, check and stage;
+  commit only when told. A release mode for a new pjproject release. Runs on demand
+  only (maintainer, 2026-12-24); a weekly GitHub Action that opens an issue with the
+  changes to triage, and a scheduled agent, are not agreed.
+- **Writing rule:** unreleased features are written "in pjproject ``master`` after
+  X.Y" followed by `:pr:`, with "``master`` after X.Y" on one line, so that the
+  release step finds them; the six existing phrases were made to match.
+- **While the pjproject pull request (item 5) is open,** each step merges the
+  step's `master` commit into the submodule's `docs-overhaul` branch and pins that
+  merge, so the header comment fixes stay in the API reference.
+- **First test:** step by step, the first up to 2026-12-10 (`sync-list --until
+  2026-12-10`, 59 changes: 26 to look at, 29 by title, 4 tests or CI only), then
+  later dates; the pjproject pull request's merge is picked up by a later step.
+  Not started: it waits for the maintainer's review of the tooling.
+
 ## Next
 
 State as of 2026-12-18, everything committed and pushed on `docs-overhaul`. Where to
@@ -342,8 +390,9 @@ In this order:
    `pj_timer_heap_dump()` shown with `|| defined(DOXYGEN)` (in the submodule's `PR.md`).
    `PJ_QOS_IMPLEMENTATION` stays plain code: it is defined only on Windows Mobile and
    Darwin, so Doxygen never sees it, and `@def` does not help.
-5. The pjproject pull request (delete the submodule's `PR.md` first; rebase the branch
-   on `master`, 123 commits ahead on 2026-12-22). It comes **last, after phase 4**, as
+5. The pjproject pull request (delete the submodule's `PR.md` first; bring the branch
+   up to date with `master` by merging, not rebasing, so earlier pins stay reachable;
+   123 commits behind on 2026-12-22). It comes **last, after phase 4**, as
    the first test of the semi-automatic update mechanism: its merge into pjproject
    `master` is the change the mechanism must pick up (maintainer, 2026-12-23).
 6. **Done 2026-12-23** (ten batches, each committed). Review the Guides pages (`guides/`,
@@ -585,6 +634,11 @@ Also for the content phase:
 - Done 2026-12-23: `get-started/android/sip-client-overview`, which said little beyond
   the section's index page, removed and redirected to `get-started/android/index`.
 - Done 2026-12-23: `CLAUDE.md` says `build --full --clean` after header comment changes.
+- To do (maintainer, 2026-12-25): tell readers that PJSIP is a security-conscious
+  project, which takes security seriously: it publishes security advisories
+  (https://github.com/pjsip/pjproject/security/advisories) and supports security
+  features (TLS, SRTP and DTLS-SRTP, digest authentication, ...). Propose where first
+  (for example `overview/features_security` and the home page) and what it says.
 
 ## Kept for the end
 
@@ -594,6 +648,9 @@ Also for the content phase:
   `!.github/` exception.
 - **Before merging:** build the branch on Read the Docs (the maintainer activates
   it as a version), and test the setup on Windows and macOS.
+- **The pull request description** (`PR.md`) states the three objectives of the
+  pull request: reorganizing the structure of the docs, completing the content, and
+  semi-automatic updates from pjproject (maintainer, 2026-12-25).
 
 ## Ideas, not agreed
 

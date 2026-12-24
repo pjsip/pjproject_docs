@@ -18,10 +18,11 @@ Why:
 - **Friendlier to search engines and LLMs:** descriptive, unique titles and URLs,
   self-contained pages that give the PJSIP release (and pull request) that introduced
   each feature, and symbols that link to the API reference.
-- **Semi-automatic updates later:** the docs drift from the code. Right after 2.18, pages
+- **Semi-automatic updates:** the docs drift from the code. Right after 2.18, pages
   still called 2.18 features unreleased. The site now builds and checks itself on any
-  OS, and fails on any broken API reference. That prepares the next step: updating the
-  docs from merged pull requests and releases with an agent.
+  OS, and fails on any broken API reference. A sync process moves the docs forward with
+  pjproject one step at a time: each change merged into `master` is triaged, and the
+  pages are updated with it, by an agent skill run on demand.
 
 The main changes:
 
@@ -64,8 +65,9 @@ The main changes:
    Windows build pages are still to be run on those systems.
 8. **Tooling.** `tools/docs.py` sets up, builds and checks the site the same way on
    Linux, macOS and Windows, with the Doxygen version Read the Docs uses. It moves pages
-   with their redirects, and keeps pages converted from pjproject files in sync. This is
-   the groundwork for the semi-automatic updates.
+   with their redirects, and keeps pages converted from pjproject files in sync. A sync
+   process, run by an agent skill, triages the changes merged into pjproject before the
+   pin moves; `check` fails when the pin contains a change that is not triaged.
 
 ## Changes
 
@@ -281,7 +283,19 @@ submodule pins):
   the repository), `build`, `serve`, `check` (a nitpicky full build: no new warnings, no
   broken API reference, every URL published on `master` still resolves, no broken
   internal link, converted pages mapped), `move` (moves pages, rewrites references, adds
-  redirects for published pages), `sync-status` and `extract`.
+  redirects for published pages), `sync-status`, `sync-list`, `sync-apply` and
+  `extract`.
+- **Sync with pjproject:** `sync/pjproject.toml` records the `master` commit up to which
+  every change (pull request, or security fix merged from a fork) is triaged, and the
+  doc work still open; `sync/pjproject-done.md` has one row per finished change, with
+  its verdict. `sync-list --until DATE` lists the next changes, sorted into those to
+  look at (public headers, build files, applications, enhancements, API breaks, with the
+  pages that mention the names they change), those to judge by title, and tests or CI
+  only, with the published security advisory of each security fix. `sync-apply` moves
+  the pin and adds a row per change to triage. `check` fails when a triaged change is
+  not recorded or has no verdict, or when the pin contains a change after `triaged`. The `sync-pjproject` skill (`.claude/skills/`) runs the
+  procedure, with a release mode; the writing guide fixes the phrase for unreleased
+  features ("in pjproject ``master`` after X.Y") so that a release finds them all.
 - **Redirects:** `sphinx-reredirects`, with old URLs in `docs/source/redirects.txt`. The
   build fails on a redirect from a page that still exists or to one that does not. A
   change to `redirects.txt` no longer forces a full re-read of every page.
@@ -383,15 +397,20 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 
 ## To do
 
-- [ ] The pjproject pull request with the Doxygen fixes, merged before this one; then
-      the pin moves to pjproject's `master`.
-- [ ] Review the Guides pages one by one against the source.
+- [ ] The pjproject pull request with the Doxygen fixes, merged before this one; a sync
+      step then moves the pin to pjproject's `master`.
+- [x] Review the Guides pages one by one against the source.
 - [ ] On a Mac: the Swift and Objective-C page, and the iOS to-do list in `OVERHAUL.md`.
 - [ ] On Windows: the Visual Studio build page.
-- [ ] The sync process: triage of pjproject's merged pull requests and releases, its
+- [x] The sync process: triage of pjproject's merged pull requests and releases, its
       state in `sync/`, and an agent skill that runs it.
+- [ ] The first sync steps, from 2026-12-01, as the test of the sync process.
 - [ ] Build the branch on Read the Docs; test the setup on Windows and macOS again.
 - [ ] CI for pull requests (added last, once the rest of the overhaul is done).
+- [ ] Say that PJSIP is a security-conscious project: it publishes security advisories
+      and supports security features.
+- [ ] State the three objectives of this pull request in the Summary: reorganizing the
+      structure of the docs, completing the content, and semi-automatic updates.
 
 ## Testing
 

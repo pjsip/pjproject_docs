@@ -10,7 +10,8 @@ own build. The pages for each build system are under :doc:`/get-started/build-sy
 
 The facts here are for pjproject ``master`` as of December 1, 2026. The CMake build of
 each target, the XCFrameworks and the Android Archive (AAR) are available since release
-2.18; Zephyr RTOS (:pr:`5406`) first ships in the release after 2.18.
+2.18; Zephyr RTOS (:pr:`5406`) is in pjproject ``master`` after 2.18, not yet in a
+release.
 
 
 Target platforms

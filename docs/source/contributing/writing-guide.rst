@@ -61,6 +61,12 @@ Writing
   page covers it; symbols still link to it through ``:cpp:any:``.
 - Check every statement about PJSIP's behaviour against the pjproject source at the
   pinned commit. Cite the pull request that introduced a feature with ``:pr:``.
+- Give the release a feature first appeared in, with its pull request: "since 2.18
+  (:pr:`5278`)". For a feature not released yet, write exactly "in pjproject
+  ``master`` after X.Y", X.Y being the last release, followed by the ``:pr:`` role, and
+  keep "``master`` after X.Y" on one line: when the next release is out, a search for
+  it finds every sentence to change to "since" that release (see the
+  ``sync-pjproject`` skill in ``.claude/skills/``).
 - Do not copy lists that pjproject can print, such as every ``configure`` or CMake
   option: say how to list them (``./configure --help``, ``cmake -LH -N <build-dir>``)
   and give one example. A copied list goes out of date.

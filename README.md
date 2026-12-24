@@ -29,6 +29,7 @@ see [CLAUDE.md](CLAUDE.md).
   - [5. View the result](#5-view-the-result)
 - [Checking your changes](#checking-your-changes)
 - [Which pjproject the docs describe](#which-pjproject-the-docs-describe)
+- [Syncing the docs with pjproject](#syncing-the-docs-with-pjproject)
 - [Moving, renaming or removing a page](#moving-renaming-or-removing-a-page)
 - [Pages converted from pjproject files](#pages-converted-from-pjproject-files)
 - [Testing the example programs](#testing-the-example-programs)
@@ -206,6 +207,8 @@ It does a full build that re-reads every page with all warnings on (in
   existing page, and every internal link resolves
 - every section of the pjproject files that pages are converted from is mapped to
   a page
+- every change merged into pjproject `master` that the pin contains is triaged (see
+  [Which pjproject the docs describe](#which-pjproject-the-docs-describe))
 
 The last lines show the result of each check; all must be `ok`. With `--no-api` it
 reuses the generated API pages instead of running Doxygen.
@@ -220,16 +223,107 @@ uses that commit as it is and never checks out anything else. To see the pin:
 git submodule status
 ```
 
-To move the docs to the latest pjproject:
+The pin moves forward only with a sync, which brings the pages along with it: see
+the next section. `check` fails when the pin contains a change merged into
+pjproject `master` that has not been triaged.
 
-```sh
-git -C docs/source/pjproject checkout master
-git -C docs/source/pjproject pull --ff-only
-```
 
-`git status` then shows `docs/source/pjproject` as modified. Commit it, together
-with any doc changes for what is new in pjproject, so that the history records
-which pjproject commit the docs were checked against.
+## Syncing the docs with pjproject
+
+A sync moves the pin forward one step, for example to the last change merged into
+pjproject `master` on a given day, and updates the pages for what changed. Each
+change in the step (a pull request, or a security fix merged from a private fork,
+named by its commit hash) is triaged: does it need a doc change, and which? The
+state is in `sync/`:
+
+- `sync/pjproject.toml`: `triaged`, the `master` commit up to which every change is
+  triaged, and the open items: doc work found but not done yet.
+- `sync/pjproject-done.md`: one row per finished change, with its verdict and the
+  pages it changed, one section per step.
+
+`check` fails when a change up to `triaged` is in neither file, in both, or still
+has the verdict `to triage`, and when the pin contains a change after `triaged`.
+`sync-status` shows where the triage stands.
+
+In Claude Code, `/sync-pjproject` runs these steps (the skill in
+`.claude/skills/sync-pjproject/SKILL.md`) and stops for approval before it changes
+anything. By hand:
+
+1. **Start** from a clean tree, on a new branch:
+
+   ```sh
+   python tools/docs.py setup
+   git switch -c sync/2026-12-25 master
+   ```
+
+2. **List the changes** of the step, up to a day, a commit or a release tag (by
+   default, the tip of `master`). Keep steps to about 60 changes.
+
+   ```sh
+   python tools/docs.py sync-list --until 2026-12-10
+   ```
+
+   It changes nothing; it only fetches pjproject first (not with `--no-fetch`). It
+   lists the open items from earlier steps, then the changes, with their labels and
+   files, in three groups:
+   - *to look at*: they touch public headers, build or configuration files, the
+     applications, samples or bindings, or a converted file, or they are labeled as
+     an enhancement or an API break. For a header change, it lists the names
+     declared on the changed lines and the pages that mention them;
+   - *to judge by title*: the rest, mostly bug fixes;
+   - *tests or CI only*.
+
+   A security fix shows its published security advisory (ID, severity, affected
+   versions, workaround) when there is one. Only published advisories are used.
+
+3. **Triage** each change. Read a pull request with `gh pr view 5474 -R
+   pjsip/pjproject` and `gh pr diff 5474 -R pjsip/pjproject`, a security fix with
+   `git -C docs/source/pjproject show 91d77e1b0`, and search the pages for the
+   feature, its names and options. Typical doc work: a new API, option or macro (the
+   page on the topic, and the features datasheet in `overview/`); a changed default
+   or behaviour (every page that states the old one); a new platform or build option
+   (Get Started); a pjsua command or option (`samples/pjsua-cli-manual`). A bug fix
+   needs no doc change, unless a page describes the bug, its workaround or the
+   limitation it removes. The verdicts: `no doc change`, `updated`, `new page`,
+   `datasheet`, `header comment` (a comment fixed in pjproject), or several of them.
+
+4. **Apply the step**, with the same `--until` or `--to`, first as a dry run:
+
+   ```sh
+   python tools/docs.py sync-apply --until 2026-12-10 --dry-run
+   python tools/docs.py sync-apply --until 2026-12-10 --no-fetch
+   ```
+
+   It moves the pin to the step's end, sets `triaged`, and adds the step's section
+   to `sync/pjproject-done.md` with a row per change, each with the verdict
+   `to triage`. When the pin has commits not yet in pjproject (header comment fixes
+   whose pjproject pull request is open), it merges the step's end into the pin's
+   branch in the submodule and pins the merge instead, so the fixes stay. If that
+   merge conflicts, it stops: resolve the conflicts in `docs/source/pjproject`,
+   commit the merge there, and run the same `sync-apply` again.
+
+5. **Update the pages.** Name the release and pull request of each change
+   described, as in `` since 2.18 (:pr:`5278`) ``. For a change not released yet,
+   write ```in pjproject ``master`` after 2.18 (:pr:`5474`)```, and keep the
+   part ``` ``master`` after 2.18 ``` on one line, so that the next release finds
+   it (see the writing guide). If `sync-status` shows that a converted file
+   changed, port it (see [Pages converted from pjproject files](#pages-converted-from-pjproject-files)).
+
+6. **Record the verdicts** in the step's section of `sync/pjproject-done.md`:
+   replace each `to triage` and fill in the pages. A change whose work must wait
+   (for example, it needs a Mac) moves from its row to the open items in
+   `sync/pjproject.toml`; an open item finished in this step moves to a row.
+
+7. **Check and commit.** After header comment changes, build with
+   `python tools/docs.py build --full --clean`. Then run `python tools/docs.py check`,
+   and commit the moved pin, the pages and `sync/` together, so that the history
+   records which pjproject commit the docs were checked against. If the pin is a
+   merge in the submodule, push the submodule's branch before this repository.
+
+**For a release**, say 2.19 (pjproject tags its releases on `master`): sync up to
+the tag (`sync-list --to 2.19`, `sync-apply --to 2.19`), then change each
+phrase ``` ``master`` after 2.18 ``` to `since 2.19`, reading each sentence, and
+publish the version (see [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)).
 
 
 ## Moving, renaming or removing a page

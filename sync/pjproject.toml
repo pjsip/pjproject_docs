@@ -1,0 +1,27 @@
+# The triage of the changes merged into pjproject master, for the docs.
+#
+# A change is a commit on master: a pull request, squash-merged with "(#NNNN)"
+# at the end of its subject, or a security fix merged from a private fork
+# ("Merge commit from fork"), named by its commit hash (9 characters).
+#
+# Every change from "start" to "triaged" is either below, as an open item, or
+# a row in pjproject-done.md: "python tools/docs.py check" fails otherwise, and
+# when the pin contains a change on master after "triaged". To triage the next
+# changes, run "python tools/docs.py sync-list", then "sync-apply" (see the
+# sync-pjproject skill, .claude/skills/sync-pjproject/SKILL.md).
+#
+#   start     the master commit the triage began after: the docs were checked
+#             against the source at this commit
+#   triaged   the master commit up to which every change has been triaged
+#
+# Open items: changes whose doc work is found but not done yet. When it is
+# done, move the change to pjproject-done.md. Each item:
+#
+#   [[open]]
+#   id = "#5588"                 # or a commit hash
+#   title = "pjsip: socket factory callback for the TCP transport"
+#   pages = ["guides/network/..."]
+#   note = "what is to be done, and why it waits"
+
+start = "1a9e3634d"
+triaged = "1a9e3634d"

@@ -54,11 +54,16 @@ calling Sphinx or the scripts directly:
 - `python tools/docs.py check`: full, nitpicky build and every check. Run it
   before staging; it must pass. It fails on a new warning in a hand-written page,
   on an unresolved API reference not in `tools/known_broken_refs.txt`, on a
-  published URL that no longer resolves, on a broken internal link, and on an
-  unmapped section of a converted pjproject file.
+  published URL that no longer resolves, on a broken internal link, on an
+  unmapped section of a converted pjproject file, and on a pjproject change in the
+  pin that is not triaged.
 - `python tools/docs.py move OLD NEW ...`: move or rename pages (see below).
 - `python tools/docs.py sync-status`: what changed in the pjproject files the
-  docs convert.
+  docs convert, and where the triage of pjproject changes stands.
+- `python tools/docs.py sync-list [--until YYYY-MM-DD | --to REF]`: the pjproject
+  changes to triage before the pin moves; changes nothing (see "The pjproject pin").
+- `python tools/docs.py sync-apply [--until ... | --to ...] [--dry-run]`: move the pin
+  to the end of a sync step and record the step in `sync/`.
 - `python tools/docs.py extract PAGE DIR [--lang cpp]`: write a page's code
   blocks to files, to build and run them (see "Example programs" in the writing guide).
 
@@ -126,8 +131,11 @@ Each such page says so in a comment at its top.
 ## The pjproject pin
 
 `conf.py` uses the submodule as pinned and never checks out another commit. To
-document a newer pjproject, update the submodule's `master` (`checkout master`,
-`pull --ff-only`) and commit the moved pin together with the doc changes it needs.
+document a newer pjproject, follow the `sync-pjproject` skill
+(`.claude/skills/sync-pjproject/SKILL.md`): triage the changes merged since the last
+sync (`sync-list`), propose the doc work, then move the pin (`sync-apply`) and update
+the pages together with `sync/pjproject.toml` and `sync/pjproject-done.md`. `check` fails when
+the pin contains a change on `master` that is not triaged.
 
 ## Git
 
