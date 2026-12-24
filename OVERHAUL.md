@@ -645,11 +645,13 @@ Also for the content phase:
 - Done 2026-12-23: `get-started/android/sip-client-overview`, which said little beyond
   the section's index page, removed and redirected to `get-started/android/index`.
 - Done 2026-12-23: `CLAUDE.md` says `build --full --clean` after header comment changes.
-- To do (maintainer, 2026-12-25): tell readers that PJSIP is a security-conscious
-  project, which takes security seriously: it publishes security advisories
-  (https://github.com/pjsip/pjproject/security/advisories) and supports security
-  features (TLS, SRTP and DTLS-SRTP, digest authentication, ...). Propose where first
-  (for example `overview/features_security` and the home page) and what it says.
+- Done 2026-12-25 (maintainer, 2026-12-25): PJSIP is a security-conscious project. New
+  page `overview/security`, in the Overview menu after Features: the advisories (118
+  published since 2021, at https://github.com/pjsip/pjproject/security/advisories), how
+  to be notified, reporting a vulnerability (`SECURITY.md`), how the code is tested
+  (OSS-Fuzz and CIFuzz, CodeQL, Coverity Scan, ASan and TSan in the Linux CI), and the
+  security features. Linked from `overview/intro` (a short paragraph),
+  `overview/features_security` and `guides/security/index`.
 
 ## Kept for the end
 
@@ -659,9 +661,6 @@ Also for the content phase:
   `!.github/` exception.
 - **Before merging:** build the branch on Read the Docs (the maintainer activates
   it as a version), and test the setup on Windows and macOS.
-- **The pull request description** (`PR.md`) states the three objectives of the
-  pull request: reorganizing the structure of the docs, completing the content, and
-  semi-automatic updates from pjproject (maintainer, 2026-12-25).
 
 ## Ideas, not agreed
 

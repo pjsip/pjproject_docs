@@ -205,6 +205,12 @@ submodule pins):
 
 ### 6. Guides and Troubleshooting
 
+- **Security in Overview:** a new page, `overview/security` ("PJSIP Security:
+  Advisories, Reporting a Vulnerability and Security Features"): PJSIP takes security
+  seriously; its published security advisories and how to follow them; how to report a
+  vulnerability (`SECURITY.md`); how the code is tested (OSS-Fuzz with 30 fuzz targets,
+  CodeQL, Coverity Scan, sanitizers); and the security features. The Overview
+  introduction, the security datasheet and the Security guides link to it.
 - **Guides** replaces "Specific Guides", which is removed: SIP, Network and NAT, Security, Audio,
   Video, Media, Third-party libraries, Performance and footprint, and Programming and
   internals, each with a section page and short menu titles. 56 pages moved, with
@@ -409,10 +415,8 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - [ ] The first sync steps, from 2026-12-01, as the test of the sync process.
 - [ ] Build the branch on Read the Docs; test the setup on Windows and macOS again.
 - [ ] CI for pull requests (added last, once the rest of the overhaul is done).
-- [ ] Say that PJSIP is a security-conscious project: it publishes security advisories
+- [x] Say that PJSIP is a security-conscious project: it publishes security advisories
       and supports security features.
-- [ ] State the three objectives of this pull request in the Summary: reorganizing the
-      structure of the docs, completing the content, and semi-automatic updates.
 
 ## Testing
 

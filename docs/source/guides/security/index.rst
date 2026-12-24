@@ -3,7 +3,8 @@
 Security
 ========
 
-TLS, media encryption and authentication.
+TLS, media encryption and authentication. For PJSIP's security advisories and how to
+report a vulnerability, see :doc:`/overview/security`.
 
 .. toctree::
    :maxdepth: 1

@@ -1,6 +1,9 @@
 Security Features
 -----------------------
 
+For PJSIP's security advisories, how to report a vulnerability, and how the code is
+tested, see :doc:`/overview/security`.
+
 TLS/SSL
 ~~~~~~~~~~~~~~~~~~~~~~
 - See :doc:`/guides/security/ssl-tls` specific guide.
