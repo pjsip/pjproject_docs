@@ -302,7 +302,7 @@ def cmd_check(args):
                 full=not args.no_api, warnings=warnings)
     results['build'] = rc == 0
     if rc == 0:
-        print('\n== Warnings in hand-written pages')
+        print('\n== Warnings in authored pages')
         results['warnings'] = check_warnings.check(
             warnings, update=args.update_known_refs) == 0
 

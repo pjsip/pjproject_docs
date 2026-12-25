@@ -660,7 +660,9 @@ Also for the content phase:
   to `master` for a status badge in `README.md`. `.gitignore` then needs a
   `!.github/` exception.
 - **Before merging:** build the branch on Read the Docs (the maintainer activates
-  it as a version), and test the setup on Windows and macOS.
+  it as a version), and test the setup on Windows and macOS. On Windows, the maintainer
+  tests the README's TL;DR flow (Claude Code sets up the tools) and the sync tools
+  (`sync-list`, `sync-apply`, the triage check), not yet run there (2026-12-25).
 
 ## Ideas, not agreed
 

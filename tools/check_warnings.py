@@ -1,7 +1,7 @@
 """Check the warnings of a nitpicky Sphinx build ("-n -w <file>").
 
 Used by "python tools/docs.py check". Warnings in the generated API pages
-(api/generated/) are ignored. In the hand-written pages every warning is a
+(api/generated/) are ignored. In the authored pages every warning is a
 problem, except unresolved references listed in known_broken_refs.txt. When a
 listed reference is fixed, remove it from the list ("docs.py check
 --update-known-refs" rewrites the list from the current build).
@@ -70,7 +70,7 @@ def check(warnings_file, update=False, log=print):
 
     if update:
         with open(KNOWN_REFS, 'wt', encoding='utf-8', newline='\n') as f:
-            f.write('# Unresolved references in the hand-written pages that '
+            f.write('# Unresolved references in the authored pages that '
                     'tools/check_warnings.py\n# tolerates. Fix them and remove '
                     'them from this list; do not add new ones.\n')
             f.writelines(f'{k}\n' for k in sorted(broken))
@@ -79,6 +79,6 @@ def check(warnings_file, update=False, log=print):
         for key in sorted(known - broken):
             log(f'fixed, remove from known_broken_refs.txt: {key}')
 
-    log(f'{errors} new warning(s) in hand-written pages; '
+    log(f'{errors} new warning(s) in authored pages; '
         f'{len(broken & known)} known broken reference(s)')
     return errors

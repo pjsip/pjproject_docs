@@ -1,2 +1,2 @@
-# Unresolved references in the hand-written pages that tools/check_warnings.py
+# Unresolved references in the authored pages that tools/check_warnings.py
 # tolerates. Fix them and remove them from this list; do not add new ones.

@@ -4,7 +4,7 @@ Used by "python tools/docs.py check". The published pages are those on the
 published branch (origin/master, else master): every page there, and every old
 URL its redirects.txt already redirects. Each must exist in the new build, as a
 page or as a redirect to an existing page. Internal links (href, src) in the
-hand-written pages must point to files that exist.
+authored pages must point to files that exist.
 """
 
 import os

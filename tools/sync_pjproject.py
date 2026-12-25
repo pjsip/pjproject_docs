@@ -492,6 +492,10 @@ def apply(until=None, to=None, dry_run=False, fetch=True, log=print):
     pjproject-done.md with a row "to triage" for each change. With dry_run,
     print what it would do and change nothing (but the fetch)."""
     would = 'would ' if dry_run else ''
+    branch = git('branch', '--show-current', cwd=REPO).strip()
+    if branch == 'master' and not dry_run:
+        sys.exit('this repository is on master: create a branch for the sync first, '
+                 'e.g. "git switch -c sync/2026-12-25 master"')
     _, _, untriaged = load_done()
     if untriaged:
         sys.exit(f'pjproject-done.md still has {len(untriaged)} row(s) "{TO_TRIAGE}": '

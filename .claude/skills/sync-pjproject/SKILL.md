@@ -28,8 +28,9 @@ and commit or push only when told. Pages follow the writing guide,
 ## 1. Plan
 
 1. Run `python tools/docs.py setup`, then `git status`: start from a clean tree, on
-   a new branch from `master` named `sync/YYYY-MM-DD` (during the docs overhaul,
-   work on `docs-overhaul` instead).
+   a new branch from `master`, with any name, e.g. `sync/2026-12-25` (during the docs
+   overhaul, work on `docs-overhaul` instead). `sync-apply` refuses to run on
+   `master`.
 2. Ask the maintainer how far to go, unless they said: a day
    (`--until YYYY-MM-DD`), a commit or a release tag (`--to REF`), or the tip of
    master (no option). Prefer steps of at most about 60 changes.
@@ -73,7 +74,7 @@ done in this step, with the reason, e.g. it needs a Mac).
   git -C docs/source/pjproject show END:pjlib/include/pj/ssl_sock.h
   ```
 
-  Search the hand-written pages (`docs/source`, not `pjproject/` or
+  Search the authored pages (`docs/source`, not `pjproject/` or
   `api/generated/`) for the feature, its names, its macros and its options, not only
   for the names `sync-list` lists. Typical work:
   - a new API, option, configuration macro or codec: the page on that topic, and an
@@ -113,7 +114,7 @@ whether to start. Wait for a yes.
    It moves the pin to the end commit, sets `triaged` in `sync/pjproject.toml`, and
    adds the step's section to `sync/pjproject-done.md`, with a row per change whose
    verdict is `to triage` (`check` fails until each has its verdict). It refuses to
-   start while rows of an earlier step are still `to triage`.
+   start while rows of an earlier step are still `to triage`, and on `master`.
 
    When the pin has commits of its own that are not on master (the submodule's
    `docs-overhaul` branch, with header comment fixes whose pjproject pull request is

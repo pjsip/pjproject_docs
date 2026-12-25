@@ -18,7 +18,7 @@ docs overhaul in progress, its plan and status, is in `OVERHAUL.md`.
 
 ## Layout
 
-- `docs/source/**/*.rst`: the hand-written pages (reStructuredText, Sphinx).
+- `docs/source/**/*.rst`: the authored pages (reStructuredText, Sphinx).
 - `docs/source/conf.py`: Sphinx configuration. A full build generates the API
   reference from the pjproject submodule (Doxygen, then breathe-apidoc).
 - `docs/source/pjproject`: the pjproject submodule. Its pinned commit is the
@@ -52,7 +52,7 @@ calling Sphinx or the scripts directly:
   the API pages but keeps the cached ones, so the preview still shows the old text,
   and `--clean` alone does not run Doxygen.
 - `python tools/docs.py check`: full, nitpicky build and every check. Run it
-  before staging; it must pass. It fails on a new warning in a hand-written page,
+  before staging; it must pass. It fails on a new warning in an authored page,
   on an unresolved API reference not in `tools/known_broken_refs.txt`, on a
   published URL that no longer resolves, on a broken internal link, on an
   unmapped section of a converted pjproject file, and on a pjproject change in the

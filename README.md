@@ -5,7 +5,7 @@
 This repository is the source of **https://docs.pjsip.org**, the documentation of
 [PJSIP](https://github.com/pjsip/pjproject). It holds:
 
-- hand-written pages in reStructuredText (`docs/source/**/*.rst`)
+- authored pages in reStructuredText (`docs/source/**/*.rst`)
 - the Sphinx configuration (`docs/source/conf.py`)
 - pjproject itself, as a Git submodule (`docs/source/pjproject`), from which the
   API reference is generated with Doxygen and Breathe
@@ -17,6 +17,47 @@ Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
 For heading levels, references to PJSIP symbols and cross-references, see the
 [writing guide](docs/source/contributing/writing-guide.rst). AI agents:
 see [CLAUDE.md](CLAUDE.md).
+
+## TL;DR
+
+Both everyday tasks are done with [Claude Code](https://claude.com/claude-code), which
+follows this repository's instructions for agents (`CLAUDE.md` and the skills in
+`.claude/skills/`).
+
+**Set up on a new computer.**
+
+You need Git, Python 3.13 (3.12 also works) and Claude
+Code. Clone the repository and start Claude Code in it:
+
+```sh
+git clone --recurse-submodules https://github.com/pjsip/pjproject_docs.git
+cd pjproject_docs
+claude
+```
+
+Then ask it: *"Set up the tools and build the docs."* It runs
+`python tools/docs.py setup`, which puts the pinned packages and Doxygen in `.venv`
+(nothing is installed outside the repository), and builds the site in
+`docs/build/html`. You can run `python -m http.server` in this directory to view
+the doc with a browser. The rest of this README explains what that does, and how to do it
+by hand.
+
+**Keep the docs up to date with pjproject.**
+
+Start `claude` in the repository and
+type:
+
+```text
+/sync-pjproject
+```
+
+or ask in your own words, e.g. *"Sync the docs with pjproject up to 2026-12-31"*, or
+*"Update the docs for the 2.19 release"*. Claude lists the changes merged into
+pjproject since the last sync, triages each one, and shows you a table of the doc
+changes it proposes. Nothing changes until you say yes. It then moves the pjproject
+pin, updates the pages, runs the checks and stages the result for your review; it
+commits and pushes only when you tell it to. See
+[Syncing the docs with pjproject](#syncing-the-docs-with-pjproject) for the steps.
 
 ## Contents
 
@@ -47,7 +88,7 @@ Python 3.12 also works, but builds are slower.
 
 | | Prose build | Full build |
 |---|---|---|
-| What it does | Builds the hand-written pages | Also runs Doxygen over pjproject and generates the API reference, as RTD does |
+| What it does | Builds the authored pages | Also runs Doxygen over pjproject and generates the API reference, as RTD does |
 | API reference pages | Missing | Generated |
 | Links to API symbols (`:cpp:any:`, `:c:macro:`) | Unresolved (plain text) | Resolved |
 | Needs | Git, Python | Git, Python, Doxygen (`setup` installs it) |
@@ -200,7 +241,7 @@ python tools/docs.py check
 It does a full build that re-reads every page with all warnings on (in
 `docs/build/check`), then checks that:
 
-- the hand-written pages have no warnings, except unresolved API references listed
+- the authored pages have no warnings, except unresolved API references listed
   in `tools/known_broken_refs.txt`. Fix a listed one and remove it from the list;
   never add one. `--update-known-refs` rewrites the list from the current build.
 - every page published on `master` still exists, as a page or as a redirect to an
@@ -249,7 +290,8 @@ In Claude Code, `/sync-pjproject` runs these steps (the skill in
 `.claude/skills/sync-pjproject/SKILL.md`) and stops for approval before it changes
 anything. By hand:
 
-1. **Start** from a clean tree, on a new branch:
+1. **Start** from a clean tree, on a new branch from `master`, with any name, for
+   example `sync/2026-12-25`. `sync-apply` refuses to run on `master`.
 
    ```sh
    python tools/docs.py setup

@@ -9,12 +9,12 @@ reworks the whole site: 314 files changed, about 23,900 lines added and 6,400 re
 pjproject's Doxygen comments, from which the API reference is generated, are fixed in a
 separate pjproject pull request.
 
-Why:
+Objectives:
 
-- **More complete:** the PJSUA-LIB and PJSIP APIs had no guide, and much of the API was
-  missing from the reference.
 - **Better organized:** pages grouped by what the reader is doing, with every moved page
   redirected.
+- **More complete:** the PJSUA-LIB and PJSIP APIs had no guide, and much of the API was
+  missing from the reference.
 - **Friendlier to search engines and LLMs:** descriptive, unique titles and URLs,
   self-contained pages that give the PJSIP release (and pull request) that introduced
   each feature, and symbols that link to the API reference.
@@ -23,6 +23,72 @@ Why:
   OS, and fails on any broken API reference. A sync process moves the docs forward with
   pjproject one step at a time: each change merged into `master` is triaged, and the
   pages are updated with it, by an agent skill run on demand.
+
+
+## Reorganization
+
+Restructuring of the docs, with a redirect for every moved or removed page (122
+published URLs now redirect):
+
+- *Get Started* is split into two menu groups: **Building PJSIP**, by target platform
+  (Android, iOS, Linux/macOS/Unix, Windows, Zephyr RTOS), with one reference page per
+  build system (GNU, CMake, Visual Studio); and **Developing with PJSIP**, by language
+  (C, C++, Python, Java and Kotlin, C#), each with a first program.
+- The guides follow the API layers, PJSUA-LIB first as the flagship API: the PJSUA-LIB
+  Guide, the PJSUA2 Guide and the PJSIP Guide. The PJSUA2 Guide covers programming
+  only; building the library and the bindings moved to Get Started.
+- *Guides* replaces *Specific Guides*, in topic sections: SIP, Network and NAT,
+  Security, Audio, Video, Media, Third-party libraries, Performance and footprint,
+  Porting, and Programming and internals.
+- *Troubleshooting* is a section of its own: logging and diagnostics, then audio, video
+  and network problems.
+- The API reference has the same pages for each library: an index, features, using
+  (with a complete example), API groups and samples. All samples are on one page, with
+  pjsua and its CLI manual.
+- Descriptive, unique page titles, hyphenated URLs and short menu titles; a
+  *Contributing* section with the writing guide.
+
+## New Content
+
+- PJSUA-LIB Guide: concepts, initialization and transports, accounts, calls, media,
+  presence and messaging, network and security, logging
+- PJSIP Guide: an introduction, and Getting Started with `embedded_ua.c`
+- PJSUA2 Guide: new pages for features, object lifetime, thread registration, the
+  mapping to PJSUA-LIB, call control, call quality, audio devices, codecs, NAT
+  traversal, network changes, TLS and SRTP, and logging
+- A first program in C, C++, Python, Java and Kotlin, and C#, each built and run
+- The build system pages (GNU, CMake, Visual Studio) and an index page for each target
+- Zephyr RTOS: 13 pages, converted from pjproject's `README_Zephyr.md`
+- API reference: features and a usage page with a complete example for each library;
+  the API missing from the reference added by the pjproject pull request
+- Security page (under Overview): advisories, reporting a vulnerability, how the code
+  is tested, and the security features
+- Porting guides (under Guides): Porting PJLIB, and Audio, video and codecs
+- Troubleshooting pages for audio, video and network problems
+- The writing guide's rules for pages and example programs (under Contributing)
+
+## Content Verification
+
+- Each page checked against the pjproject source at the pinned commit: the PJSUA-LIB,
+  PJSUA2 and PJSIP Guides, Get Started, the API reference pages, every Guides and
+  Troubleshooting page, and the pjsua CLI manual
+- The features datasheet completed (15 features it missed), with the RFCs, and the
+  release and pull request of each feature
+- The content kept consistent between pages: pages that covered the same thing were
+  merged, or the shared part moved to one page that the others link to
+- The example programs built and run, the snippets compiled, and the output excerpts
+  taken from real runs
+- Every API reference on the pages resolves (85 did not at the start)
+- The builds tested as the pages describe them: Linux with make and CMake, and Android
+- Header comments found wrong fixed in the pjproject pull request; code problems listed
+  in "Found in the code, not fixed"
+- Still to do: the iOS pages on a Mac, and the Windows pages on Windows
+
+## Semi-automatic updates
+
+See the **TL;DR** section in the README.
+
+## Changes
 
 The main changes:
 
@@ -49,8 +115,8 @@ The main changes:
    remain are in PJLIB's test sources.
 6. **"Guides" replaces "Specific Guides".** The pages are regrouped into topic sections
    with descriptive URLs. A Porting section is new, and Troubleshooting is now its own
-   section. Errors found along the way were fixed, but the pages have not yet been
-   reviewed one by one.
+   section. Every page was reviewed against the source, for structure, correctness and
+   language.
 7. **Checked against the source and against each other.** The PJSUA-LIB, PJSUA2 and
    PJSIP Guides, the Get Started pages, the API reference pages and the features
    datasheet were checked against pjproject at the pinned commit. The datasheet now
@@ -69,7 +135,6 @@ The main changes:
    process, run by an agent skill, triages the changes merged into pjproject before the
    pin moves; `check` fails when the pin contains a change that is not triaged.
 
-## Changes
 
 ### 1. Get Started
 
@@ -413,7 +478,8 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - [x] The sync process: triage of pjproject's merged pull requests and releases, its
       state in `sync/`, and an agent skill that runs it.
 - [ ] The first sync steps, from 2026-12-01, as the test of the sync process.
-- [ ] Build the branch on Read the Docs; test the setup on Windows and macOS again.
+- [ ] Build the branch on Read the Docs; test the setup on Windows and macOS again,
+      including the README's TL;DR flow and the sync tools on Windows (maintainer).
 - [ ] CI for pull requests (added last, once the rest of the overhaul is done).
 - [x] Say that PJSIP is a security-conscious project: it publishes security advisories
       and supports security features.
@@ -431,7 +497,7 @@ On Linux, Doxygen 1.9.8:
   Breathe renders is identical.
 - **Reorganization:** every page of the old site still resolves (as a page or a
   redirect), and all internal links in the built HTML resolve.
-- **`check` passes:** no new warnings in hand-written pages, and no unresolved API
+- **`check` passes:** no new warnings in authored pages, and no unresolved API
   reference.
 - **Zephyr conversion:** every sentence of `README_Zephyr.md` appears on its mapped
   page, except the "section N" references, which became links.
