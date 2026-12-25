@@ -291,8 +291,9 @@ pick up, by machine:
 - **Mac:** item 2 (the Swift and Objective-C page) and the iOS to-do list in item 3,
   including the new `ios/using` page. Run `setup` first and check that it reports
   Doxygen 1.9.8 ("Windows setup", last point).
-- **Windows:** `windows/build_vs`, as approved in item 3; propose the
-  `build_vs`/`build_cmake` question first.
+- **Windows:** `windows/build_vs` and `windows/build_cmake`, as approved in item 3,
+  with what both builds share moved to the Windows `build_instructions` page (decided
+  2026-12-25). Wait for the maintainer's go before starting.
 - **Any machine:** item 5.
 
 Each session reads `CLAUDE.md` first: proposals before changes, and the maintainer's
@@ -383,9 +384,13 @@ In this order:
    - Build and test each step on Windows; check every fact against `build/vs` and
      `pjsip-apps/build`.
    - Since this was agreed, Android and iOS kept their pages, with what applies to both
-     builds moved to the target's `build_instructions` (above). Before writing, propose
-     to the maintainer whether to do the same for `windows/build_vs` and
-     `windows/build_cmake`.
+     builds moved to the target's `build_instructions` (above). Decided (maintainer,
+     2026-12-25): do the same for Windows, consistent with Android and iOS. What
+     applies to both `windows/build_vs` and `windows/build_cmake` (for example the
+     requirements, `config_site.h`, OpenSSL and the video libraries, wherever both
+     builds use them) moves to the Windows section's `build_instructions` page, and the
+     two pages keep only what is specific to their build. Not started: the maintainer
+     will say when.
 4. Done 2026-12-22: the known broken references, all 43 (`tools/known_broken_refs.txt`
    is empty; `check` now fails on any unresolved reference). 23 had the wrong role or
    were PJSUA2 typedefs, which the reference declared without `pj::`. `conf.py`
