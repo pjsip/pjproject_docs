@@ -611,6 +611,29 @@ The README was followed on Windows 10 from a fresh clone; `check` passes.
 - Not yet tested: the Doxygen install on macOS (from the `.dmg`). Run `setup` on a
   Mac and check that it reports Doxygen 1.9.8.
 
+Retested 2026-12-25 at the pin `253d9c30d`, from a fresh clone: the README's TL;DR
+steps (clone, `setup`, `build`), `sync-status`, `sync-list` (labels and advisories
+through `gh`), `sync-apply --dry-run` and `check` (all five checks ok, 14 minutes)
+work on Windows. Not run: a real `sync-apply`, and the `claude` command itself.
+
+- `docs.py` runs every command in Python's UTF-8 mode (`PYTHONUTF8=1`). Without it,
+  Python on Windows reads `git` and `gh` output in the ANSI code page: an em dash in
+  a pull request title came out garbled, and a closing quote (U+201D) in a title or
+  an advisory made `sync-list` fail with `UnicodeDecodeError`.
+- The README lists `gh` (signed in) as a prerequisite for syncing, and says to check
+  out the submodule's `docs-overhaul` branch before `sync-apply`.
+- **To fix:** a copy built before a pull that moves the pin fails until its
+  generated files are cleared. `check` stopped with "api/generated/pjnath/group/
+  group__nat__intro still exists, so it cannot be redirected": `conf.py` checks the
+  redirects against the stale `docs/source/api/generated` before it regenerates the
+  API pages. Then `build` failed in Breathe with "Cannot find file:
+  .../pjnath/docs/xml/group__nat__intro.xml", from the stale `docs/build/doctrees`.
+  The way out: delete `docs/source/api/generated` and run `build --clean`. `setup` or
+  `build` could clear both when the pin has moved.
+- **Next sync:** `sync-apply --dry-run` up to `cd9ddf455` (master, 2026-12-23) says
+  the merge into the submodule's `docs-overhaul` branch conflicts in
+  `pjlib-util/include/pjlib-util/dns_server.h`.
+
 ## Linux setup (tested 2026-12-16)
 
 Ubuntu 26.04 x86_64, Python 3.14, from a fresh clone: `setup` checked out the
@@ -660,9 +683,8 @@ Also for the content phase:
   to `master` for a status badge in `README.md`. `.gitignore` then needs a
   `!.github/` exception.
 - **Before merging:** build the branch on Read the Docs (the maintainer activates
-  it as a version), and test the setup on Windows and macOS. On Windows, the maintainer
-  tests the README's TL;DR flow (Claude Code sets up the tools) and the sync tools
-  (`sync-list`, `sync-apply`, the triage check), not yet run there (2026-12-25).
+  it as a version), and test the setup on macOS. Windows: the TL;DR flow and the sync
+  tools were tested on 2026-12-25 ("Windows setup"), except a real `sync-apply`.
 
 ## Ideas, not agreed
 

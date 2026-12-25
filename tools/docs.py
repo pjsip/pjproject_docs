@@ -469,10 +469,13 @@ def main():
 
     args = ap.parse_args()
 
-    if args.command != 'setup' and not in_venv():
+    # Run inside .venv, in UTF-8 mode: on Windows, Python otherwise reads the output
+    # of git and gh in the ANSI code page, which garbles UTF-8 text or fails on it.
+    if args.command != 'setup' and not (in_venv() and sys.flags.utf8_mode):
         if not os.path.exists(VENV_PY):
             sys.exit('No .venv yet: run "python tools/docs.py setup" first.')
-        sys.exit(subprocess.run([VENV_PY] + sys.argv).returncode)
+        env = dict(os.environ, PYTHONUTF8='1')
+        sys.exit(subprocess.run([VENV_PY] + sys.argv, env=env).returncode)
 
     # The Doxygen in .venv comes first, for conf.py's full build.
     d = venv_doxygen_dir()

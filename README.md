@@ -26,8 +26,9 @@ follows this repository's instructions for agents (`CLAUDE.md` and the skills in
 
 **Set up on a new computer.**
 
-You need Git, Python 3.13 (3.12 also works) and Claude
-Code. Clone the repository and start Claude Code in it:
+You need Git, Python 3.13, Claude Code and, for syncing, the GitHub CLI (`gh`).
+Clone the repository and start Claude Code in it (on Windows, run
+`git config --global core.longpaths true` first):
 
 ```sh
 git clone --recurse-submodules https://github.com/pjsip/pjproject_docs.git
@@ -35,12 +36,9 @@ cd pjproject_docs
 claude
 ```
 
-Then ask it: *"Set up the tools and build the docs."* It runs
-`python tools/docs.py setup`, which puts the pinned packages and Doxygen in `.venv`
-(nothing is installed outside the repository), and builds the site in
-`docs/build/html`. You can run `python -m http.server` in this directory to view
-the doc with a browser. The rest of this README explains what that does, and how to do it
-by hand.
+Then ask it: *"Set up the tools and build the docs."* To view the result, run
+`python -m http.server` in `docs/build/html` and browse to http://localhost:8000.
+The rest of this README explains what that does, and how to do it by hand.
 
 **Keep the docs up to date with pjproject.**
 
@@ -113,6 +111,12 @@ full build when the pjproject submodule has moved.
 You need Git and Python 3.13 or newer (3.12 also works, but builds are slower).
 Doxygen, which full builds need, is not a prerequisite: the setup step installs
 it inside the repository, in the version RTD uses.
+
+To sync the docs with pjproject (see
+[Syncing the docs with pjproject](#syncing-the-docs-with-pjproject)), you also need
+the GitHub CLI, `gh`, signed in to GitHub with `gh auth login`. Install it with
+`sudo apt install gh` (Debian, Ubuntu), `sudo dnf install gh` (Fedora),
+`brew install gh` (macOS) or `winget install GitHub.cli` (Windows).
 
 **Linux (Debian 13, Ubuntu 25.04 or newer)**
 
@@ -298,6 +302,17 @@ anything. By hand:
    git switch -c sync/2026-12-25 master
    ```
 
+   `setup` leaves the submodule at the pin, on a detached HEAD. When the pin has
+   commits that are not on pjproject `master` (header comment fixes whose pjproject
+   pull request is still open), check out the branch that holds them, and check
+   that its tip is the pin; otherwise `sync-apply` stops with "no local branch
+   points at it". During the docs overhaul, that branch is `docs-overhaul`:
+
+   ```sh
+   git -C docs/source/pjproject checkout docs-overhaul
+   git submodule status          # no "+": the branch's tip is the pin
+   ```
+
 2. **List the changes** of the step, up to a day, a commit or a release tag (by
    default, the tip of `master`). Keep steps to about 60 changes.
 
@@ -403,6 +418,10 @@ python tools/docs.py sync-status
 
 
 ## Testing the example programs
+
+The steps in this section are for Linux. On Windows, follow them in WSL (Windows
+Subsystem for Linux), in a clone in the Linux file system (such as your WSL home
+directory, not under `/mnt/c`), set up there with `python3 tools/docs.py setup`.
 
 The Getting Started pages show complete programs, built and run as
 shown here; the other pages use snippets, which must compile. Both need a C and C++
