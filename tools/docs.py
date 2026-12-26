@@ -231,6 +231,56 @@ def placeholder_pages():
 
 # -- commands -----------------------------------------------------------------
 
+def git_output(*args, cwd=REPO):
+    """The output of a git command, or None if it fails."""
+    p = subprocess.run(['git', *args], cwd=cwd, stdout=subprocess.PIPE,
+                       stderr=subprocess.DEVNULL, encoding='utf-8')
+    return p.stdout.strip() if p.returncode == 0 else None
+
+
+def update_submodule():
+    """Check out the pjproject submodule at its pin.
+
+    A pull that moves the pin leaves the submodule at the old one. Move it,
+    unless that would leave work behind: modified files, or commits that are on
+    no remote branch. Then clear what was generated from the old commit, which
+    makes the next build fail.
+    """
+    sub = os.path.join(SRC, 'pjproject')
+    update = ['git', 'submodule', 'update', '--init', 'docs/source/pjproject']
+    if not os.path.isfile(os.path.join(sub, 'version.mak')):
+        return run(update, cwd=REPO)
+
+    # The pin in the index, so that a staged move of the pin is respected.
+    pin = git_output('rev-parse', ':docs/source/pjproject')
+    head = git_output('rev-parse', 'HEAD', cwd=sub)
+    if not pin or not head:
+        print('Cannot read the pjproject pin; the submodule is left as it is.')
+        return 1
+    if head == pin:
+        return 0
+
+    reason = None
+    if git_output('status', '--porcelain', '--untracked-files=no', cwd=sub) != '':
+        reason = 'it has modified files'
+    elif not git_output('branch', '-r', '--contains', head, cwd=sub):
+        reason = 'its commit is on no remote branch'
+    if reason:
+        print(f'Warning: the pjproject submodule is at {head[:9]}, not at the '
+              f'pin {pin[:9]}, and was not moved: {reason}. Save that '
+              f'work, then run: git submodule update docs/source/pjproject')
+        return 0
+
+    rc = run(update, cwd=REPO)
+    if rc:
+        return rc
+    shutil.rmtree(os.path.join(SRC, 'api', 'generated'), ignore_errors=True)
+    shutil.rmtree(os.path.join(BUILD, 'doctrees'), ignore_errors=True)
+    print(f'pjproject moved from {head[:9]} to the pin {pin[:9]}; the API pages '
+          f'generated from the old one were removed. Run build --full.')
+    return 0
+
+
 def cmd_setup(args):
     if sys.version_info < MIN_PYTHON:
         sys.exit(f'Python {MIN_PYTHON[0]}.{MIN_PYTHON[1]} or newer is needed; '
@@ -240,10 +290,9 @@ def cmd_setup(args):
               f'faster with {RECOMMENDED_PYTHON[0]}.{RECOMMENDED_PYTHON[1]} or '
               f'newer. To switch, delete .venv and run setup with the newer '
               f'Python.')
-    if not os.path.isfile(os.path.join(SRC, 'pjproject', 'version.mak')):
-        rc = run(['git', 'submodule', 'update', '--init'], cwd=REPO)
-        if rc:
-            return rc
+    rc = update_submodule()
+    if rc:
+        return rc
     if not os.path.exists(VENV_PY):
         rc = run([sys.executable, '-m', 'venv', VENV])
         if rc:

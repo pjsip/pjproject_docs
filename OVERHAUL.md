@@ -27,7 +27,7 @@ that pjproject #5293 had removed.
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
 | 3. Content: rewrite and update pages, fix the known broken references | in progress: known broken references all fixed (2026-12-22); Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index, and the Java and C# binding pages, built and tested on Linux with make and CMake) |
-| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | tooling built 2026-12-24 and committed; first test step (up to 2026-12-10) done 2026-12-25, staged (see "Phase 4: sync with pjproject") |
+| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | tooling built 2026-12-24 and committed; first test step (up to 2026-12-10) done 2026-12-25, committed and pushed (see "Phase 4: sync with pjproject") |
 
 ## Phase 2: structure
 
@@ -89,7 +89,7 @@ after the maintainer confirms. For each library:
     library, and the comment fixes found while writing the guides. Add each comment
     fix there, and a summary of it under item 5 of the root `PR.md` if it changes
     what that says.
-- The pin points to that branch (pjproject `2bd603350`, moved with each comment fix), so
+- The pin points to that branch (pjproject `253d9c30d`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -270,9 +270,9 @@ pin and updates the pages.
 - **First test:** step by step, the first up to 2026-12-10 (`sync-list --until
   2026-12-10`, 59 changes: 26 to look at, 29 by title, 4 tests or CI only), then
   later dates; the pjproject pull request's merge is picked up by a later step.
-  Step 1 done 2026-12-25 (staged, not committed): triaged by three agents, every
+  Step 1 done 2026-12-25: triaged by three agents, every
   proposed change checked in the source; `sync-apply` merged `cd8cbc96c` into the
-  submodule's `docs-overhaul` (`253d9c30d`, the new pin, not pushed yet). 9 changes
+  submodule's `docs-overhaul` (`253d9c30d`, the new pin). 9 changes
   updated pages (#5476 configure's Apple TLS selectors, #5474 `verify_server_name`,
   #5475 the AVFoundation capture error event, #5510 and #5513 the iOS renderers,
   #5500 the default qop, #5491 the digest nonce generator, #5503 the WASAPI
@@ -285,7 +285,7 @@ pin and updates the pages.
 
 ## Next
 
-State as of 2026-12-18, everything committed and pushed on `docs-overhaul`. Where to
+State as of 2026-12-27, everything committed and pushed on `docs-overhaul`. Where to
 pick up, by machine:
 
 - **Mac:** item 2 (the Swift and Objective-C page) and the iOS to-do list in item 3,
@@ -294,7 +294,8 @@ pick up, by machine:
 - **Windows:** `windows/build_vs` and `windows/build_cmake`, as approved in item 3,
   with what both builds share moved to the Windows `build_instructions` page (decided
   2026-12-25). Wait for the maintainer's go before starting.
-- **Any machine:** item 5.
+- **Any machine:** the next sync step (phase 4; see "Next sync" under "Windows setup"),
+  then item 5, which comes last.
 
 Each session reads `CLAUDE.md` first: proposals before changes, and the maintainer's
 "go" before starting each one.
@@ -627,14 +628,15 @@ work on Windows. Not run: a real `sync-apply`, and the `claude` command itself.
   an advisory made `sync-list` fail with `UnicodeDecodeError`.
 - The README lists `gh` (signed in) as a prerequisite for syncing, and says to check
   out the submodule's `docs-overhaul` branch before `sync-apply`.
-- **To fix:** a copy built before a pull that moves the pin fails until its
-  generated files are cleared. `check` stopped with "api/generated/pjnath/group/
+- **Fixed 2026-12-27:** a copy built before a pull that moves the pin failed until its
+  generated files were cleared. `check` stopped with "api/generated/pjnath/group/
   group__nat__intro still exists, so it cannot be redirected": `conf.py` checks the
   redirects against the stale `docs/source/api/generated` before it regenerates the
   API pages. Then `build` failed in Breathe with "Cannot find file:
   .../pjnath/docs/xml/group__nat__intro.xml", from the stale `docs/build/doctrees`.
-  The way out: delete `docs/source/api/generated` and run `build --clean`. `setup` or
-  `build` could clear both when the pin has moved.
+  `setup` now moves the submodule to the pin and clears both, unless the
+  submodule has modified files or unpushed commits. After moving the submodule by hand,
+  delete `docs/source/api/generated` and run `build --full --clean`.
 - **Next sync:** `sync-apply --dry-run` up to `cd9ddf455` (master, 2026-12-23) says
   the merge into the submodule's `docs-overhaul` branch conflicts in
   `pjlib-util/include/pjlib-util/dns_server.h`.

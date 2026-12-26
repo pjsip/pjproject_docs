@@ -197,7 +197,7 @@ fetches the pjproject submodule.
 python tools/docs.py setup
 ```
 
-This checks out the pjproject submodule if it is missing, creates a Python virtual
+This checks out the pjproject submodule at its pin, creates a Python virtual
 environment in `.venv`, and installs in it:
 
 - the exact package versions RTD uses (`requirements.txt`)
@@ -212,8 +212,10 @@ by themselves; there is nothing to activate. Where no official Doxygen build
 exists (Linux on Arm, for example), `setup` says so and the Doxygen on `PATH` is
 used; `setup`, `build --full` and `check` warn if it is not 1.9.8.
 
-Run `setup` again after `requirements.txt` or the Doxygen version changes. To
-start from scratch, delete `.venv` first.
+Run `setup` again after pulling. If the pull moved the pjproject pin, it moves the
+submodule there and removes the API pages generated from the old commit; run
+`build --full` next. It leaves a submodule with modified files or unpushed commits
+alone, and says so. To start from scratch, delete `.venv` first.
 
 ### 4. Build
 
