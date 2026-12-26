@@ -20,11 +20,11 @@ see [CLAUDE.md](CLAUDE.md).
 
 ## TL;DR
 
-Both everyday tasks are done with [Claude Code](https://claude.com/claude-code), which
-follows this repository's instructions for agents (`CLAUDE.md` and the skills in
-`.claude/skills/`).
+The two tasks below are done with [Claude Code](https://claude.com/claude-code),
+which follows this repository's instructions for agents (`CLAUDE.md` and the
+skills in `.claude/skills/`). Linux, macOS, and Windows are supported.
 
-**Set up on a new computer.**
+**Set up on a new computer**
 
 You need Git, Python 3.13, Claude Code and, for syncing, the GitHub CLI (`gh`).
 Clone the repository and start Claude Code in it (on Windows, run
@@ -40,10 +40,9 @@ Then ask it: *"Set up the tools and build the docs."* To view the result, run
 `python -m http.server` in `docs/build/html` and browse to http://localhost:8000.
 The rest of this README explains what that does, and how to do it by hand.
 
-**Keep the docs up to date with pjproject.**
+**Keep the docs up to date with pjproject**
 
-Start `claude` in the repository and
-type:
+Start `claude` in the repository and type:
 
 ```text
 /sync-pjproject
