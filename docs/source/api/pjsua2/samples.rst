@@ -45,7 +45,9 @@ the page of the language: :doc:`Python </get-started/python>`,
      - A console program and a Windows Forms application using the C# binding.
    * - :sourcedir:`pjsua2maui <pjsip-apps/src/swig/csharp/pjsua2maui>`
      - PJSUA2 (C#, .NET MAUI)
-     - A .NET MAUI app for Android and iOS that makes audio and video calls (:pr:`4078`).
+     - A .NET MAUI app for Android and iOS that makes audio and video calls (:pr:`4078`);
+       in pjproject ``master`` after 2.18 (:pr:`4999`), also for Mac Catalyst and Windows,
+       both experimental.
        It replaces the Xamarin app.
    * - :sourcedir:`pjsua2xamarin <pjsip-apps/src/swig/csharp/pjsua2xamarin>`
      - PJSUA2 (C#, Xamarin)

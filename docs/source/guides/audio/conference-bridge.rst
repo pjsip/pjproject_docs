@@ -335,7 +335,15 @@ the queued ops are synchronous:
   can also be given to a new port while the removal of its previous
   port is still queued (:issue:`4706`); an application that tracks
   ports by slot ID should wait for the removal's op-completion
-  callback before reusing its record of the slot.
+  callback before reusing its record of the slot. In pjproject
+  ``master`` after 2.18 (:pr:`5522`),
+  :cpp:any:`pjmedia_conf_remove_port2` takes the port that the caller
+  expects in the slot
+  (:cpp:any:`pjmedia_conf_remove_port_param::port`) and removes it only
+  if the slot still holds that port: it returns ``PJ_ENOTFOUND`` when
+  the slot is empty, is being removed or holds another port, and
+  ``PJ_EBUSY`` while a detach or replace of the slot is pending.
+  PJSUA-LIB and PJSUA2 do not wrap it.
 - **Reading state while ops are pending.** Several read-side
   functions —
   :cpp:any:`pjmedia_conf_get_port_count`,

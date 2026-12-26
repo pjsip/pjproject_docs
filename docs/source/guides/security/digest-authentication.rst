@@ -263,7 +263,12 @@ plaintext password. To use it:
 4. Provide the AKA inputs in the ``ext.aka`` sub-struct: ``k``
    (permanent subscriber key), ``op`` (operator variant), ``amf``
    (authentication management field), and ``cb`` — a callback that
-   computes the AKA response from the challenge.
+   computes the AKA response from the challenge. In pjproject
+   ``master`` after 2.18 (:pr:`5526`),
+   :cpp:any:`pjsip_auth_create_aka_response` does not use ``amf``: it
+   verifies the MAC of the challenge with the AMF that the challenge
+   carries in AUTN, as 3GPP TS 33.102 specifies. Up to 2.18 it used
+   ``amf`` from the credential.
 5. The PJSUA2 equivalent fields are :cpp:any:`pj::AuthCredInfo::akaK`,
    :cpp:any:`pj::AuthCredInfo::akaOp`, and
    :cpp:any:`pj::AuthCredInfo::akaAmf`.

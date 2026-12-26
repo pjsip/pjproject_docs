@@ -54,7 +54,8 @@ checks on its code:
 - **Static analysis.** GitHub CodeQL analyzes every pull request and the ``master``
   branch, and once a week; Coverity Scan analyzes the code every day.
 - **Sanitizers.** The Linux CI runs the test suites built with AddressSanitizer and
-  ThreadSanitizer.
+  ThreadSanitizer, and, in pjproject ``master`` after 2.18 (:pr:`5533`), with
+  UndefinedBehaviorSanitizer in the jobs that use AddressSanitizer.
 
 
 Security features

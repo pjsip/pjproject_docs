@@ -78,3 +78,68 @@ Rows only grow: do not rewrite the verdicts of earlier steps.
 | #5523 | Test the DirectShow and SDL video devices on Windows CI with a virtual camera | no doc change |  |
 | 7a0e13721 | Remote assertion failure on an outgoing call to a target URI with embedded header fields (security fix) (GHSA-p9gm-7445-jcph) | no doc change |  |
 | #5491 | pjsip: generate digest challenge nonce with pj_csrand_bytes() | updated | guides/porting/porting-pjlib, guides/security/digest-authentication |
+
+## 2026-12-27: master up to 2026-12-18 (2e7dc1614), 60 changes
+
+| Change | Title | Verdict | Pages |
+|---|---|---|---|
+| #5520 | Check the Metal renderer's output on macOS CI | no doc change |  |
+| #5428 | pjmedia: VPX encoder error resilience and VP8 corruption detection | no doc change |  |
+| #5516 | clamp out-of-range max-fs in pjmedia_vid_codec_vpx_parse_fmtp | no doc change |  |
+| #5522 | pjmedia: Remove a conference port only while its slot still holds it | updated | guides/audio/conference-bridge |
+| #5489 | pjsip, pjnath: compare authentication digests in constant time | no doc change |  |
+| a801ba6fb | Use-after-free when matching trickle ICE candidates of an incoming call (security fix) (GHSA-rj45-93f5-gf43) | no doc change |  |
+| 40dfeb29c | Use-after-free of the presence status on a NOTIFY with an X-PIDF body (security fix) (GHSA-7x79-2vx6-fmcg) | no doc change |  |
+| #5533 | Run UBSan in the Default CI jobs, and fix what it finds | updated | overview/security |
+| #5528 | ssl_sock_apple: report the trust evaluation error precisely | no doc change |  |
+| #5542 | Fix flaky sleep_test: retry an out-of-tolerance sleep in ci-mode | no doc change |  |
+| #5526 | Fix AKA MAC verification to use the AMF from AUTN instead of the credential | updated | guides/security/digest-authentication |
+| #5532 | pjmedia: apply tone fades equally to both stereo channels | no doc change |  |
+| #5541 | pjmedia: reject RTCP feedback messages with an empty FCI list | no doc change |  |
+| #5531 | Fix pjsua --auto-play and --auto-play-hangup help text | no doc change |  |
+| #5539 | pjsip: accept AKA challenges without OpenSSL; fix NULL dereference in auth trace | no doc change |  |
+| #5538 | DTLS-SRTP: tear down the media on a fingerprint mismatch | no doc change |  |
+| #5536 | pjsua-lib: decline unusable media lines of a re-offer instead of dropping media | no doc change |  |
+| #5537 | pjsip: Don't process a UDP request truncated by the receive buffer | no doc change |  |
+| c903b9b44 | Remote assertion failure on session refresh after a failed early SDP negotiation (security fix) (GHSA-fpqm-8fpf-p73h) | no doc change |  |
+| #5548 | pjmedia: don't run out of dynamic PTs on duplicate rtpmaps | no doc change |  |
+| #5550 | pjsip-ua: don't reuse the cached ACK while an earlier send is in flight | no doc change |  |
+| #5490 | pjsip: keep the memory of a terminated transaction's request until its send ends, and don't send it | no doc change |  |
+| #5530 | Fix steady 8 kHz tone from G.722 decoder after a source change | no doc change |  |
+| #5529 | pjmedia: add PJMEDIA_DISABLE_DENORMALS for audio threads | no doc change |  |
+| 26d5f7bf3 | SIP header injection via header fields in transfer, redirection and remote target URIs (security fix) (GHSA-7c5m-w2r6-wgww) | no doc change |  |
+| #5545 | pjmedia: check the decoder fallback list in Android MediaCodec | no doc change |  |
+| #5547 | Preserve partial G.711 frames across consecutive RTP packets | no doc change |  |
+| #5552 | pjmedia: Fix to const warning as error on MSVC. | no doc change |  |
+| #5549 | pjmedia: release the conference master port's group lock on destroy | no doc change |  |
+| 7c03297ab | Unbounded REGISTER retry loop on repeated 423 responses in the registration client (security fix) (GHSA-8jmc-vhp9-v9c9) | no doc change |  |
+| #5544 | pjmedia: size the video RX reassembly array from the jitter buffer | no doc change |  |
+| a6c1c7341 | Held call keeps sending audio after a re-offer changes a media line type (security fix) (GHSA-g8g6-3xpj-g6qv) | no doc change |  |
+| c2647656c | Reachable assertion when the AI media port sends on a closed WebSocket connection (security fix) (GHSA-r8j6-83pj-8rj9) | no doc change |  |
+| 1a5f7ddde | Use-after-free when the AI media port is destroyed while receiving from the AI service (security fix) (GHSA-6p73-78rw-3vgj) | no doc change |  |
+| #5556 | Don't hold the ioqueue key lock in the connect callback on the exception path | no doc change |  |
+| #4999 | MAUI sample: add experimental Mac Catalyst and Windows support | updated | get-started/csharp, api/pjsua2/samples |
+| #5564 | pjlib: copy the canonical name from the terminated copy on Android | no doc change |  |
+| 3b48e315f | Part of a SIP message received over TCP or TLS can be processed as a new message (security fix) (GHSA-ww8p-jxp4-x759) | no doc change |  |
+| 6008d856d | Remote assertion failure on session refresh in an early dialog without SDP (security fix) (GHSA-cpx5-rvgv-rjg9) | no doc change |  |
+| #5565 | MAUI sample: show video in the call page on Windows, and fix Quit | updated | get-started/csharp |
+| 09d56a50e | Remote crash on a session refresh in an early dialog (security fix) (GHSA-4qg8-cch8-j6p6) | no doc change |  |
+| #5563 | Code style CI: prevent mixing tabs and spaces | no doc change |  |
+| #5567 | Fix flaky inv_no_neg_test: wait for the early dialog before sending UPDATE or PRACK | no doc change |  |
+| #5562 | pjnath: cap ICE nomination delay for direct pairs | no doc change |  |
+| #5569 | pjmedia: don't assert on the port counts when removing a new conference port | no doc change |  |
+| #5571 | pjsip-test: wait for a module to finish loading in init_ua_layer() | no doc change |  |
+| #5570 | pjmedia: don't assert on a repeated dynamic PT in the local offer (GHSA-8vwv-m33j-pqx9) | no doc change |  |
+| b6981e8a7 | Use-after-free in PJSIP reliable provisional response (100rel) retransmission (security fix) (GHSA-hvqg-h943-wqwj) | no doc change |  |
+| #5573 | ci: let started master runs finish, and delete superseded cancelled ones | no doc change |  |
+| #5575 | pjsua-lib: let the OS pick the RTP port on every retry when port is 0 | no doc change |  |
+| #5551 | pjsip: don't ignore tel ext/isub and SIP header params in uri_cmp | no doc change |  |
+| #5577 | Fix intermittent CI failures in pjsip-test and ice_test | no doc change |  |
+| #5576 | pjmedia: build the FFmpeg video codec wrapper with FFmpeg 9 | no doc change |  |
+| #5581 | pjsip-test: don't register test modules inside the critical section | no doc change |  |
+| 7abc99cbf | Stale audio samples returned by the audio stream when the decoder outputs less than a frame (security fix) (GHSA-q66j-4rp4-fqc3) | no doc change |  |
+| #5579 | pjnath: fix the UPnP build with a CMake-built libupnp 1.14.x | no doc change |  |
+| 6def321f4 | Use-after-free in PJSUA call replacement during media setup (security fix) (GHSA-qpmp-5vc3-hj32) | no doc change |  |
+| 0f57ac9f4 | Assertion failure on a 401/407/422 response received after the invite session has ended (security fix) (GHSA-m94x-x97f-qg5q) | no doc change |  |
+| #5582 | pjsip-ua: don't negotiate SDP when ACKing a 2xx after the session is disconnected | no doc change |  |
+| #5583 | pjsip: keep a listener valid while a transport selector refers to it | no doc change |  |

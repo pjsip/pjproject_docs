@@ -3,7 +3,7 @@ Getting Started with PJSUA2 in C#
 
 PJSUA2's C# binding is generated with SWIG from the C++ API: a C# application uses the
 same classes and methods as the C++ one, with the fields as properties. It is used in
-.NET applications, and in .NET MAUI apps for Android and iOS. This page builds the
+.NET applications, and in .NET MAUI apps. This page builds the
 binding, and shows a first PJSUA2 program in C#, how to register with a SIP server, and
 what is specific to C#.
 
@@ -15,7 +15,7 @@ Building the C# binding
 -----------------------
 
 This section builds the C# binding with SWIG: for a .NET application on Linux, macOS or
-Windows, and for .NET MAUI apps on Android and iOS.
+Windows, and for .NET MAUI apps.
 
 The binding has two parts: the C# classes that SWIG generates from the C++ API, in a
 namespace chosen when they are generated, and the native library that they call with
@@ -122,6 +122,18 @@ copies them and the C# classes, in the namespace ``libpjsua2.maui``, into the sa
 Xamarin sample in ``pjsua2xamarin``. With CMake, ``PJ_BUILD_SWIG_CSHARP`` does the same
 when building for Android or iOS, into the MAUI project that ``PJSUA2_MAUI_DIR`` names
 (see :doc:`/get-started/build-systems/cmake/options`).
+
+In pjproject ``master`` after 2.18 (:pr:`4999`, :pr:`5565`), the sample also runs on
+Mac Catalyst and on Windows, both experimental, and needs the .NET 10 SDK (its solution
+is ``pjsua2maui.slnx``):
+
+- Mac Catalyst: configure PJSIP with ``configure-iphone`` and a ``-macabi`` target, as
+  the sample's README shows; ``make`` in ``pjsip-apps/src/swig/csharp`` then puts the
+  binding in the sample's ``Platforms/MacCatalyst`` directory.
+- Windows: build the binding with CMake and ``PJ_BUILD_SWIG_CSHARP``, then copy the C#
+  classes to the sample's ``Platforms/Windows/pjsua2`` directory and ``pjsua2.dll`` to
+  ``Platforms/Windows/Native/x64``. CMake copies the binding into the MAUI project by
+  itself only for Android and iOS.
 
 The sample's README, :source:`pjsip-apps/src/swig/csharp/pjsua2maui/README.md`, gives
 the steps to set up the .NET MAUI tools and run the app on each platform.
