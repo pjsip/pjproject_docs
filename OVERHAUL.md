@@ -27,7 +27,7 @@ that pjproject #5293 had removed.
 | 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
 | 3. Content: rewrite and update pages, fix the known broken references | in progress: known broken references all fixed (2026-12-22); Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index, and the Java and C# binding pages, built and tested on Linux with make and CMake) |
-| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | tooling built 2026-12-24 and committed; first test step (up to 2026-12-10) done 2026-12-25, committed and pushed; step 2 (up to 2026-12-18) done 2026-12-27, staged (see "Phase 4: sync with pjproject") |
+| 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | tooling built 2026-12-24 and committed; first test step (up to 2026-12-10) done 2026-12-25, committed and pushed; steps 2 and 3 (up to 2026-12-23) done 2026-12-27 (see "Phase 4: sync with pjproject") |
 
 ## Phase 2: structure
 
@@ -89,7 +89,7 @@ after the maintainer confirms. For each library:
     library, and the comment fixes found while writing the guides. Add each comment
     fix there, and a summary of it under item 5 of the root `PR.md` if it changes
     what that says.
-- The pin points to that branch (pjproject `9d9677913`, moved with each comment fix), so
+- The pin points to that branch (pjproject `c80f88bb7`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
   and the pin moved to the pjproject `master` commit. Then the two
@@ -282,7 +282,7 @@ pin and updates the pages.
   note. Found: `pjsip_auth_srv_verify()` writes `status_code` though documented as
   optional (PR.md); the iOS build page still calls the Network framework TLS
   backend experimental, which the TLS page contradicts.
-- **Step 2** done 2026-12-27 on Linux, staged: `sync-list --until 2026-12-20`, 60
+- **Step 2** done 2026-12-27 on Linux: `sync-list --until 2026-12-20`, 60
   changes up to 2026-12-18 (`2e7dc1614`), 12 of them security fixes. `sync-apply`
   merged it into the submodule's `docs-overhaul` (`9d9677913`, the new pin; push it
   to pjsip/pjproject before the docs commit). The merge conflicted in `dns_server.h`:
@@ -294,8 +294,15 @@ pin and updates the pages.
   `PJMEDIA_DISABLE_DENORMALS`, #5562 `PJ_ICE_DIRECT_NOMINATION_DELAY`, and a note
   from 1a5f7ddde that the AI port may be destroyed from its event callback. The
   pull request labels (`type: bug`, `type: enhancement`) agreed with the triage from
-  the titles and diffs; use them as well (maintainer, 2026-12-27). Next: from
-  2026-12-19 on.
+  the titles and diffs; use them as well (maintainer, 2026-12-27).
+- **Step 3** done 2026-12-27 on Linux, staged: `sync-list --until 2026-12-27`, 5
+  changes up to 2026-12-23 (`cd9ddf455`, the tip of master then). `sync-apply` merged
+  it into the submodule's `docs-overhaul` without conflict (`c80f88bb7`, the new
+  pin). 2 changes updated pages (#5588 the TCP transport's `sock_create` callback: a
+  line in the datasheet that links the API reference, and no guide section, which the
+  maintainer found too much for a low-level API, 2026-12-27;
+  #5566 SUBSCRIBE resent after 423, on the two presence pages); 3 need no doc change;
+  none open. Next: the changes merged after 2026-12-23.
 
 ## Next
 

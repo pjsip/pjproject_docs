@@ -24,6 +24,9 @@ Transports
 ~~~~~~~~~~~~~~
 -  UDP, :any:`TCP </guides/sip/sip-over-tcp>`, 
    :any:`TLS (server or mutual) </guides/security/ssl-tls>`
+-  TCP sockets created and bound by the application instead of PJSIP, with the
+   :cpp:any:`pjsip_tcp_transport_cfg::sock_create` callback (PJSIP layer), in
+   pjproject ``master`` after 2.18 (:pr:`5588`)
 -  DNS SRV resolution (:rfc:`3263`)
 -  :doc:`Server failover </guides/sip/dns-srv-failover>`: a request that gets no answer
    or a 503 goes to the next server, and the servers that failed are remembered

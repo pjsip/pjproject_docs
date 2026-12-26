@@ -78,7 +78,10 @@ done in this step, with the reason, e.g. it needs a Mac).
   `api/generated/`) for the feature, its names, its macros and its options, not only
   for the names `sync-list` lists. Typical work:
   - a new API, option, configuration macro or codec: the page on that topic, and an
-    entry in the features datasheet;
+    entry in the features datasheet. For a low-level API (a callback or a setting of
+    the PJSIP, PJMEDIA or PJNATH layer), a datasheet line that links the symbol is
+    enough: readers get the details from the API reference. Write a guide section
+    only when the maintainer asks for one;
   - a changed default or behaviour: every page that states the old one;
   - a renamed or removed API that a page uses (`check` also finds those in roles);
   - a new platform, build option or `configure` switch: Get Started;

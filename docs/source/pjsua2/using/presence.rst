@@ -47,6 +47,12 @@ request for the presence event (:rfc:`3856`), which asks for 600 seconds by defa
 NOTIFY requests, carrying its status (PIDF, :rfc:`3863`, with the RPID extension,
 :rfc:`4480`), now and every time it changes.
 
+If the buddy answers the SUBSCRIBE with 423 (Interval Too Brief) and a ``Min-Expires``
+header larger than the interval asked for, the library sends the SUBSCRIBE again with
+that interval, and uses it for the refreshes; it does this for at most three 423
+responses in a row. This is in pjproject ``master`` after 2.18 (:pr:`5566`), for every
+event subscription; up to 2.18, a 423 ends the subscription.
+
 :cpp:any:`pj::Buddy::onBuddyState()` is called when the subscription or the status
 changes. :cpp:any:`pj::Buddy::getInfo()` returns a :cpp:any:`pj::BuddyInfo`:
 

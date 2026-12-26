@@ -143,3 +143,13 @@ Rows only grow: do not rewrite the verdicts of earlier steps.
 | 0f57ac9f4 | Assertion failure on a 401/407/422 response received after the invite session has ended (security fix) (GHSA-m94x-x97f-qg5q) | no doc change |  |
 | #5582 | pjsip-ua: don't negotiate SDP when ACKing a 2xx after the session is disconnected | no doc change |  |
 | #5583 | pjsip: keep a listener valid while a transport selector refers to it | no doc change |  |
+
+## 2026-12-27: master up to 2026-12-23 (cd9ddf455), 5 changes
+
+| Change | Title | Verdict | Pages |
+|---|---|---|---|
+| #5578 | pjmedia: keep the RTCP loss_period products in 64 bit | no doc change |  |
+| #5587 | pjsip-test: make the Replaces STUN wait test's call on a thread | no doc change |  |
+| #5588 | pjsip: socket factory callback for the TCP transport | datasheet | overview/features_sip |
+| #5585 | pjlib-util: copy the SSL parameters in pj_websock_create() | no doc change |  |
+| #5566 | pjsip-simple: resend SUBSCRIBE after 423 Interval Too Brief | updated | pjsua-lib/presence-messaging, pjsua2/using/presence |
