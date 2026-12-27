@@ -13,7 +13,8 @@ A change is a commit on pjproject master: a pull request, squash-merged with
 fork ("Merge commit from fork"), named by its commit hash.
 
 Used by "python tools/docs.py sync-list" (the changes to triage next, read only),
-"sync-apply" (move the pin and record a step), "sync-status" and "check".
+"sync-apply" (move the pin and record a step), "sync-status", "check", and
+"sync-behind" (how far the docs are behind master, for the weekly workflow).
 
 Security fixes are matched to pjproject's published security advisories, and only
 to published ones: a draft or an advisory under triage is about a fix not yet
@@ -255,6 +256,90 @@ def status(log=print):
         n = len(changes(triaged, MASTER))
         log(f'  {n} change(s) on {MASTER} after it (as last fetched; '
             'sync-list fetches)')
+    return 0
+
+
+# --- behind ----------------------------------------------------------------
+
+BEHIND_MAX_ROWS = 150
+
+
+def md_code(text):
+    """Text as inline code in a Markdown table cell. In code, GitHub links no
+    issue number, commit or advisory and notifies no @name, so a report posted
+    in an issue adds no cross-reference to pjproject's pull requests."""
+    text = ' '.join(str(text).split()).replace('`', "'").replace('|', '/')
+    return f'`{text}`' if text else ''
+
+
+def behind(max_changes=60, max_days=30, report=None, fetch=True, log=print):
+    """How far the docs are behind pjproject master: the changes merged after
+    "triaged". Writes them as Markdown to report, and "count" and "over" to
+    $GITHUB_OUTPUT when it is set. Changes nothing but the fetch."""
+    if fetch:
+        log('fetching pjproject from origin ...')
+        git('fetch', '-q', 'origin')
+    triaged = load_state()['triaged']
+    tip = git('rev-parse', MASTER).strip()
+    chs = changes(triaged, tip)
+    have_labels = fetch_labels(chs)
+    have_advisories = fetch_advisories(chs)
+
+    days = 0
+    if chs:
+        oldest = datetime.date.fromisoformat(chs[0].date)
+        days = (datetime.datetime.now(datetime.timezone.utc).date() - oldest).days
+    over = len(chs) > max_changes or days > max_days
+    triaged_date = git('log', '-1', '--format=%cs', triaged).strip()
+
+    lines = []
+    if not chs:
+        lines.append(f'The docs are up to date with pjproject `master` '
+                     f'(`{tip[:HASH_LEN]}`, {triaged_date}).')
+    else:
+        fixes = sum(1 for c in chs if c.fork or c.advisory)
+        lines.append(
+            f'**{len(chs)} change(s)** merged into pjproject `master` are not '
+            f'triaged for the docs yet, {fixes} of them security fixes. The oldest '
+            f'was merged on {chs[0].date}, {days} day(s) ago.')
+        lines.append('')
+        lines.append(
+            f'- Triaged up to: `{triaged[:HASH_LEN]}` ({triaged_date})\n'
+            f'- pjproject `master`: `{tip[:HASH_LEN]}` ({chs[-1].date})\n'
+            f'- All of them: https://github.com/{GH_REPO}/compare/'
+            f'{triaged[:HASH_LEN]}...{tip[:HASH_LEN]}')
+        if over:
+            lines.append('')
+            lines.append(f'This is over the limit of {max_changes} changes or '
+                         f'{max_days} days, so the workflow run fails.')
+        lines.append('')
+        lines.append('To sync, start `claude` in the repository and type '
+                     '`/sync-pjproject` (README.md, "Syncing the docs with pjproject").')
+        if not have_labels or not have_advisories:
+            lines.append('')
+            lines.append('(Labels and security advisories could not be read from GitHub.)')
+        lines.append('')
+        lines.append('| Change | Merged | Title | Labels | Advisory |')
+        lines.append('|---|---|---|---|---|')
+        for c in chs[:BEHIND_MAX_ROWS]:
+            a = c.advisory
+            adv = f'{a["id"]}, {a["severity"]}' if a else ''
+            lines.append(f'| {md_code(c.id)} | {c.date} | {md_code(c.title)} | '
+                         f'{md_code(", ".join(c.labels))} | {md_code(adv)} |')
+        if len(chs) > BEHIND_MAX_ROWS:
+            lines.append(f'\n... and {len(chs) - BEHIND_MAX_ROWS} more.')
+    text = '\n'.join(lines) + '\n'
+
+    if report:
+        with open(report, 'w', encoding='utf-8') as f:
+            f.write(text)
+    out = os.environ.get('GITHUB_OUTPUT')
+    if out:
+        with open(out, 'a', encoding='utf-8') as f:
+            f.write(f'count={len(chs)}\nover={"true" if over else "false"}\n')
+    log(f'{len(chs)} change(s) on {MASTER} after triaged ({triaged}), '
+        f'oldest {days} day(s) ago; limit {max_changes} changes or {max_days} days: '
+        f'{"OVER" if over else "within"}')
     return 0
 
 

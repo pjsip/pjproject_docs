@@ -1,6 +1,7 @@
 # pjproject_docs
 
 [![Documentation Status](https://readthedocs.org/projects/pjsip/badge/?version=latest)](https://docs.pjsip.org/en/latest/)
+[![check](https://github.com/pjsip/pjproject_docs/actions/workflows/check.yml/badge.svg?branch=master)](https://github.com/pjsip/pjproject_docs/actions/workflows/check.yml)
 
 This repository is the source of **https://docs.pjsip.org**, the documentation of
 [PJSIP](https://github.com/pjsip/pjproject). It holds:
@@ -258,6 +259,19 @@ It does a full build that re-reads every page with all warnings on (in
 
 The last lines show the result of each check; all must be `ok`. With `--no-api` it
 reuses the generated API pages instead of running Doxygen.
+
+GitHub Actions runs the same command (`.github/workflows/check.yml`) on every pull
+request to `master` that is not a draft, and on every push to `master`. When it
+fails, the run's log shows the failing check, and the warnings of the build are in
+the run's `warnings-log` artifact.
+
+A second workflow, `.github/workflows/sync-behind.yml`, runs every Sunday at 06:00 UTC
+and reports how far the docs are behind pjproject `master`
+(`python tools/docs.py sync-behind`). While there are changes to triage, it keeps one
+open issue, labeled `pjproject-sync`, that lists them, and closes it when the docs are
+up to date again. Its run fails when more than 60 changes are waiting, or the oldest
+has waited more than 30 days. It only reports: the sync is run by a person (see
+[Syncing the docs with pjproject](#syncing-the-docs-with-pjproject)).
 
 
 ## Which pjproject the docs describe

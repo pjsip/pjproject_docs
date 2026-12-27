@@ -65,6 +65,9 @@ calling Sphinx or the scripts directly:
   changes to triage before the pin moves; changes nothing (see "The pjproject pin").
 - `python tools/docs.py sync-apply [--until ... | --to ...] [--dry-run]`: move the pin
   to the end of a sync step and record the step in `sync/`.
+- `python tools/docs.py sync-behind [--report FILE]`: how far the docs are behind
+  pjproject `master`; changes nothing. The weekly workflow
+  `.github/workflows/sync-behind.yml` runs it.
 - `python tools/docs.py extract PAGE DIR [--lang cpp]`: write a page's code
   blocks to files, to build and run them (see "Example programs" in the writing guide).
 

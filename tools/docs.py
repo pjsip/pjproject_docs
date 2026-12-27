@@ -442,6 +442,12 @@ def cmd_sync_apply(args):
                                 fetch=not args.no_fetch)
 
 
+def cmd_sync_behind(args):
+    import sync_pjproject
+    return sync_pjproject.behind(max_changes=args.max_changes, max_days=args.max_days,
+                                 report=args.report, fetch=not args.no_fetch)
+
+
 def cmd_extract(args):
     import extract_code
 
@@ -511,6 +517,16 @@ def main():
             p.add_argument('--dry-run', action='store_true',
                            help='show what would change, and change nothing')
 
+    text = 'how far the docs are behind pjproject master; changes nothing'
+    p = sub.add_parser('sync-behind', help=text, description=text)
+    p.add_argument('--max-changes', type=int, default=60,
+                   help='the limit on untriaged changes (default: 60)')
+    p.add_argument('--max-days', type=int, default=30,
+                   help='the limit on the age of the oldest one, in days (default: 30)')
+    p.add_argument('--report', metavar='FILE', help='write the changes as Markdown')
+    p.add_argument('--no-fetch', action='store_true',
+                   help='do not fetch pjproject first')
+
     p = sub.add_parser('extract', help="write a page's code blocks to files")
     p.add_argument('page', help='page name, e.g. pjsua2/using/presence')
     p.add_argument('outdir', help='directory for the files')
@@ -535,7 +551,7 @@ def main():
     return {'setup': cmd_setup, 'build': cmd_build, 'serve': cmd_serve,
             'check': cmd_check, 'move': cmd_move,
             'sync-status': cmd_sync_status, 'sync-list': cmd_sync_list,
-            'sync-apply': cmd_sync_apply,
+            'sync-apply': cmd_sync_apply, 'sync-behind': cmd_sync_behind,
             'extract': cmd_extract}[args.command](args)
 
 

@@ -24,7 +24,7 @@ that pjproject #5293 had removed.
 
 | Phase | Status |
 |---|---|
-| 1. Infrastructure: toolchain, local builds on any OS, tools | done, except CI (last) |
+| 1. Infrastructure: toolchain, local builds on any OS, tools | done; CI workflow written 2026-12-27, to be confirmed by its first run on GitHub |
 | 2. Structure: sections, page locations, menu, redirects | done; Reference moved to the content phase |
 | 3. Content: rewrite and update pages, fix the known broken references | in progress: known broken references all fixed (2026-12-22); Reference done (all seven libraries); PJSUA2 Guide written, batches 1 to 5 of 5 done (introduction, a new features page, getting started in C++, Python, Java and Kotlin, and C#, each with the same program, built and run; the concepts, endpoint, accounts, calls, media, presence, network and security, and logging pages, rewritten and checked against the source, with tested programs); PJSUA-LIB Guide written, batches 1 to 5 of 5 done; PJSIP Guide written (introduction, and Getting Started, which walks through `embedded_ua.c` with snippets: the sample, which pjproject builds, is the complete program; built and run on Linux); Get Started placeholders written (Target and build platforms, the target index pages, the build systems pages: GNU, Visual Studio and the index, and the Java and C# binding pages, built and tested on Linux with make and CMake) |
 | 4. Sync with pjproject: triage of merged pull requests, a sync skill, possibly scheduled runs | tooling built 2026-12-24 and committed; first test step (up to 2026-12-10) done 2026-12-25, committed and pushed; steps 2 and 3 (up to 2026-12-23) done 2026-12-27 (see "Phase 4: sync with pjproject") |
@@ -259,8 +259,9 @@ pin and updates the pages.
 - **Skill:** `.claude/skills/sync-pjproject/SKILL.md`: plan, triage, propose, then
   move the pin, update the pages and the `sync/` files, build, check and stage;
   commit only when told. A release mode for a new pjproject release. Runs on demand
-  only (maintainer, 2026-12-24); a weekly GitHub Action that opens an issue with the
-  changes to triage, and a scheduled agent, are not agreed.
+  only (maintainer, 2026-12-24); the weekly GitHub Action that opens an issue with the
+  changes to triage was agreed and written on 2026-12-27 ("Kept for the end",
+  "Freshness check"); a scheduled agent that does the sync is not agreed.
 - **Writing rule:** unreleased features are written "in pjproject ``master`` after
   X.Y" followed by `:pr:`, with "``master`` after X.Y" on one line, so that the
   release step finds them; the six existing phrases were made to match.
@@ -706,10 +707,31 @@ Also for the content phase:
 
 ## Kept for the end
 
-- **CI for pull requests:** a GitHub Actions workflow that runs
-  `python tools/docs.py check` on pull requests that are not drafts, and on pushes
-  to `master` for a status badge in `README.md`. `.gitignore` then needs a
-  `!.github/` exception.
+- **CI for pull requests:** written 2026-12-27, `.github/workflows/check.yml`: one job
+  on `ubuntu-24.04` with Python 3.13 that runs `setup` and `check`, on pull requests
+  to `master` that are not drafts, on pushes to `master` (the badge in `README.md`)
+  and to `docs-overhaul` (to test it during the overhaul: remove that branch from the
+  workflow when the overhaul merges), and by hand. Linux only; read-only permissions,
+  no secrets; pip downloads and Doxygen cached; the warnings log uploaded when it
+  fails. Its steps were run in a fresh clone on Linux (`setup` 29 s, `check` 79 s on 16
+  cores). Still to do: read its first run on GitHub (time on a 4-core runner, the
+  cache), and see it fail on a deliberately broken link on a throwaway branch. Making
+  the check required is a repository setting, for the maintainer.
+- **Freshness check** (maintainer, 2026-12-27): `check` only verifies that what the pin
+  contains is triaged, not that the pin is at the tip of pjproject `master`. A second
+  workflow, `.github/workflows/sync-behind.yml`, runs `python tools/docs.py sync-behind`
+  every Sunday at 06:00 UTC, never on pull requests: the run's summary lists the changes
+  to triage; while there are any, one open issue labeled `pjproject-sync` (opened by
+  `github-actions[bot]`, no assignee) lists them, and it is closed when the docs are up
+  to date; the run fails past 60 changes or 30 days. In the issue, change ids, titles
+  and advisory ids are written as code, so that GitHub adds no cross-reference to
+  pjproject's pull requests. The command was tested on Linux in three states (0, 5
+  and 124 changes). Still to do: its first run on GitHub. A scheduled workflow runs
+  only from the default branch, so until the overhaul merges it runs only through its
+  temporary `push` trigger on `docs-overhaul` (remove at the merge), where the docs are
+  up to date and no issue is opened: opening, updating and closing the issue are
+  untested until then. GitHub disables schedules after 60 days without repository
+  activity.
 - **Before merging:** build the branch on Read the Docs (the maintainer activates
   it as a version), and test the setup on macOS. Windows: the TL;DR flow and the sync
   tools were tested on 2026-12-25 ("Windows setup"), except a real `sync-apply`.

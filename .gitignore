@@ -9,4 +9,7 @@ __pycache__/
 
 # Claude Code project settings and skills are shared; personal settings are not
 !.claude/
+
+# GitHub Actions workflows
+!.github/
 .claude/settings.local.json
