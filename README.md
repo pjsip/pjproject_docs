@@ -15,14 +15,14 @@ This repository is the source of **https://docs.pjsip.org**, the documentation o
 
 This README has two parts:
 
-- [Maintaining the docs with Claude Code](#maintaining-the-docs-with-claude-code):
-  how the docs are kept, when an AI agent does the work. Read this first.
+- [Maintaining the docs with LLMs](#maintaining-the-docs-with-llms):
+  how the docs are kept, when an LLM agent does the work. Read this first.
 - [Reference: doing it by hand](#reference-doing-it-by-hand): every step in detail,
   for people who do not use an agent, and for the agent itself.
 
 ## Contents
 
-- [Maintaining the docs with Claude Code](#maintaining-the-docs-with-claude-code)
+- [Maintaining the docs with LLMs](#maintaining-the-docs-with-llms)
   - [Set up on a new computer](#set-up-on-a-new-computer)
   - [Keep the docs up to date with pjproject](#keep-the-docs-up-to-date-with-pjproject)
   - [Release the docs for a PJSIP version](#release-the-docs-for-a-pjsip-version)
@@ -47,14 +47,16 @@ This README has two parts:
     - [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)
 
 
-## Maintaining the docs with Claude Code
+## Maintaining the docs with LLMs
 
-The work on this repository is done with [Claude Code](https://claude.com/claude-code):
-you ask in your own words, and it follows this repository's instructions for agents
-(`CLAUDE.md` and the skills in `.claude/skills/`). For anything beyond a trivial fix,
-it first proposes what it would change and waits for your yes. It then makes the
-change, builds a preview, runs the checks and stages the result for your review. It
-commits and pushes only when you tell it to. Linux, macOS and Windows are supported.
+The work on this repository is done with an LLM agent: you ask in your own words, and it
+follows this repository's instructions for agents (`CLAUDE.md` and the skills in
+`.claude/skills/`). For now the only agent supported is [Claude
+Code](https://claude.com/claude-code), which the steps below use. For anything beyond a
+trivial fix, it first proposes what it would change and waits for your yes. It then
+makes the change, builds a preview, runs the checks and stages the result for your
+review. It commits and pushes only when you tell it to. Linux, macOS and Windows are
+supported.
 
 ### Set up on a new computer
 
@@ -140,7 +142,7 @@ to `master`, so work on a branch and merge when ready.
 
 ## Reference: doing it by hand
 
-This part explains every step that the first part leaves to Claude Code: for people
+This part explains every step that the first part leaves to the agent: for people
 who work without an agent, and for the agent itself.
 
 Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
