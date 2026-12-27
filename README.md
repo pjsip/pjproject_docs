@@ -13,23 +13,54 @@ This repository is the source of **https://docs.pjsip.org**, the documentation o
 - the tools that build and check the docs (`tools/`), and the state for keeping
   them in step with pjproject (`sync/`)
 
-Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
+This README has two parts:
 
-For heading levels, references to PJSIP symbols and cross-references, see the
-[writing guide](docs/source/contributing/writing-guide.rst). AI agents:
-see [CLAUDE.md](CLAUDE.md).
+- [Maintaining the docs with Claude Code](#maintaining-the-docs-with-claude-code):
+  how the docs are kept, when an AI agent does the work. Read this first.
+- [Reference: doing it by hand](#reference-doing-it-by-hand): every step in detail,
+  for people who do not use an agent, and for the agent itself.
 
-## TL;DR
+## Contents
 
-The two tasks below are done with [Claude Code](https://claude.com/claude-code),
-which follows this repository's instructions for agents (`CLAUDE.md` and the
-skills in `.claude/skills/`). Linux, macOS, and Windows are supported.
+- [Maintaining the docs with Claude Code](#maintaining-the-docs-with-claude-code)
+  - [Set up on a new computer](#set-up-on-a-new-computer)
+  - [Keep the docs up to date with pjproject](#keep-the-docs-up-to-date-with-pjproject)
+  - [Release the docs for a PJSIP version](#release-the-docs-for-a-pjsip-version)
+  - [Change or add pages](#change-or-add-pages)
+  - [What CI checks](#what-ci-checks)
+  - [How the docs are published](#how-the-docs-are-published)
+- [Reference: doing it by hand](#reference-doing-it-by-hand)
+  - [Building the docs locally](#building-the-docs-locally)
+    - [Two kinds of build](#two-kinds-of-build)
+    - [1. Install the prerequisites](#1-install-the-prerequisites)
+    - [2. Clone the repository](#2-clone-the-repository)
+    - [3. Set up](#3-set-up)
+    - [4. Build](#4-build)
+    - [5. View the result](#5-view-the-result)
+  - [Checking your changes](#checking-your-changes)
+  - [Which pjproject the docs describe](#which-pjproject-the-docs-describe)
+  - [Syncing the docs with pjproject](#syncing-the-docs-with-pjproject)
+  - [Moving, renaming or removing a page](#moving-renaming-or-removing-a-page)
+  - [Pages converted from pjproject files](#pages-converted-from-pjproject-files)
+  - [Testing the example programs](#testing-the-example-programs)
+  - [Publishing](#publishing)
+    - [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)
 
-**Set up on a new computer**
 
-You need Git, Python 3.13, Claude Code and, for syncing, the GitHub CLI (`gh`).
-Clone the repository and start Claude Code in it (on Windows, run
-`git config --global core.longpaths true` first):
+## Maintaining the docs with Claude Code
+
+The work on this repository is done with [Claude Code](https://claude.com/claude-code):
+you ask in your own words, and it follows this repository's instructions for agents
+(`CLAUDE.md` and the skills in `.claude/skills/`). For anything beyond a trivial fix,
+it first proposes what it would change and waits for your yes. It then makes the
+change, builds a preview, runs the checks and stages the result for your review. It
+commits and pushes only when you tell it to. Linux, macOS and Windows are supported.
+
+### Set up on a new computer
+
+You need Git, Python 3.13, Claude Code and, for syncing, the GitHub CLI (`gh`),
+signed in with `gh auth login`. Clone the repository and start Claude Code in it (on
+Windows, run `git config --global core.longpaths true` first):
 
 ```sh
 git clone --recurse-submodules https://github.com/pjsip/pjproject_docs.git
@@ -39,9 +70,10 @@ claude
 
 Then ask it: *"Set up the tools and build the docs."* To view the result, run
 `python -m http.server` in `docs/build/html` and browse to http://localhost:8000.
-The rest of this README explains what that does, and how to do it by hand.
+After pulling new commits, ask it to set up again: that also moves pjproject to the
+commit the docs now describe.
 
-**Keep the docs up to date with pjproject**
+### Keep the docs up to date with pjproject
 
 Start `claude` in the repository and type:
 
@@ -49,40 +81,82 @@ Start `claude` in the repository and type:
 /sync-pjproject
 ```
 
-or ask in your own words, e.g. *"Sync the docs with pjproject up to 2026-12-31"*, or
-*"Update the docs for the 2.19 release"*. Claude lists the changes merged into
-pjproject since the last sync, triages each one, and shows you a table of the doc
-changes it proposes. Nothing changes until you say yes. It then moves the pjproject
-pin, updates the pages, runs the checks and stages the result for your review; it
-commits and pushes only when you tell it to. See
-[Syncing the docs with pjproject](#syncing-the-docs-with-pjproject) for the steps.
+or ask in your own words, e.g. *"Sync the docs with pjproject up to 2026-12-31"*.
 
-## Contents
+Claude lists the changes merged into pjproject since the last sync, triages each one,
+and shows you a table of the doc changes it proposes. Nothing changes until you say
+yes. It then moves the pjproject pin, updates the pages, runs the checks and stages
+the result for your review.
 
-- [Building the docs locally](#building-the-docs-locally)
-  - [Two kinds of build](#two-kinds-of-build)
-  - [1. Install the prerequisites](#1-install-the-prerequisites)
-  - [2. Clone the repository](#2-clone-the-repository)
-  - [3. Set up](#3-set-up)
-  - [4. Build](#4-build)
-  - [5. View the result](#5-view-the-result)
-- [Checking your changes](#checking-your-changes)
-- [Which pjproject the docs describe](#which-pjproject-the-docs-describe)
-- [Syncing the docs with pjproject](#syncing-the-docs-with-pjproject)
-- [Moving, renaming or removing a page](#moving-renaming-or-removing-a-page)
-- [Pages converted from pjproject files](#pages-converted-from-pjproject-files)
-- [Testing the example programs](#testing-the-example-programs)
-- [Publishing](#publishing)
-  - [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)
+When a new feature needs a new page, Claude proposes it in that table too.
+
+### Release the docs for a PJSIP version
+
+When pjproject has tagged a release, start `claude` in the repository and ask, e.g.:
+
+```text
+Update the docs for the 2.19 release
+```
+
+Claude syncs the docs up to the release tag, as above, and changes what the pages
+call unreleased ("in pjproject `master` after 2.18") into "since 2.19". When you say
+so, it commits, tags the docs as `2.19` and pushes the tag. One step stays with you:
+activating version `2.19` on https://readthedocs.org/projects/pjsip/versions/, which
+publishes it as https://docs.pjsip.org/en/2.19/.
+
+### Change or add pages
+
+For any other change, one that does not come from a change in pjproject, start
+`claude` in the repository and say what you want, e.g. *"Add a section on
+call transfer to the PJSUA-LIB calls page"*, or *"Fix the wrong default on the
+jitter buffer page"*. Claude checks what the page says against the pjproject source,
+proposes the change, edits the pages, and builds the preview in `docs/build/html`
+for you to read. The rules it writes by are in the
+[writing guide](docs/source/contributing/writing-guide.rst).
+
+### What CI checks
+
+Two GitHub Actions workflows run by themselves:
+
+- **`check`** (`.github/workflows/check.yml`) runs `python tools/docs.py check`, the
+  same checks Claude runs before staging (see
+  [Checking your changes](#checking-your-changes)), on every pull request to `master`
+  that is not a draft, and on every push to `master`. When it fails, the run's log
+  shows the failing check, and the warnings of the build are in the run's
+  `warnings-log` artifact.
+- **`sync-behind`** (`.github/workflows/sync-behind.yml`) runs every Sunday at 06:00
+  UTC and reports how far the docs are behind pjproject `master`
+  (`python tools/docs.py sync-behind`). While there are changes to triage, it keeps
+  one open issue, labeled `pjproject-sync`, that lists them, and closes it when the
+  docs are up to date again. Its run fails when more than 60 changes are waiting, or
+  the oldest has waited more than 30 days. It only reports: the sync is started by a
+  person, as above.
+
+### How the docs are published
+
+Read the Docs builds and publishes https://docs.pjsip.org/en/latest/ on every push
+to `master`, so work on a branch and merge when ready.
+
+
+## Reference: doing it by hand
+
+This part explains every step that the first part leaves to Claude Code: for people
+who work without an agent, and for the agent itself.
+
+Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
+
+For heading levels, references to PJSIP symbols and cross-references, see the
+[writing guide](docs/source/contributing/writing-guide.rst). AI agents:
+see [CLAUDE.md](CLAUDE.md).
 
 Every command below is `python tools/docs.py ...`. Run it with Python 3.13 or
 newer: `python3` on Linux and macOS, `py` on Windows, if `python` is not that.
 Python 3.12 also works, but builds are slower.
 
 
-## Building the docs locally
+### Building the docs locally
 
-### Two kinds of build
+#### Two kinds of build
 
 | | Prose build | Full build |
 |---|---|---|
@@ -106,7 +180,7 @@ build runs as a single job: with the API reference in the build state, merging t
 results of parallel jobs takes far longer than reading a few pages. Repeat the
 full build when the pjproject submodule has moved.
 
-### 1. Install the prerequisites
+#### 1. Install the prerequisites
 
 You need Git and Python 3.13 or newer (3.12 also works, but builds are slower).
 Doxygen, which full builds need, is not a prerequisite: the setup step installs
@@ -181,7 +255,7 @@ path to 260 characters. Without this setting, a clone in a directory whose path 
 longer than about 95 characters fails with "Filename too long". A clone that has
 failed this way cannot be repaired: delete it and clone again.
 
-### 2. Clone the repository
+#### 2. Clone the repository
 
 ```sh
 git clone --recurse-submodules https://github.com/pjsip/pjproject_docs.git
@@ -191,7 +265,7 @@ cd pjproject_docs
 The clone is about 150 MB. Without `--recurse-submodules`, the setup step below
 fetches the pjproject submodule.
 
-### 3. Set up
+#### 3. Set up
 
 ```sh
 python tools/docs.py setup
@@ -217,7 +291,7 @@ submodule there and removes the API pages generated from the old commit; run
 `build --full` next. It leaves a submodule with modified files or unpushed commits
 alone, and says so. To start from scratch, delete `.venv` first.
 
-### 4. Build
+#### 4. Build
 
 ```sh
 python tools/docs.py build             # prose build
@@ -226,7 +300,7 @@ python tools/docs.py build --full      # full build, with the API reference
 
 The HTML goes to `docs/build/html`. Add `--clean` to build from scratch.
 
-### 5. View the result
+#### 5. View the result
 
 ```sh
 python tools/docs.py serve
@@ -236,7 +310,7 @@ and browse to http://localhost:8000. Or open `docs/build/html/index.html` in a
 browser.
 
 
-## Checking your changes
+### Checking your changes
 
 Before submitting changes, run:
 
@@ -260,21 +334,11 @@ It does a full build that re-reads every page with all warnings on (in
 The last lines show the result of each check; all must be `ok`. With `--no-api` it
 reuses the generated API pages instead of running Doxygen.
 
-GitHub Actions runs the same command (`.github/workflows/check.yml`) on every pull
-request to `master` that is not a draft, and on every push to `master`. When it
-fails, the run's log shows the failing check, and the warnings of the build are in
-the run's `warnings-log` artifact.
-
-A second workflow, `.github/workflows/sync-behind.yml`, runs every Sunday at 06:00 UTC
-and reports how far the docs are behind pjproject `master`
-(`python tools/docs.py sync-behind`). While there are changes to triage, it keeps one
-open issue, labeled `pjproject-sync`, that lists them, and closes it when the docs are
-up to date again. Its run fails when more than 60 changes are waiting, or the oldest
-has waited more than 30 days. It only reports: the sync is run by a person (see
-[Syncing the docs with pjproject](#syncing-the-docs-with-pjproject)).
+GitHub Actions runs the same command on pull requests: see
+[What CI checks](#what-ci-checks).
 
 
-## Which pjproject the docs describe
+### Which pjproject the docs describe
 
 The docs describe the pjproject commit that the submodule is pinned to. The build
 uses that commit as it is and never checks out anything else. To see the pin:
@@ -288,7 +352,7 @@ the next section. `check` fails when the pin contains a change merged into
 pjproject `master` that has not been triaged.
 
 
-## Syncing the docs with pjproject
+### Syncing the docs with pjproject
 
 A sync moves the pin forward one step, for example to the last change merged into
 pjproject `master` on a given day, and updates the pages for what changed. Each
@@ -398,7 +462,7 @@ phrase ``` ``master`` after 2.18 ``` to `since 2.19`, reading each sentence, and
 publish the version (see [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)).
 
 
-## Moving, renaming or removing a page
+### Moving, renaming or removing a page
 
 Links to the live site must keep working. Move or rename pages with:
 
@@ -419,7 +483,7 @@ name and the page that replaces it. The build fails if a redirected page still
 exists or the page it points to does not.
 
 
-## Pages converted from pjproject files
+### Pages converted from pjproject files
 
 Some pages are converted from files in pjproject: the Zephyr RTOS guide from
 `README_Zephyr.md`. `sync/upstream-docs.toml` maps each section of such a file to
@@ -432,7 +496,7 @@ python tools/docs.py sync-status
 ```
 
 
-## Testing the example programs
+### Testing the example programs
 
 The steps in this section are for Linux. On Windows, follow them in WSL (Windows
 Subsystem for Linux), in a clone in the Linux file system (such as your WSL home
@@ -487,7 +551,7 @@ A snippet does not build on its own: put it in a function in a scratch file with
 headers it needs, and build that file with `tools/examples.mk` in the same way.
 
 
-## Publishing
+### Publishing
 
 RTD builds `latest` (https://docs.pjsip.org/en/latest/) from `master` on every
 push. Each Git tag of this repository can be published as a version of the docs,
@@ -497,31 +561,50 @@ https://readthedocs.org/projects/pjsip/builds/.
 
 Each push starts an RTD build, so work on a branch and merge when ready.
 
-### Releasing the docs for a PJSIP version
+#### Releasing the docs for a PJSIP version
 
-For example, for PJSIP 2.18:
+A release of the docs is a sync up to the release tag of pjproject, followed by a tag
+of the same name in this repository, which RTD publishes as a version. For example,
+for PJSIP 2.19:
 
-1. Pin the submodule to the release tag:
+1. Sync up to the tag, as in
+   [Syncing the docs with pjproject](#syncing-the-docs-with-pjproject), with `--to`:
 
    ```sh
    git -C docs/source/pjproject fetch --tags origin
-   git -C docs/source/pjproject checkout 2.18
+   python tools/docs.py sync-list --to 2.19
+   python tools/docs.py sync-apply --to 2.19
    ```
 
-2. Run `python tools/docs.py check` and look at the result.
-3. Commit, tag and push:
+   Triage every change and update the pages. Do not check out the tag in the
+   submodule by hand: that skips the triage, and `check` then fails.
+
+2. Change what the pages call unreleased to the release. Find the phrases with:
 
    ```sh
-   git add docs/source/pjproject
-   git commit -m "Pin pjproject to 2.18"
-   git tag 2.18
-   git push origin master 2.18
+   grep -rn '``master`` after 2.18' docs/source --include=*.rst
    ```
 
-4. On https://readthedocs.org/projects/pjsip/versions/, activate version `2.18`.
+   "in pjproject ``master`` after 2.18 (:pr:`N`)" becomes "since 2.19 (:pr:`N`)". Read
+   each sentence; some need more than the phrase replaced.
 
-`latest` then shows 2.18 as well, until the pin is next moved to a newer pjproject
-(see [Which pjproject the docs describe](#which-pjproject-the-docs-describe)).
+3. Run `python tools/docs.py check`; it must pass. The build prints "Using pjproject
+   version 2.19".
+4. Commit, and merge the branch into `master`.
+5. Tag the `master` commit and push the tag:
+
+   ```sh
+   git tag 2.19
+   git push origin 2.19
+   ```
+
+6. On https://readthedocs.org/projects/pjsip/versions/, activate version `2.19`.
+
+`latest` then shows 2.19 as well, until the next sync moves the pin to a newer
+pjproject.
 
 If the build of a tag fails, fix the problem on `master`, then move the tag:
-`git tag -f 2.18` and `git push -f origin 2.18`.
+`git tag -f 2.19` and `git push -f origin 2.19`.
+
+With Claude Code, ask *"Update the docs for the 2.19 release"*: it does steps 1 to 3,
+commits, tags and pushes when you tell it to, and leaves step 6 to you.

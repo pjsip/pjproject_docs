@@ -151,11 +151,17 @@ whether to start. Wait for a yes.
 
 ## Release mode
 
-When pjproject tags a release, say 2.19 (tags are on master):
+When pjproject tags a release, say 2.19 (tags are on master), the docs of that
+release are published as a version of the site, from a tag of the same name in this
+repository. The maintainer asks for it in words such as "update the docs for the 2.19
+release". Do the steps in order; each numbered stop is the maintainer's decision.
 
-1. Sync up to the tag as above, with `sync-list --to 2.19` and
-   `sync-apply --to 2.19`, which pins the tag's commit.
-2. Find what was written as unreleased, and change it to the release:
+1. **Sync up to the tag**, as above, with `sync-list --to 2.19` and
+   `sync-apply --to 2.19`, which pins the tag's commit (or a merge of it, while the
+   pin's branch has commits of its own). If the tag is not there, fetch it:
+   `git -C docs/source/pjproject fetch --tags origin`. Do not check out the tag in
+   the submodule by hand: that skips the triage, and `check` then fails.
+2. **Find what was written as unreleased**, and change it to the release:
 
    ```sh
    grep -rn '``master`` after 2.18' docs/source --include=*.rst
@@ -164,8 +170,28 @@ When pjproject tags a release, say 2.19 (tags are on master):
    "in pjproject ``master`` after 2.18 (:pr:`N`)" becomes "since 2.19 (:pr:`N`)".
    Read each sentence: some also say "as of" a date, or what the last release
    lacks, and need more than the phrase replaced. Search also for
-   "``master`` as of", which dates a page's facts.
-3. Check `overview/` (the features datasheet and the release notes links) and the
-   Get Started pages for the new version number.
-4. Then the maintainer publishes the docs version: README.md, "Releasing the docs
-   for a PJSIP version". Tag and push only when told.
+   "``master`` as of", which dates a page's facts. The proposal table of the sync
+   lists these pages too.
+3. **Check the version number** on `overview/` (the features datasheet and the
+   release notes links) and the Get Started pages. The site's own version comes
+   from pjproject's `version.mak`: after the build, confirm that it prints
+   "Using pjproject version 2.19".
+4. **Build, check and stage**, then report. Stop: commit only when told, with the
+   subject `Update the docs for pjproject 2.19` and the bullets of a sync commit.
+5. **Publish**, only when the maintainer says so, and say what each command will do
+   before running it:
+   - The commit must be on `master` first, since Read the Docs builds `latest` from
+     it: the maintainer merges the branch, or tells you to. Never push to `master`
+     without being told.
+   - Tag that `master` commit with the release number and push the tag:
+     `git tag 2.19 <commit>` and `git push origin 2.19`. The earlier tags (`2.17`,
+     `2.18`) show the form: no `v` prefix, not annotated.
+   - Tell the maintainer the one step that is theirs: activate version `2.19` on
+     https://readthedocs.org/projects/pjsip/versions/, and where the build log is
+     (https://readthedocs.org/projects/pjsip/builds/).
+6. **If the build of the tag fails**, fix the problem on a branch as any change, and
+   once it is on `master` and the maintainer says so, move the tag:
+   `git tag -f 2.19 <commit>` and `git push -f origin 2.19`. A moved tag is a forced
+   push: ask each time.
+
+After the release, new features are written "in pjproject ``master`` after 2.19".

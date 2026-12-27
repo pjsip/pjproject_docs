@@ -258,7 +258,10 @@ pin and updates the pages.
   contain commits of its own (the submodule's `docs-overhaul` branch).
 - **Skill:** `.claude/skills/sync-pjproject/SKILL.md`: plan, triage, propose, then
   move the pin, update the pages and the `sync/` files, build, check and stage;
-  commit only when told. A release mode for a new pjproject release. Runs on demand
+  commit only when told. A release mode for a new pjproject release, extended on
+  2026-12-27 to the end: after the sync and the "since X.Y" phrases, it tags this
+  repository and pushes the tag when told, and leaves activating the version on Read
+  the Docs to the maintainer (not run for real yet: there is no release after 2.18). Runs on demand
   only (maintainer, 2026-12-24); the weekly GitHub Action that opens an issue with the
   changes to triage was agreed and written on 2026-12-27 ("Kept for the end",
   "Freshness check"); a scheduled agent that does the sync is not agreed.
