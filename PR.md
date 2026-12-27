@@ -5,7 +5,7 @@
 ## Summary
 
 This pull request is an overhaul of https://docs.pjsip.org (#82, which has the plan). It
-reworks the whole site: 314 files changed, about 23,900 lines added and 6,400 removed.
+reworks the whole site: 337 files changed, about 28,800 lines added and 8,200 removed.
 pjproject's Doxygen comments, from which the API reference is generated, are fixed in a
 separate pjproject pull request.
 
@@ -18,11 +18,11 @@ Objectives:
 - **Friendlier to search engines and LLMs:** descriptive, unique titles and URLs,
   self-contained pages that give the PJSIP release (and pull request) that introduced
   each feature, and symbols that link to the API reference.
-- **Semi-automatic updates:** the docs drift from the code. Right after 2.18, pages
-  still called 2.18 features unreleased. The site now builds and checks itself on any
-  OS, and fails on any broken API reference. A sync process moves the docs forward with
-  pjproject one step at a time: each change merged into `master` is triaged, and the
-  pages are updated with it, by an agent skill run on demand.
+- **Semi-automatic updates:** the docs used to fall behind the code. Now an LLM agent
+  keeps them up to date, when the maintainer asks: it goes through the changes merged
+  into pjproject since the last update, proposes the doc changes for each, and makes
+  them once the maintainer agrees. A weekly job reports the pjproject changes that the
+  docs do not cover yet.
 
 
 ## Reorganization
@@ -86,7 +86,48 @@ published URLs now redirect):
 
 ## Semi-automatic updates
 
-See the **TL;DR** section in the README.
+The docs are maintained with an LLM agent (Claude Code only, for now), which follows
+the repository's instructions and proposes each change before making it. The README's
+first part, **Maintaining the docs with LLMs**, has the steps:
+
+- **Sync:** `/sync-pjproject`, or "Sync the docs with pjproject up to 2026-12-31". The
+  agent triages each change merged into pjproject since the last sync, proposes the doc
+  work, then moves the pin and updates the pages.
+- **Release:** "Update the docs for the 2.19 release". A sync up to the release tag;
+  what the pages call unreleased becomes "since 2.19"; then the docs are tagged for
+  Read the Docs.
+- **Other changes:** asked for in plain words; the agent checks the page against the
+  pjproject source, edits, builds the preview and runs the checks.
+- **Weekly report:** a GitHub Actions job lists the pjproject changes not triaged yet
+  in one issue, and fails when the docs are too far behind.
+
+The README's second part is the reference for doing each step by hand.
+
+## Tooling
+
+- **Docker is no longer supported.** The `Dockerfile` is removed.
+  `python tools/docs.py setup` replaces it: it creates `.venv` inside the repository,
+  with the package versions and the Doxygen version (1.9.8) that Read the Docs uses,
+  and checks out the pjproject submodule at its pin. It works the same on Linux, macOS
+  and Windows, and installs nothing outside the repository.
+- **`tools/docs.py`** is the one entry point, in place of `make` and the scripts:
+  - `setup`, `build [--full]`, `serve`: set up, build the site with or without the API
+    reference, and serve the result locally.
+  - `check`: a full build with all warnings on, and every check (warnings, API
+    references, published URLs, internal links, converted pages, triage).
+  - `move`: move or rename pages, with their references and redirects.
+  - `extract`: write a page's code blocks to files, to build and run them.
+  - `sync-status`, `sync-list`, `sync-apply`: the steps of a sync with pjproject.
+  - `sync-behind`: how far the docs are behind pjproject `master`.
+- **CI** (GitHub Actions, new):
+  - `check` runs `docs.py check` on every pull request to `master` that is not a
+    draft, and on pushes to `master`.
+  - `sync-behind` runs every Sunday; it keeps one issue that lists the pjproject
+    changes to triage, and fails past 60 changes or 30 days.
+- **For LLM agents:** `CLAUDE.md`, the `sync-pjproject` skill, the writing guide, and
+  `OVERHAUL.md` with the plan and status.
+
+Details are in "8. Tooling" below.
 
 ## Changes
 
@@ -133,7 +174,9 @@ The main changes:
    Linux, macOS and Windows, with the Doxygen version Read the Docs uses. It moves pages
    with their redirects, and keeps pages converted from pjproject files in sync. A sync
    process, run by an agent skill, triages the changes merged into pjproject before the
-   pin moves; `check` fails when the pin contains a change that is not triaged.
+   pin moves; `check` fails when the pin contains a change that is not triaged. GitHub
+   Actions runs `check` on pull requests, and reports weekly how far the docs are behind
+   pjproject. Docker is no longer supported.
 
 
 ### 1. Get Started
@@ -354,8 +397,8 @@ submodule pins):
   the repository), `build`, `serve`, `check` (a nitpicky full build: no new warnings, no
   broken API reference, every URL published on `master` still resolves, no broken
   internal link, converted pages mapped), `move` (moves pages, rewrites references, adds
-  redirects for published pages), `sync-status`, `sync-list`, `sync-apply` and
-  `extract`.
+  redirects for published pages), `sync-status`, `sync-list`, `sync-apply`,
+  `sync-behind` and `extract`.
 - **Sync with pjproject:** `sync/pjproject.toml` records the `master` commit up to which
   every change (pull request, or security fix merged from a fork) is triaged, and the
   doc work still open; `sync/pjproject-done.md` has one row per finished change, with
@@ -364,14 +407,23 @@ submodule pins):
   pages that mention the names they change), those to judge by title, and tests or CI
   only, with the published security advisory of each security fix. `sync-apply` moves
   the pin and adds a row per change to triage. `check` fails when a triaged change is
-  not recorded or has no verdict, or when the pin contains a change after `triaged`. The `sync-pjproject` skill (`.claude/skills/`) runs the
-  procedure, with a release mode; the writing guide fixes the phrase for unreleased
+  not recorded or has no verdict, or when the pin contains a change after `triaged`.
+  The `sync-pjproject` skill (`.claude/skills/`) runs the procedure, with a release
+  mode that goes on to tag the docs; the writing guide fixes the phrase for unreleased
   features ("in pjproject ``master`` after X.Y") so that a release finds them all.
+- **CI:** `.github/workflows/check.yml` runs `docs.py check` on pull requests to
+  `master` that are not drafts and on pushes to `master`, and keeps the warnings log of
+  a failed run. `.github/workflows/sync-behind.yml` runs `docs.py sync-behind` every
+  Sunday at 06:00 UTC: the run's summary lists the pjproject changes not triaged yet;
+  one issue, labeled `pjproject-sync`, lists them while there are any and is closed
+  when the docs are up to date; the run fails past 60 changes or 30 days.
 - **Redirects:** `sphinx-reredirects`, with old URLs in `docs/source/redirects.txt`. The
   build fails on a redirect from a page that still exists or to one that does not. A
   change to `redirects.txt` no longer forces a full re-read of every page.
-- **README** rewritten without Docker: setup on Linux, macOS and Windows, checking
-  changes, moving pages, testing the example programs, the submodule pin, and releasing.
+- **README** rewritten without Docker, in two parts: maintaining the docs with LLMs
+  (set up, sync, release, other changes, CI), and the reference for doing it by hand
+  (setup on Linux, macOS and Windows, checking changes, the submodule pin, syncing,
+  moving pages, testing the example programs, and releasing).
 - **For AI agents:** `CLAUDE.md` (layout, tools, the rules for writing, example programs,
   editing pjproject and Git, and the site's audiences), `AGENTS.md` pointing to it, and
   `OVERHAUL.md` with the plan and status of this work.
@@ -477,10 +529,14 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - [ ] On Windows: the Visual Studio build page.
 - [x] The sync process: triage of pjproject's merged pull requests and releases, its
       state in `sync/`, and an agent skill that runs it.
-- [ ] The first sync steps, from 2026-12-01, as the test of the sync process.
+- [x] The first sync steps, from 2026-12-01, as the test of the sync process (three
+      steps, up to 2026-12-23).
 - [ ] Build the branch on Read the Docs; test the setup on Windows and macOS again,
-      including the README's TL;DR flow and the sync tools on Windows (maintainer).
-- [ ] CI for pull requests (added last, once the rest of the overhaul is done).
+      including the README's first part and the sync tools on Windows (maintainer).
+- [x] CI: `check` on pull requests, and the weekly report of pjproject changes to
+      triage.
+- [ ] CI: see `check` fail on a broken link, and the weekly job open, update and close
+      its issue (it runs on schedule only once this is on `master`).
 - [x] Say that PJSIP is a security-conscious project: it publishes security advisories
       and supports security features.
 
@@ -512,5 +568,7 @@ On Linux, Doxygen 1.9.8:
   the pinned Doxygen in `.venv`.
 - **Ubuntu 26.04** (Python 3.14), from a fresh clone: `setup` and `check` pass, in 3.5
   minutes on 16 cores.
+- **CI:** the first runs on GitHub pass: `check` in 2 minutes 51 seconds, and
+  `sync-behind` in 40 seconds (no change to triage, so no issue opened).
 - **Other checks:** Read the Docs' exact command passes; a missing Doxygen gives a clear
   error.
