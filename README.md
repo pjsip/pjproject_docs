@@ -24,6 +24,7 @@ This README has two parts:
 
 - [Maintaining the docs with LLMs](#maintaining-the-docs-with-llms)
   - [Set up on a new computer](#set-up-on-a-new-computer)
+  - [Get the latest changes](#get-the-latest-changes)
   - [Keep the docs up to date with pjproject](#keep-the-docs-up-to-date-with-pjproject)
   - [Release the docs for a PJSIP version](#release-the-docs-for-a-pjsip-version)
   - [Change or add pages](#change-or-add-pages)
@@ -70,10 +71,24 @@ cd pjproject_docs
 claude
 ```
 
-Then ask it: *"Set up the tools and build the docs."* To view the result, run
+Then ask it: *"Set up and build the docs."* It runs the setup command
+(`python tools/docs.py setup`), which checks out pjproject at the pinned commit and
+puts the pinned Python packages and Doxygen 1.9.8 in `.venv`, inside the
+repository; nothing is installed elsewhere. To view the result, run
 `python -m http.server` in `docs/build/html` and browse to http://localhost:8000.
-After pulling new commits, ask it to set up again: that also moves pjproject to the
-commit the docs now describe.
+
+### Get the latest changes
+
+When the docs have changed on GitHub, for example after a sync or an edit made on
+another computer, ask Claude: *"Pull the latest changes."* It runs `git pull` in this
+repository, then the setup command again, and builds the docs.
+
+The setup command brings the build environment in step with the pull. A pull can move
+the pjproject pin, the pjproject commit the docs describe, while Git leaves the
+submodule at the old commit: the setup command checks out the pinned commit and
+removes the API pages generated from the old one. When nothing moved, it does
+nothing. You never pull pjproject in the submodule yourself: the pin moves only with
+a sync.
 
 ### Keep the docs up to date with pjproject
 
@@ -288,9 +303,10 @@ by themselves; there is nothing to activate. Where no official Doxygen build
 exists (Linux on Arm, for example), `setup` says so and the Doxygen on `PATH` is
 used; `setup`, `build --full` and `check` warn if it is not 1.9.8.
 
-Run `setup` again after pulling. If the pull moved the pjproject pin, it moves the
-submodule there and removes the API pages generated from the old commit; run
-`build --full` next. It leaves a submodule with modified files or unpushed commits
+Run `setup` again after `git pull` in this repository. If the pull moved the pjproject
+pin, it checks out the pinned commit in the submodule (it does not pull pjproject's
+`master`) and removes the API pages generated from the old commit; run `build --full`
+next. It leaves a submodule with modified files or unpushed commits
 alone, and says so. To start from scratch, delete `.venv` first.
 
 #### 4. Build

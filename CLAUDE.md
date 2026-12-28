@@ -43,7 +43,8 @@ Use `tools/docs.py` (Python 3.13+, or 3.12 but slower, on any OS) rather than
 calling Sphinx or the scripts directly:
 
 - `python tools/docs.py setup`: check out the submodule at its pin (run it again after
-  pulling; it leaves modified files and unpushed commits alone), create
+  `git pull` in this repository; it checks out the pinned commit and does not pull
+  pjproject; it leaves modified files and unpushed commits alone), create
   `.venv`, and install the pinned packages and Doxygen 1.9.8 (the version Read the
   Docs uses) in it. The other commands then run inside `.venv` by themselves.
 - `python tools/docs.py build [--full]`: build `docs/build/html`; `--full` also
