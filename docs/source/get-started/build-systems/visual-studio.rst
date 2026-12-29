@@ -2,8 +2,9 @@ Building PJSIP with Visual Studio
 =================================
 
 This page is the reference for the Visual Studio solution of PJSIP, on Windows: its
-projects, configurations and platforms, and where the output goes. The steps, with the
-SSL library and the video libraries, are in :doc:`/get-started/windows/build_vs`. CMake
+projects, configurations and platforms, and where the output goes. The steps are in
+:doc:`/get-started/windows/build_vs`, and the SSL library and the video libraries in
+:doc:`/get-started/windows/build_instructions`. CMake
 can also generate a Visual Studio solution: see :doc:`/get-started/windows/build_cmake`.
 
 
@@ -107,8 +108,7 @@ config_site.h
 The library's compile-time settings go in ``pjlib/include/pj/config_site.h``; see
 :ref:`config_site.h`. The Visual Studio build does not create it: create it before
 building, even empty. The features that ``configure`` detects in the GNU build are
-enabled there too: video and its libraries (:doc:`/get-started/windows/build_vs`), and TLS
-(:doc:`/guides/security/ssl-tls`).
+enabled there too: TLS and video, see :ref:`windows_vs_tls` and :ref:`windows_vs_video`.
 
 
 Using PJSIP in your own project

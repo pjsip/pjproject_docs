@@ -316,9 +316,7 @@ pick up, by machine:
 - **Mac:** item 2 (the Swift and Objective-C page) and the iOS to-do list in item 3,
   including the new `ios/using` page. Run `setup` first and check that it reports
   Doxygen 1.9.8 ("Windows setup", last point).
-- **Windows:** `windows/build_vs` and `windows/build_cmake`, as approved in item 3,
-  with what both builds share moved to the Windows `build_instructions` page (decided
-  2026-12-25). Wait for the maintainer's go before starting.
+- **Windows:** done 2026-12-29 (item 3).
 - **Any machine:** the next sync step (phase 4; see "Next sync" under "Windows setup"),
   then item 5, which comes last.
 
@@ -388,35 +386,34 @@ In this order:
    - "Supporting multiple architectures (e.g. armv7, arm64)", `IPHONESDK`, the simulator
      commands, the OpenH264 example (`/Users/me/opt`).
    - Run every command of `ios/build_gnu` and `ios/build_cmake`.
-   Left for a session on Windows (maintainer, 2026-12-18), approved as follows:
-   `get-started/windows/build_vs`, the same way, linking to `build-systems/visual-studio`.
-   - Title: "Building PJSIP for Windows with Visual Studio" (URL kept; the menu entry
-     stays short). Keep the labels `windows_openssl` and `ffmpeg_windows`, which other
-     pages use.
-   - Replace with links to `build-systems/visual-studio`: the Visual Studio versions
-     warning (one line left), the six-configuration table, the output names, the
-     `BuildToolset` note, and "Debugging Sample Applications" (which also says
-     `debug.c`; the file is `pjsip-apps/src/samples/debug.cpp`).
-   - Keep, tidied: the requirements (Visual Studio 2022 with "Desktop development with
-     C++", Windows on ARM, :pr:`2807`); `config_site.h`, which must exist before
-     building; installing OpenSSL; video (DirectShow, SDL, libyuv, OpenH264, FFmpeg,
-     libx264, libvpx, their `config_site.h` lines and the `PJMEDIA_AUTO_LINK_*`
-     switches); the build steps (open `pjproject-vs14.sln`, pick `pjsua`, the platform,
-     and the configuration that matches the application's run-time library); the note
-     that there are no DLL projects.
-   - Remove as outdated: libx264 "tested with the latest from git (as of October
-     2011)", FFmpeg "releases from October 2011 onwards", the qt-project.org link
-     (use https://www.qt.io/).
-   - Build and test each step on Windows; check every fact against `build/vs` and
-     `pjsip-apps/build`.
-   - Since this was agreed, Android and iOS kept their pages, with what applies to both
-     builds moved to the target's `build_instructions` (above). Decided (maintainer,
-     2026-12-25): do the same for Windows, consistent with Android and iOS. What
-     applies to both `windows/build_vs` and `windows/build_cmake` (for example the
-     requirements, `config_site.h`, OpenSSL and the video libraries, wherever both
-     builds use them) moves to the Windows section's `build_instructions` page, and the
-     two pages keep only what is specific to their build. Not started: the maintainer
-     will say when.
+   Windows, done 2026-12-29 (approved 2026-12-18 and 2026-12-25), the same way as
+   Android and iOS: what applies to both builds moved to `windows/build_instructions`
+   (requirements, the C run-time rule (new label `windows_crt`), `config_site.h`, TLS
+   (label `windows_openssl`, Schannel and the Win64 OpenSSL installer), video (new labels
+   `windows_video`, `windows_openh264`, `windows_libvpx`, and `ffmpeg_windows`)).
+   `windows/build_vs` is retitled "Building PJSIP for Windows with Visual Studio" and
+   keeps the solution's steps: preparation, adding library directories (new: the
+   per-user property sheet), enabling TLS and video (new labels `windows_vs_tls`,
+   `windows_vs_video`), building in the IDE or with `msbuild`, the samples and
+   `sample_debug`. The versions warning, configuration table, output names and
+   `BuildToolset` note are left to `build-systems/visual-studio`. `windows/build_cmake`
+   lost its video list and Visual Studio requirement (new label `windows_cmake_video`).
+   `windows/mingw` moved in the menu under `build_instructions`, which now introduces all
+   three builds and says which sections apply to the Visual Studio builds only (all but
+   `config_site.h`). `windows/mingw` itself is still a stub, unchanged.
+   Removed: libx264 and FFmpeg "October 2011", qt-project.org, Qt 4.6. Fixed: VP8/VP9 is
+   :issue:`2253` (release 2.10), not a PR; `debug.c` is `debug.cpp`; OpenH264's
+   Windows build was missing (Cisco's binary has no headers or import library; the page
+   now builds it with Meson and NASM).
+   Tested on Windows 10, Visual Studio 2022 17.14, x64, in a worktree of the submodule at
+   the pin: the solution (pjsua Debug and Release, `samples`, `sample_debug`, with
+   `msbuild`), TLS with Schannel and with OpenSSL 4.1.1 from the Win64 OpenSSL
+   installer (Release with `lib\VC\x64\MD`, Debug with `MTd`), video with SDL 2.32.10,
+   OpenH264 2.7.0 (built as the page says), libyuv and DirectShow, through the per-user
+   property sheet (tested with `/p:UserRootDir`, so the maintainer's own was not
+   changed); CMake with Schannel, OpenH264 and SDL 2 (`CMAKE_PREFIX_PATH`, `SDL2_DIR`).
+   pjsua started with TLS and video each time. Not run: Win32 and ARM64, libvpx, FFmpeg
+   and libx264, Qt and `vidgui`.
 4. Done 2026-12-22: the known broken references, all 43 (`tools/known_broken_refs.txt`
    is empty; `check` now fails on any unresolved reference). 23 had the wrong role or
    were PJSUA2 typedefs, which the reference declared without `pj::`. `conf.py`

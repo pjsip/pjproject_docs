@@ -5,6 +5,7 @@ There are three ways to get PJSIP for iOS:
 
 .. toctree::
    :maxdepth: 1
+   :hidden:
 
    GNU build <build_gnu>
    CMake <build_cmake>

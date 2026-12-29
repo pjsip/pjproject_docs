@@ -8,6 +8,7 @@ three ways to build it:
 
 .. toctree::
    :maxdepth: 1
+   :hidden:
 
    GNU build <build_gnu>
    CMake <build_cmake>

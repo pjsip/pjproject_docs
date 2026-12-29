@@ -2,7 +2,9 @@ Building PJSIP for Windows with CMake
 =====================================
 
 This page builds PJSIP with CMake and Visual Studio. CMake generates a Visual Studio solution and
-builds it; the result is the same libraries and applications as :doc:`build_vs`.
+builds it; the result is the same libraries and applications as :doc:`build_vs`. The
+requirements, the C run-time library, and the SSL and video libraries are in
+:doc:`build_instructions`.
 
 .. note::
 
@@ -36,9 +38,8 @@ Requirements
 Tools and SDKs
 ^^^^^^^^^^^^^^
 
-* **Visual Studio 2022**, any edition, or the *Build Tools for Visual Studio 2022*, with the
-  **Desktop development with C++** workload. The workload includes the Windows SDK and the
-  *C++ CMake tools for Windows*, which is Visual Studio's own CMake.
+* Visual Studio 2022, see :doc:`build_instructions`. Its **Desktop development with C++**
+  workload includes the *C++ CMake tools for Windows*, which is Visual Studio's own CMake.
 * **CMake 3.28** or newer: Visual Studio's own, or one from
   `cmake.org <https://cmake.org/download/>`__. Check with ``cmake --version``; Visual Studio's
   shows a ``-msvc`` suffix, e.g. ``cmake version 3.31.6-msvc6``.
@@ -94,27 +95,17 @@ Other optional libraries are listed in :doc:`/get-started/build-systems/cmake/op
    libs*). Build each library for the runtime of the configuration that uses it, or build PJSIP
    with the static runtime, see :ref:`windows_cmake_static_crt`.
 
+.. _windows_cmake_video:
+
 Video Support
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
 
-The following components are used for video:
-
-#. **DirectShow**, for camera capture. It is part of the Windows SDK and used by default.
-#. `SDL <http://www.libsdl.org/>`__ **version 2.0**, for rendering. Get the
-   ``SDL2-devel-<version>-VC.zip`` development package; CMake finds SDL2 through the CMake package
-   files in its ``cmake`` directory, see :ref:`windows_cmake_libs`.
-#. libyuv, for format conversion. It is bundled in :source:`third_party/` and built by default.
-#. For video codecs:
-
-   * H.264: :ref:`openh264`.
-   * VP8 and VP9: :ref:`libvpx`. The libvpx build command in :doc:`build_vs` has
-     ``--enable-static-msvcrt``, which builds it for the static runtime; leave it out for the DLL
-     runtime, see :ref:`the C runtime <windows_cmake_crt>` above.
-
-.. tip::
-
-   For more information about using the video, see :any:`/pjsua2/using/media_video` and the
-   deep-dive pages under :ref:`video_guide_toc`.
+Video is enabled by default, with DirectShow capture and the bundled libyuv. For rendering and
+codecs, get SDL 2 and the codec libraries, see :ref:`windows_video`; CMake uses each one it
+finds. It finds SDL 2 through the CMake package files in the ``cmake`` directory of its
+development package, and OpenH264 and libvpx through their install prefix; see
+:ref:`windows_cmake_libs`. Build libvpx without ``--enable-static-msvcrt``, for the DLL runtime
+that CMake uses (:ref:`windows_libvpx`).
 
 
 Configuring
@@ -153,7 +144,13 @@ install prefix, the directory holding ``include/`` and ``lib/``, in ``CMAKE_PREF
    > cmake -B cmake-build -G "Visual Studio 17 2022" -A x64 "-DCMAKE_PREFIX_PATH=C:/deps"
 
 or as ``<Package>_ROOT``, e.g. ``-DOPUS_ROOT=C:/deps/opus``. For SDL2, point ``SDL2_DIR`` at the
-``cmake`` directory of the development package, e.g. ``-DSDL2_DIR=C:/deps/SDL2-2.30.9/cmake``.
+``cmake`` directory of the development package. For example, for OpenH264 and SDL 2 installed as
+in :ref:`windows_video`:
+
+.. code-block:: powershell
+
+   > cmake -B cmake-build -G "Visual Studio 17 2022" -A x64 "-DCMAKE_PREFIX_PATH=C:/deps/openh264" `
+       "-DSDL2_DIR=C:/deps/SDL2-2.32.10/cmake"
 
 .. note::
 
