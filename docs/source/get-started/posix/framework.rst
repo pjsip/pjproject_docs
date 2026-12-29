@@ -56,6 +56,7 @@ The framework is written to ``out/dist/PJSIP.xcframework``.
    * The script needs Xcode itself, not only its command line tools. If ``xcode-select -p`` shows
      ``/Library/Developer/CommandLineTools``, run it with
      ``DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer``.
+   * On an Intel Mac, use Xcode 26.6: Xcode 27 runs only on Apple Silicon Macs.
    * The script uses its own configuration and ignores ``config_site.h``. It refuses to run in a
      tree configured with ``./configure``; run ``make distclean`` first.
    * :source:`build/apple/tests/verify-xcframework.sh` checks the result.

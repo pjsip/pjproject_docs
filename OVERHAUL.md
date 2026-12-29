@@ -37,7 +37,7 @@ merges and deletions are agreed with the maintainer before any change.
 | Section | Status |
 |---|---|
 | Overview | kept as it was; caption shortened to "Overview" |
-| Get Started | done, split into two menu groups (2026-12-18). Building PJSIP: Get Started (`get-started/building`, with Getting PJSIP and Target and build platforms under it), the targets (Android, iOS, Linux, macOS and Unix, Windows, Zephyr RTOS; page titles "PJSIP on ..."), Build systems (GNU, CMake, Visual Studio). Developing with PJSIP: Get Started (`guidelines-api`, "Choosing a PJSIP API and Programming Language", with a table by language), one page per language with its first program and, for the bindings, the binding's build (`get-started/c`, `cpp`, `python`, `java-kotlin`, `csharp`, and `swift-objc`, a placeholder), Development guidelines. The PJSUA-LIB and PJSUA2 Guides no longer have Getting started entries; their introductions link to the language pages |
+| Get Started | done, split into two menu groups (2026-12-18). Building PJSIP: Get Started (`get-started/building`, with Getting PJSIP and Target and build platforms under it), the targets (Android, iOS, Linux, macOS and Unix, Windows, Zephyr RTOS; page titles "PJSIP on ..."), Build systems (GNU, CMake, Visual Studio). Developing with PJSIP: Get Started (`guidelines-api`, "Choosing a PJSIP API and Programming Language", with a table by language), one page per language with its first program and, for the bindings, the binding's build (`get-started/c`, `cpp`, `python`, `java-kotlin`, `csharp`, and `swift-objc`, written except its iOS app section), Development guidelines. The PJSUA-LIB and PJSUA2 Guides no longer have Getting started entries; their introductions link to the language pages |
 | Guides | done: replaces "Specific Guides", nine subsections, hyphenated file names; Porting (`guides/porting/`: Porting PJLIB, and Audio, video and codecs) added in the content phase, after Performance |
 | PJSUA-LIB Guide | done (placeholders): after Get Started. PJSUA-LIB is Teluu's main API, the flagship and reference API. Chapters mirror the PJSUA2 Guide: Introduction, Getting started (simple_pjsua.c; moved to `get-started/c`, 2026-12-18), Concepts, Initialization and transports, Accounts, Calls, Media (incl. video), Presence and messaging, Network and security, Logging |
 | PJSIP Guide | done (placeholders): after the PJSUA2 Guide; for embedded targets such as Zephyr, an advanced audience. Introduction, and Getting started with `embedded_ua.c`; then pointers to the API reference |
@@ -310,12 +310,11 @@ pin and updates the pages.
 
 ## Next
 
-State as of 2026-12-27, everything committed and pushed on `docs-overhaul`. Where to
-pick up, by machine:
+State as of 2026-12-29. Where to pick up, by machine:
 
-- **Mac:** item 2 (the Swift and Objective-C page) and the iOS to-do list in item 3,
-  including the new `ios/using` page. Run `setup` first and check that it reports
-  Doxygen 1.9.8 ("Windows setup", last point).
+- **Mac:** the iOS to-do list in item 3, including the new `ios/using` page and the iOS
+  app section of the Swift and Objective-C page (item 2). The macOS pages were tested on
+  2026-12-29 ("macOS, tested").
 - **Windows:** done 2026-12-29 (item 3).
 - **Any machine:** the next sync step (phase 4; see "Next sync" under "Windows setup"),
   then item 5, which comes last.
@@ -328,12 +327,13 @@ In this order:
 1. Done 2026-12-17: the Java and C# binding pages. Done 2026-12-18: Get Started split
    into Building PJSIP and Developing with PJSIP, with one page per language (the
    binding pages merged into them; see "Phase 2").
-2. Left for a session on a Mac (maintainer, 2026-12-18): the Swift and Objective-C page
-   (`get-started/swift-objc`, a placeholder with the outline), whose program has to be
-   built and run with Swift and the XCFramework. Material: `pjsip-apps/src/pjsua/ios-swift`
-   (SwiftUI on PJSUA-LIB), `pjsip-apps/src/pjsua2/ios-swift-pjsua2`, and
-   `build/apple/tests/tier2/Sources/App/main.swift` (a command-line Swift program on the
-   framework, which the framework tests run on macOS).
+2. Written 2026-12-29: the Swift and Objective-C page (`get-started/swift-objc`), except
+   using PJSIP in an iOS app, left for the iOS pass (the page is marked `partly written`).
+   Its Swift program was extracted from the page, built with SwiftPM on the macOS
+   framework and run three times, and in Swift 5 and 6 with the main actor as the default
+   isolation; the registration was run against a local registrar that asks for digest
+   authentication; the Objective-C and Objective-C++ code was compiled, and the PJSUA2
+   wrapper run from Swift.
 3. Done 2026-12-18 (maintainer's decision): one reference page per build system, and
    one build page per target. The references: `build-systems/gnu`,
    `build-systems/visual-studio`, and the CMake pages, moved from `get-started/cmake/`
@@ -656,8 +656,17 @@ The README was followed on Windows 10 from a fresh clone; `check` passes.
   path went past 260 characters in a deep directory.
 - On Windows, Sphinx builds on one core (parallel builds are POSIX only): full
   build and `check` take about 10 minutes.
-- Not yet tested: the Doxygen install on macOS (from the `.dmg`). Run `setup` on a
-  Mac and check that it reports Doxygen 1.9.8.
+- On macOS, `setup` (with Doxygen 1.9.8 from the `.dmg`), `build --full --clean` and
+  `check` were tested on 2026-12-29, on an Intel Mac with Python 3.15.
+
+**macOS, tested** 2026-12-29 at the pin `c80f88bb7`, on an Intel Mac with macOS 26.7 and
+Xcode 26.6 (the last one for Intel Macs; Xcode 27 needs Apple Silicon): the GNU build and
+CMake as `posix/build_instructions` shows, the XCFramework page (`SLICES=macos`, tier 1 of
+its tests, sandboxed Objective-C, Swift and PJSUA2 applications), and `cmake -G Xcode`
+(Debug). Some GNU and CMake variants (arm64, universal, kqueue, Apple TLS) were run on
+pjproject `787258235`, later than the pin. Not tested: an Apple Silicon Mac, the Python,
+Java and C# bindings, FFmpeg, and calls with a microphone or camera other than the first
+program's.
 
 Retested 2026-12-25 at the pin `253d9c30d`, from a fresh clone: the README's TL;DR
 steps (clone, `setup`, `build`), `sync-status`, `sync-list` (labels and advisories
@@ -753,8 +762,9 @@ Also for the content phase:
   untested until then. GitHub disables schedules after 60 days without repository
   activity.
 - **Before merging:** build the branch on Read the Docs (the maintainer activates
-  it as a version), and test the setup on macOS. Windows: the TL;DR flow and the sync
-  tools were tested on 2026-12-25 ("Windows setup"), except a real `sync-apply`.
+  it as a version). The setup was tested on macOS on 2026-12-29. Windows: the TL;DR flow
+  and the sync tools were tested on 2026-12-25 ("Windows setup"), except a real
+  `sync-apply`.
 
 ## Ideas, not agreed
 

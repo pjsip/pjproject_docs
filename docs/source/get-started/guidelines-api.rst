@@ -93,7 +93,7 @@ specific to the language.
      - :doc:`/get-started/csharp`
    * - Swift and Objective-C
      - PJSUA-LIB
-     - iOS, with the PJSIP XCFramework, since 2.18
+     - iOS, and macOS (experimental), with the PJSIP XCFramework, since 2.18
      - :doc:`/get-started/swift-objc`
 
 Python, Java, Kotlin and C# use PJSUA2 through bindings that SWIG generates, which are
