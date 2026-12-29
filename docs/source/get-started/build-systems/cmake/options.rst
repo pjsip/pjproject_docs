@@ -166,7 +166,7 @@ Audio codecs
      - ``ON``
      -
    * - ``PJMEDIA_WITH_G7221_CODEC``
-     - ``ON``
+     - ``OFF``
      - Bundled.
    * - ``PJMEDIA_WITH_GSM_CODEC``
      - ``ON``
@@ -282,11 +282,11 @@ Video devices
      - auto
      - macOS and iOS capture (AVFoundation).
    * - ``PJMEDIA_WITH_VIDEODEV_METAL``
-     - ``OFF``
+     - auto
      - macOS and iOS renderer.
    * - ``PJMEDIA_WITH_VIDEODEV_QT``
      - ``OFF``
-     - macOS renderer.
+     - macOS capture (QTKit), deprecated; see :ref:`qtdev`.
    * - ``PJMEDIA_WITH_VIDEODEV_OPENGL``
      - auto
      - OpenGL ES renderer, Android and iOS.

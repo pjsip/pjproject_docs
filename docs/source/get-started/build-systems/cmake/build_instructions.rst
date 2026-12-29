@@ -144,9 +144,10 @@ installing a missing library, delete the build directory, or at least
 ``config_site.h``
 ^^^^^^^^^^^^^^^^^
 
-CMake does not generate ``pjlib/include/pj/config_site.h``; it stays
-user-managed, as in the GNU build, for the settings without a CMake option,
-such as ``PJSUA_MAX_CALLS`` or ``PJ_GRP_LOCK_DEBUG``. See
+CMake creates ``pjlib/include/pj/config_site.h`` empty if it does not exist,
+as the GNU build does, and never changes an existing one. The file is for the
+settings without a CMake option, such as ``PJSUA_MAX_CALLS`` or
+``PJ_GRP_LOCK_DEBUG``. See
 :any:`config_site.h`.
 
 Settings that have a CMake option must **not** also be set in
@@ -274,6 +275,11 @@ those from ``<module>/bin/``:
    $ mkdir -p pjlib/bin && cd pjlib/bin
    $ ../../cmake-build/pjlib/bin/pjlib-test --list
    $ ../../cmake-build/pjlib/bin/pjlib-test sock_test ssl_sock_test
+
+With an Apple TLS backend on macOS, ``ssl_sock_test`` needs the test's private
+key in the keychain: import :source:`pjlib/build/privkey.p12`, whose password
+is ``pjsip``. Without it, the test fails with "Private key must be placed in
+the keychain".
 
 
 Installing

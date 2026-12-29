@@ -85,28 +85,28 @@ The following table summarizes the availability/accessability of various QoS set
      - No
      - Yes
      - No
-     - No
+     - Yes [4]
      - No
      - No
    * - WMM prio is user settable
      - No
      - No
      - No
-     - No
+     - Yes [4]
      - No
      - No
    * - SO_PRIORITY is supported
      - No
      - No
      - Yes
-     - Yes
+     - No
      - Yes
      - Yes
    * - SO_PRIORITY is settable
      - No
      - No
      - Yes
-     - Yes
+     - No
      - Yes
      - Yes [3]
 
@@ -115,6 +115,7 @@ Notes:
  1) Via PJSUA2 API :cpp:any:`pj::TransportConfig::qosType` and :cpp:any:`pj::TransportConfig::qosParams` fields.
  2) On Windows, ``PJ_QOS_IMPLEMENTATION`` (in :source:`pjlib/include/pj/config.h`) is not set, so sock_qos_bsd.c is used: it sets DSCP with ``setsockopt(IP_TOS)``, which Windows ignores (see below). Set it to :c:macro:`PJ_QOS_DUMMY` to use sock_qos_dummy.c instead, which sets nothing.
  3) In our test, setting SO_PRIORITY showed no error, but wireshark traffic revealed that it's not set.
+ 4) Through the traffic type, see `MacOS X`_ below.
 
 Linux
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -131,7 +132,9 @@ MacOS X
 
 Since 2.6 (:issue:`1964`), macOS and iOS use sock_qos_darwin.c, which sets the
 traffic type with the ``SO_NET_SERVICE_TYPE`` socket option where available, and
-DSCP via the IP TOS option (``IPV6_TCLASS`` for IPv6) otherwise. 
+DSCP via the IP TOS option (``IPV6_TCLASS`` for IPv6) otherwise. The traffic type
+sets both DSCP and WMM; PJLIB chooses it from the QoS type or parameters given.
+``SO_PRIORITY`` is not supported.
 
 Windows and Windows Mobile
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -37,8 +37,8 @@ Depending on the platform, you may need to create ``pjlib/include/pj/config_site
 This file contains compile-time customizations that are specific for your application, hence this
 file is not included in PJSIP distribution.
 
-If you're using GNU make build system, the ``./configure`` script will create an empty
-``config_site.h`` if it doesn't exist. 
+If ``config_site.h`` doesn't exist, the GNU build creates an empty one when you run ``make``, and
+CMake when it configures. The Visual Studio solution doesn't create it.
 
 It is recommended to start with default settings in :source:`pjlib/include/pj/config_site_sample.h`,
 by including this file in your ``config_site.h``, i.e.:

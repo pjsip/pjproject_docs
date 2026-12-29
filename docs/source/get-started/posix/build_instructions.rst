@@ -63,9 +63,10 @@ On macOS, with `Homebrew <https://brew.sh/>`__:
 
    brew install pkg-config openssl@3 cmake ninja
 
-For Opus, add ``opus``. Homebrew's OpenSSL is not found by itself: see
+For Opus, add ``opus``. If Homebrew's OpenSSL is not found, see
 :ref:`posix_cmake_tls` for CMake, and ``--with-ssl`` in
-:doc:`/get-started/build-systems/gnu` for the GNU build.
+:doc:`/get-started/build-systems/gnu` for the GNU build. On an Intel Mac, Homebrew builds
+most of these from source, which takes longer.
 
 
 Video
@@ -201,7 +202,8 @@ without any, PJSIP is built without TLS. The output says which:
    -- [pjlib] SSL backend: openssl
 
 ``PJLIB_WITH_SSL`` chooses the backend; configuring then stops if it cannot be used.
-Homebrew's ``openssl@3`` is found only when pointed at:
+Homebrew's ``openssl@3`` is found when Homebrew has linked it into its prefix. If it is not
+found, point at it:
 
 .. code-block:: shell
 

@@ -702,6 +702,14 @@ strategies:
 For systemd services, configure ``LimitCORE`` and
 ``CoreDumpFilter`` so cores actually get written.
 
+macOS writes cores to ``/cores/core.<pid>``, and only when the user
+running the process can write to ``/cores``. Open them with ``lldb``:
+
+.. code-block:: shell
+
+   lldb /path/to/myapp -c /cores/core.<pid>
+   (lldb) thread backtrace all
+
 **Crash reporter integration**:
 
 - **Sentry / Crashlytics / Bugsnag**: link their SDK and your app

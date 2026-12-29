@@ -296,5 +296,6 @@ QuickTime
 
 A capture device for macOS on QuickTime's QTKit, which Apple deprecated; use
 :ref:`avfoundation` instead. The source is still in the tree, but ``configure`` no
-longer detects it (:issue:`1931`). Macro: ``PJMEDIA_VIDEO_DEV_HAS_QT``, default 0; CMake
+longer detects it (:issue:`1931`), and it does not compile with current macOS SDKs, which
+do not have the QTKit headers. Macro: ``PJMEDIA_VIDEO_DEV_HAS_QT``, default 0; CMake
 option ``PJMEDIA_WITH_VIDEODEV_QT``, off by default.
