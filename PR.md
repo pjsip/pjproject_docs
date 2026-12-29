@@ -14,7 +14,16 @@ Objectives:
 - **Better organized:** pages grouped by what the reader is doing, with every moved page
   redirected.
 - **More complete:** the PJSUA-LIB and PJSIP APIs had no guide, and much of the API was
-  missing from the reference.
+  missing from the reference. Important new pages:
+  - **Security:** advisories, how to report a vulnerability, how the code is tested, and
+    the security features
+  - **Porting:** porting PJLIB to a new platform, and adding audio devices, video devices
+    and codecs
+  - **Getting started by language:** a first program in C, C++, Python, Java and Kotlin,
+    C#, and Swift
+  - **Zephyr RTOS:** building and running PJSIP on it
+- **Content verification:** the content of each page verified and tested on every platform
+  it claims to support.
 - **Friendlier to search engines and LLMs:** descriptive, unique titles and URLs,
   self-contained pages that give the PJSIP release (and pull request) that introduced
   each feature, and symbols that link to the API reference.
@@ -56,7 +65,7 @@ published URLs now redirect):
 - PJSUA2 Guide: new pages for features, object lifetime, thread registration, the
   mapping to PJSUA-LIB, call control, call quality, audio devices, codecs, NAT
   traversal, network changes, TLS and SRTP, and logging
-- A first program in C, C++, Python, Java and Kotlin, and C#, each built and run
+- A first program in C, C++, Python, Java and Kotlin, C#, and Swift, each built and run
 - The build system pages (GNU, CMake, Visual Studio) and an index page for each target
 - Zephyr RTOS: 13 pages, converted from pjproject's `README_Zephyr.md`
 - API reference: features and a usage page with a complete example for each library;
@@ -78,6 +87,11 @@ published URLs now redirect):
   merged, or the shared part moved to one page that the others link to
 - The example programs built and run, the snippets compiled, and the output excerpts
   taken from real runs
+- The macOS builds tested on an Intel Mac: make, CMake, Xcode projects from CMake, and the
+  XCFramework
+- The first program of each language page run on Linux and macOS (Swift on macOS only)
+- Not tested: Apple Silicon Macs, the Android sample applications, the Zephyr pages
+  (converted from pjproject's `README_Zephyr.md`), and other Unix systems such as FreeBSD
 - Every API reference on the pages resolves (85 did not at the start)
 - The builds tested as the pages describe them: Linux with make and CMake, and Android
 - Header comments found wrong fixed in the pjproject pull request; code problems listed
