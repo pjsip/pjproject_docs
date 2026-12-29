@@ -44,8 +44,7 @@ Requirements
   ``export CFLAGS += -fPIC`` in ``user.mak``; after changing it, rebuild from clean
   (``make clean``, then ``make``). CMake builds position-independent
   code by itself when a binding is enabled. On Windows, use MinGW-w64 (see
-  :doc:`/get-started/windows/mingw`); some video features, such as the DirectShow
-  renderer, may not work there.
+  :doc:`/get-started/windows/mingw`).
 
 The GNU make and CMake builds were tested on Linux (Ubuntu 24.04) with SWIG 4.2 and
 Python 3.12, at the PJSIP commit these docs describe, without ``make install``; the

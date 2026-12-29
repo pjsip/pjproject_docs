@@ -207,22 +207,9 @@ debugging in Visual Studio.
 Windows, MinGW-w64
 ^^^^^^^^^^^^^^^^^^
 
-From an MSYS2 *MINGW64* shell:
-
-.. code-block:: shell
-
-   $ pacman -S --needed mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake \
-         mingw-w64-x86_64-ninja mingw-w64-x86_64-openssl
-   $ cmake -S . -B cmake-build -G Ninja -DCMAKE_BUILD_TYPE=Release
-   $ cmake --build cmake-build
-
-A *UCRT64* shell takes the same packages with the
-``mingw-w64-ucrt-x86_64-`` prefix instead; this has not been verified.
-
-The Windows-native options in :doc:`/get-started/windows/build_cmake` apply
-too, except Schannel, which needs MSVC. The bundled WebRTC AEC and AEC3 are
-not available. Run the binaries from the same shell, which provides the GCC
-runtime and OpenSSL DLLs.
+See :doc:`/get-started/windows/mingw`, which covers MSYS2 and its packages, the
+defaults (OpenSSL, video with DirectShow; no Schannel or WebRTC AEC3), running
+the programs, and using the installed libraries.
 
 iOS
 ^^^

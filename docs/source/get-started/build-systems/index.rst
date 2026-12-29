@@ -47,7 +47,7 @@ pjproject's continuous integration runs on every change:
    * - Windows
      - :doc:`with MinGW-w64 </get-started/windows/mingw>`
      - :doc:`yes </get-started/windows/build_cmake>`, since 2.18, with Visual Studio (CI,
-       x64) or MinGW-w64 (CI)
+       x64 and Win32) or MinGW-w64 (CI)
      - :doc:`yes </get-started/windows/build_vs>` (CI)
    * - Zephyr RTOS
      - no

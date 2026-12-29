@@ -15,14 +15,15 @@ This section builds PJSIP for Windows desktop applications. There are three ways
   the established way, and covers the 32-bit (``Win32``), ``x64`` and ``ARM64`` platforms. See
   :doc:`/get-started/build-systems/visual-studio`.
 * :doc:`build_cmake` uses CMake to generate a Visual Studio solution and build it, since
-  release 2.18. It is tested on ``x64``; see :doc:`/get-started/build-systems/cmake/index`.
+  release 2.18. It is tested on ``x64`` and built for ``Win32``; see
+  :doc:`/get-started/build-systems/cmake/index`.
 * :doc:`mingw` builds with GCC in MSYS2, with CMake or the GNU build, without Visual Studio.
-  It has no video: the DirectShow capture device does not build with MinGW-w64.
+  It takes OpenSSL, SDL 2 and the other libraries from MSYS2's packages.
 
 All three build the libraries and applications from source; pick one. ``config_site.h``, below,
 applies to all three. The requirements, the C run-time library, TLS and video apply to the two
 Visual Studio builds, and the page of each says how to turn TLS and video on with it; MinGW-w64
-has its own page.
+covers them on its own page.
 
 To build the PJSUA2 binding for Python, Java or C#, see the page of the language:
 :doc:`Python </get-started/python>`, :doc:`Java and Kotlin </get-started/java-kotlin>` or
@@ -111,7 +112,8 @@ To turn TLS on, see :ref:`windows_vs_tls` for the Visual Studio solution, and
 Video
 -----
 
-Video needs one of the two Visual Studio builds. It uses these components:
+For the two Visual Studio builds, video uses these components (for MinGW-w64, see
+:doc:`mingw`):
 
 - **DirectShow**, for camera capture. It is part of the Windows SDK, and the DirectShow base
   classes it needs are bundled in :source:`third_party/BaseClasses`.

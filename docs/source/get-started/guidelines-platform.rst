@@ -66,7 +66,8 @@ are maintained but not built by CI.
      - Windows
      - - :doc:`Visual Studio solution </get-started/build-systems/visual-studio>` (CI), for
          Win32, x64 and ARM64
-       - :doc:`CMake </get-started/build-systems/cmake/index>` with Visual Studio 2022 (CI, x64)
+       - :doc:`CMake </get-started/build-systems/cmake/index>` with Visual Studio 2022 (CI, x64
+         and Win32)
        - :doc:`MinGW-w64 </get-started/windows/mingw>` in MSYS2, with CMake (CI) or GNU
      - :doc:`/get-started/windows/index`
    * - Zephyr RTOS

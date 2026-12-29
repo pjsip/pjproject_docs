@@ -27,12 +27,15 @@ The status of CMake support per platform:
    * - Windows x64, Visual Studio 2022
      - CI
      -
+   * - Windows 32-bit (Win32), Visual Studio 2022
+     - CI
+     - Built and installed; the tests are not run.
    * - iOS (device, simulator)
      - Verified manually
      - Also used to build the PJSIP XCFramework.
    * - Windows, MinGW-w64 (MSYS2)
-     - Verified manually
-     -
+     - CI
+     - CI runs in the UCRT64 environment.
    * - Other targets (BSD, RTEMS, other cross builds)
      - Not validated
      - Use the GNU build.

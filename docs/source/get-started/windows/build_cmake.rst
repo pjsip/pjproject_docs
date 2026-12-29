@@ -18,10 +18,11 @@ requirements, the C run-time library, and the SSL and video libraries are in
 Supported Targets
 -----------------
 
-The CMake build is tested on Windows x64 with Visual Studio 2022.
+The CMake build is tested on Windows x64 with Visual Studio 2022. pjproject's CI also builds it
+for 32-bit (``-A Win32``), without running the tests.
 
-The 32-bit and ARM64 targets are not validated with CMake; use :doc:`build_vs` for them. For
-MinGW-w64, see :ref:`Windows, MinGW-w64 <cmake_windows_mingw>` on the CMake page.
+The ARM64 target is not validated with CMake; use :doc:`build_vs` for it. For MinGW-w64, see
+:doc:`mingw`.
 
 
 Build Preparation

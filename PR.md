@@ -519,6 +519,10 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - `converter.h` says a higher priority number means a higher priority, but the converter
   manager tries the lowest number first, so libyuv (`NORMAL`) is tried before libswscale
   (`NORMAL+1`).
+- The GNU build on MinGW-w64 with `--enable-video` and SDL 2 takes `-Dmain=SDL_main` and
+  `-lSDL2main` from `sdl2-config`, so the C++ PJSUA2 programs (`pjsua2-test`, the PJSUA2
+  samples) fail to link with *undefined reference to 'SDL_main'*: a C++ `main` renamed
+  so gets a mangled name. `make` stops before building `pjsua`. CMake is not affected.
 
 ## To do
 

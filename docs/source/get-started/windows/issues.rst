@@ -10,20 +10,13 @@ Troubleshooting crash problem on Win32
   
 Building Application with Debugging Info
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The best way to find the crash is to equip your program with debugging info 
-(for the Release mode) so that we can know exactly where the crash location is. 
-A debugging info will not slow down your application, although it will 
-add size to it, so it shouldn't be a problem.
+To find where a crash happens, build the application with debugging info, also in Release. It
+does not slow the application down; it only adds the .PDB (Program Database) file.
 
-The instructions here applies for Visual Studio use:
-
-   * For all libraries, open the project's Properties, then go to
-     *C/C++ > General*, set *Debug Information Format* to *Program Database (/Zi)*.
-   * Then in the application project, open the Properties, go to *Linker > Debugging*,
-     set *Generate Debug Info* to *Yes*.
-   * Rebuild all libraries and application 
-
-   Now a .PDB (Program Database) file will be generated for the application.
+With Visual Studio 2022, the ``Release`` configuration of :doc:`build_vs` already generates it,
+for example ``pjsip-apps\bin\pjsua-x86_64-x64-vc14-Release.pdb``. If your own project does not,
+open its Properties, set *C/C++ > General > Debug Information Format* to *Program Database
+(/Zi)* and *Linker > Debugging > Generate Debug Info* to *Yes*, and rebuild.
 
 With :doc:`build_cmake`, build the ``RelWithDebInfo`` configuration instead, which is optimized
 and generates the .PDB files.
@@ -57,8 +50,8 @@ libraries to make sure that crash in the library is properly reported.
 
 Checking the Crash Report
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If Visual Studio is installed in the target machine, it will be executed when 
-the application crashes.
+If a just-in-time debugger, such as Visual Studio's, is registered on the target machine, Windows
+offers to start it when the application crashes.
 
 Otherwise, have Windows Error Reporting save a crash dump: create the registry key
 ``HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps``. The dumps

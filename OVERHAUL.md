@@ -400,7 +400,27 @@ In this order:
    lost its video list and Visual Studio requirement (new label `windows_cmake_video`).
    `windows/mingw` moved in the menu under `build_instructions`, which now introduces all
    three builds and says which sections apply to the Visual Studio builds only (all but
-   `config_site.h`). `windows/mingw` itself is still a stub, unchanged.
+   `config_site.h`). Then (2026-12-29) `windows/mingw` written ("Building PJSIP for
+   Windows with MinGW-w64"): MSYS2 UCRT64 and its packages, CMake and the GNU build,
+   TLS, video, running, pkg-config; the CMake page's MinGW section now points to it.
+   Tested in UCRT64 (GCC 16.2, CMake 4.5.1, OpenSSL 4.1, SDL2 2.32.10, OpenH264 2.7.0):
+   CMake (video, DirectShow, WebRTC AEC on by default; AEC3 left out), and the GNU build
+   with `--enable-video`; pjsua ran with TLS, DirectShow, SDL and H.264 with both;
+   `make install` and a program linked with pkg-config. Not tested: MINGW64, IOCP and
+   WASAPI with MinGW, Opus and libvpx from MSYS2.
+   Corrected while testing: DirectShow and video do build with MinGW-w64 (since 2.11,
+   :pr:`2589`; the pages said video needed Visual Studio); UCRT64 is what the CI uses;
+   only WebRTC AEC3 is unavailable with MinGW, not AEC; the CI builds CMake for Win32 too
+   (build and install, no tests, :pr:`5424`), so "32-bit not validated" was wrong
+   (`windows/index`, `build_instructions`, `build_cmake`, `cmake/index`, `build-systems`,
+   `guidelines-platform`). `windows/using` (C runtime link, the libraries linked by
+   pragma, MinGW) and `windows/issues` (Release already writes the .PDB with Visual
+   Studio 2022; the just-in-time debugger) checked and fixed.
+   Found in the code: with the GNU build, `--enable-video` and SDL 2 on MinGW-w64, the
+   C++ PJSUA2 programs (`pjsua2-test`, the PJSUA2 samples) fail to link (*undefined
+   reference to 'SDL_main'*): `configure` takes `-Dmain=SDL_main` and `-lSDL2main` from
+   `sdl2-config`, and a C++ `main` renamed so has a mangled name. `make` stops in
+   `pjsip`, before `pjsip-apps`. Documented on the page; recorded in `PR.md`.
    Removed: libx264 and FFmpeg "October 2011", qt-project.org, Qt 4.6. Fixed: VP8/VP9 is
    :issue:`2253` (release 2.10), not a PR; `debug.c` is `debug.cpp`; OpenH264's
    Windows build was missing (Cisco's binary has no headers or import library; the page
