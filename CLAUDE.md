@@ -37,6 +37,15 @@ check of PJSIP's behaviour need, and installs the pinned packages and Doxygen in
 `.venv`. It is quick when everything is already there. Then read `OVERHAUL.md` for
 where the work stands.
 
+## Pulling the latest changes
+
+"Pull the latest changes" (`README.md`, "Get the latest changes") means all three
+steps: `git pull` in this repository, `python tools/docs.py setup`, then build the
+docs, so that the maintainer's preview in `docs/build/html` shows what was pulled.
+When `setup` says the pin moved, build with `build --full --clean`: the API pages
+must be generated again, and the build state left from the old pin can make Breathe
+fail. Otherwise `build` is enough.
+
 ## Tools
 
 Use `tools/docs.py` (Python 3.13+, or 3.12 but slower, on any OS) rather than
