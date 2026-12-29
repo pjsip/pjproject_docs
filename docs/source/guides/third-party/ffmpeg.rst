@@ -89,6 +89,20 @@ Autoconf build system
 
    Note that support can be explicitly disabled with ``--disable-ffmpeg`` option.
 
+   .. note::
+
+      If FFmpeg's headers are outside the compiler's default directories, as with
+      ``--with-ffmpeg=DIR`` for such a directory, add its include directory to
+      ``CPPFLAGS``:
+
+      .. code-block:: shell
+
+         ./configure --with-ffmpeg=/opt/ffmpeg CPPFLAGS="-I/opt/ffmpeg/include"
+
+      Otherwise ``configure`` prints ``checking for enum AVPixelFormat... no`` and takes
+      FFmpeg for a very old version, and the build fails with errors such as *incomplete
+      type 'enum PixelFormat'*. The CMake build does not need this.
+
 #. Add video support and **support of ffmpeg capture device** to :any:`config_site.h`:
 
    .. code-block:: c

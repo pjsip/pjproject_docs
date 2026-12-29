@@ -34,10 +34,14 @@ Requirements
 
      sudo apt install swig dotnet-sdk-10.0
 
+  On macOS, install SWIG with `Homebrew <https://brew.sh/>`__, ``brew install swig``, and
+  the .NET SDK from https://dotnet.microsoft.com/download.
+
 - PJSIP built for the platform (see :doc:`/get-started/guidelines-platform`).
 
-The CMake build below was tested on Linux (Ubuntu 24.04) with SWIG 4.2 and .NET 10, at
-the PJSIP commit these docs describe; the Visual Studio, Android and iOS builds were not.
+The CMake build below was tested on Linux (Ubuntu 24.04) with SWIG 4.2 and .NET 10, and
+on an Intel Mac (macOS 26) with SWIG 4.5 and .NET 10; the Visual Studio,
+Android and iOS builds were not.
 
 
 For .NET on Linux, macOS and Windows, with CMake
@@ -345,7 +349,7 @@ credentials, and override ``onRegState()`` to learn the result:
        {
            AccountInfo ai = getInfo();
            Console.WriteLine((ai.regIsActive ? "Registered: " : "Unregistered: ")
-                             + prm.code + " " + prm.reason);
+                             + (int)prm.code + " " + prm.reason);
        }
    }
 

@@ -34,13 +34,17 @@ Requirements
 
      sudo apt install swig default-jdk-headless
 
+  On macOS, install SWIG with `Homebrew <https://brew.sh/>`__, ``brew install swig``, and
+  a JDK, such as `Eclipse Temurin <https://adoptium.net/>`__.
+
 - PJSIP built for the platform (see :doc:`/get-started/guidelines-platform`). With GNU
   make, build it with ``-fPIC``: ``./configure CFLAGS=-fPIC``, or ``export CFLAGS += -fPIC``
   in ``user.mak``. CMake builds position-independent code by itself when a binding is
   enabled.
 
-These builds were tested on Linux (Ubuntu 24.04) with SWIG 4.2 and OpenJDK 21, at the
-PJSIP commit these docs describe; the macOS and Visual Studio builds were not.
+The GNU make and CMake builds were tested on Linux (Ubuntu 24.04) with SWIG 4.2 and
+OpenJDK 21, and on an Intel Mac (macOS 26) with SWIG 4.5 and OpenJDK 21; the
+Visual Studio build was not.
 
 
 With GNU make

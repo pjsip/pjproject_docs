@@ -48,8 +48,8 @@ With Visual Studio:
 - run ``pjsystest`` application from Visual Studio
 
 
-Invoking On Linux/MacOS X
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Invoking On Linux/macOS
+~~~~~~~~~~~~~~~~~~~~~~~
 
 Just build the distribution and run pjsystest from ``pjsip-apps/bin``
 directory, where it is named ``pjsystest-<target>``, e.g.

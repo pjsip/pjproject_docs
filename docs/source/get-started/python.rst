@@ -28,6 +28,13 @@ Requirements
 
      sudo apt-get install swig python3-dev
 
+  On macOS, with `Homebrew <https://brew.sh/>`__ (Python's own installer and Homebrew's
+  Python both include the development files):
+
+  .. code-block:: shell
+
+     brew install swig
+
   On Windows, in MinGW-w64 with MSYS2:
 
   .. code-block:: shell
@@ -39,6 +46,11 @@ Requirements
 
   For other platforms, see https://www.swig.org/download.html.
 
+- With GNU make and Python 3.12 or later, the ``setuptools`` package, since Python no
+  longer includes ``distutils``; without it, ``make`` stops with "No module named
+  'distutils'". Install it in a virtualenv, as shown below. The CMake build does not need
+  it.
+
 - PJSIP built for the platform (see :doc:`/get-started/guidelines-platform`). With GNU
   make, build it with ``-fPIC``: ``./configure CFLAGS=-fPIC``, or
   ``export CFLAGS += -fPIC`` in ``user.mak``; after changing it, rebuild from clean
@@ -47,8 +59,8 @@ Requirements
   :doc:`/get-started/windows/mingw`).
 
 The GNU make and CMake builds were tested on Linux (Ubuntu 24.04) with SWIG 4.2 and
-Python 3.12, at the PJSIP commit these docs describe, without ``make install``; the
-macOS and Windows builds were not.
+Python 3.12, without ``make install``, and on an Intel Mac (macOS 26) with SWIG 4.5 and
+Python 3.15; the Windows builds were not.
 
 
 With GNU make
@@ -61,7 +73,16 @@ With GNU make
    make install
 
 This installs the module in the user's ``site-packages`` directory. In a
-**virtualenv**, run ``python setup.py install`` instead of ``make install``.
+**virtualenv**, run ``python setup.py install`` instead of ``make install``:
+
+.. code-block:: shell
+
+   python3 -m venv ~/pjsua2-venv
+   . ~/pjsua2-venv/bin/activate
+   pip install setuptools
+   cd pjsip-apps/src/swig/python
+   make
+   python setup.py install
 
 
 With CMake

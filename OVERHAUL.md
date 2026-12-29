@@ -156,6 +156,11 @@ the actual behaviour):
   archive before the flags. That suits iOS, where `configure-iphone` sets `AR` to
   `libtool -static ... -o`, but on desktop Linux GNU `ar` fails ("invalid option --
   'j'"). The C# binding page sends desktop builds to CMake.
+- `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
+  (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
+  outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
+  pkg-config, is built as an old one (`PJMEDIA_USE_OLD_FFMPEG`) and the build fails (the
+  symptom of #4046 and #4595). The FFmpeg page gives the workaround, `CPPFLAGS`.
 - `pjsua_conf_adjust_conn_level()` is missing. `pjmedia_conf_adjust_conn_level()`
   sets the level of one connection (source to sink) in the bridge, but neither
   PJSUA-LIB nor PJSUA2 wraps it, as they wrap the per-port levels
@@ -664,9 +669,13 @@ Xcode 26.6 (the last one for Intel Macs; Xcode 27 needs Apple Silicon): the GNU 
 CMake as `posix/build_instructions` shows, the XCFramework page (`SLICES=macos`, tier 1 of
 its tests, sandboxed Objective-C, Swift and PJSUA2 applications), and `cmake -G Xcode`
 (Debug). Some GNU and CMake variants (arm64, universal, kqueue, Apple TLS) were run on
-pjproject `787258235`, later than the pin. Not tested: an Apple Silicon Mac, the Python,
-Java and C# bindings, FFmpeg, and calls with a microphone or camera other than the first
-program's.
+pjproject `787258235`, later than the pin. The language pages: the Python (GNU make and
+CMake), Java (both), Kotlin (GNU make) and C# (CMake) bindings, with SWIG 4.5, Python
+3.15, JDK 21, Kotlin 2.5 and .NET 10; each first program, and the C and C++ ones, run
+three times; the bindings' registration examples, against a local registrar. FFmpeg 9.1,
+built from source, with the GNU build and CMake: pjsua lists its codecs. Not tested: an
+Apple Silicon Mac, `pjsystest`, opening a core dump, a video call, and calls with a
+microphone or camera other than the first programs'.
 
 Retested 2026-12-25 at the pin `253d9c30d`, from a fresh clone: the README's TL;DR
 steps (clone, `setup`, `build`), `sync-status`, `sync-list` (labels and advisories

@@ -14,7 +14,7 @@ Building and Installing OpenCORE AMR Library
 
 This instruction applies for **all platforms** that OpenCORE supports, **including Windows**. For Windows, you need to use MinGW to build the OpenCORE library.
 
-We tested building the OpenCORE libraries for Linux, MacOS X, Windows (MinGW), and BlackBerry 10 (BB10).
+We tested building the OpenCORE libraries for Linux, macOS, Windows (MinGW), and BlackBerry 10 (BB10).
 
 Installing OpenCore binaries
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -106,7 +106,7 @@ To verify, make sure **include** directory in the installation directory contain
 
 Adding AMR Support in PJSIP
 ----------------------------------
-Make Build System (MacOS X, Linux, BB10, etc.)
+Make Build System (macOS, Linux, BB10, etc.)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #. In the pjproject directory, run ``configure`` script, optionally specifying the installation
    directory of OpenCORE codec with ``--with-opencore-amr`` option (and, if

@@ -215,7 +215,7 @@ The main changes:
 - **Language pages** (`get-started/c`, `cpp`, `python`, `java-kotlin`, `csharp`): each
   has a first program, a call to itself, built and run. The Python, Java and C# pages
   include how to build their binding (the binding pages merged into them). The Swift
-  and Objective-C page is a placeholder, to be written on a Mac.
+  and Objective-C page is written, except its iOS app section, left for the iOS pages.
 - **Moved in:** iOS push notifications, and MinGW-w64 under Windows. The empty
   `guidelines-other` page is removed, and coding style moves to a new Contributing
   section.
@@ -379,7 +379,7 @@ submodule pins):
 - **Retired links:** links to the retired trac wiki point to their Internet Archive
   copies, marked obsolete.
 - **Still to do:** running the iOS pages on a Mac and the Windows pages on Windows, the
-  Guides review, and the Swift and Objective-C page.
+  Guides review, and the iOS app section of the Swift and Objective-C page.
 
 ### 8. Tooling
 
@@ -442,6 +442,11 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   crashes.
 - `pjsip_auth_srv_verify()` documents `status_code` as filled "when not null", but
   always writes to it, so a NULL pointer crashes (found in the first sync step).
+- `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
+  (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
+  outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
+  pkg-config, is built as an old one (`PJMEDIA_USE_OLD_FFMPEG`) and the build fails (the
+  symptom of #4046 and #4595). The FFmpeg page gives the workaround, `CPPFLAGS`.
 - `pjsua_conf_adjust_conn_level()` is missing: `pjmedia_conf_adjust_conn_level()` sets
   the level of one connection in the conference bridge, but neither PJSUA-LIB nor PJSUA2
   wraps it, as they wrap the per-port levels.
@@ -529,7 +534,8 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - [ ] The pjproject pull request with the Doxygen fixes, merged before this one; a sync
       step then moves the pin to pjproject's `master`.
 - [x] Review the Guides pages one by one against the source.
-- [ ] On a Mac: the Swift and Objective-C page, and the iOS to-do list in `OVERHAUL.md`.
+- [ ] On a Mac: the iOS to-do list in `OVERHAUL.md`, and the iOS app section of the Swift
+      and Objective-C page.
 - [ ] On Windows: the Visual Studio build page.
 - [x] The sync process: triage of pjproject's merged pull requests and releases, its
       state in `sync/`, and an agent skill that runs it.

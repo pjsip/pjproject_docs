@@ -50,7 +50,7 @@ The following table summarizes the availability/accessability of various QoS set
      - XP, Vista, WM2003, WM5
      - WM6
      - Linux
-     - MacOS X
+     - macOS
      - iPhone
      - Android
    * - High level API
@@ -115,7 +115,7 @@ Notes:
  1) Via PJSUA2 API :cpp:any:`pj::TransportConfig::qosType` and :cpp:any:`pj::TransportConfig::qosParams` fields.
  2) On Windows, ``PJ_QOS_IMPLEMENTATION`` (in :source:`pjlib/include/pj/config.h`) is not set, so sock_qos_bsd.c is used: it sets DSCP with ``setsockopt(IP_TOS)``, which Windows ignores (see below). Set it to :c:macro:`PJ_QOS_DUMMY` to use sock_qos_dummy.c instead, which sets nothing.
  3) In our test, setting SO_PRIORITY showed no error, but wireshark traffic revealed that it's not set.
- 4) Through the traffic type, see `MacOS X`_ below.
+ 4) Through the traffic type, see `macOS`_ below.
 
 Linux
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -127,7 +127,7 @@ Ethernet 802.1p tagging is done by setting ``setsockopt(SO_PRIORITY)`` option of
 
 WMM is not known to be available.
 
-MacOS X
+macOS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Since 2.6 (:issue:`1964`), macOS and iOS use sock_qos_darwin.c, which sets the

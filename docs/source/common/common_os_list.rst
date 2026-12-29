@@ -1,4 +1,4 @@
-- :doc:`Mac OS X (Intel and M1) </get-started/posix/index>`
+- :doc:`macOS (Intel and Apple Silicon) </get-started/posix/index>`
 - :doc:`Windows (32 and 64bit) </get-started/windows/index>`
 - :doc:`Linux/uClinux </get-started/posix/index>`
 - :doc:`Zephyr RTOS </get-started/zephyr/index>` (:pr:`5406`, in pjproject
