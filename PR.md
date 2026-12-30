@@ -552,6 +552,10 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   wrapper needs `/bigobj`, and `Release` ignores `msvcrt.lib` while compiling with `/MD`,
   so it does not link. The sample `SimplePjsua2CS` expects the generated classes in its
   own directory, and its list of them is out of date.
+- The Java binding does not build with CMake and Visual Studio for x64: its wrapper needs
+  `/bigobj` (`C1128`), which `pjsip-apps/src/swig/CMakeLists.txt` does not add. The
+  Visual Studio project `swig_java_pjsua2` is in no solution configuration's build, and
+  its `Release-Dynamic` does not link, for the same `msvcrt.lib` reason as the C# one.
 
 ## To do
 

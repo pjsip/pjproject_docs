@@ -22,7 +22,8 @@ The binding has two parts: the Java classes of the ``org.pjsip.pjsua2`` package,
 SWIG generates from the C++ API, and the JNI library that they load with
 ``System.loadLibrary("pjsua2")``: ``libpjsua2.so`` on Linux, ``libpjsua2.jnilib`` on
 macOS and ``pjsua2.dll`` on Windows. A program needs the classes on its class path and
-the directory of the library in ``java.library.path``.
+the directory of the library in ``java.library.path``. The commands below separate the
+class path entries with ``:``; on Windows, use ``;`` instead.
 
 
 Requirements
@@ -35,7 +36,9 @@ Requirements
      sudo apt install swig default-jdk-headless
 
   On macOS, install SWIG with `Homebrew <https://brew.sh/>`__, ``brew install swig``, and
-  a JDK, such as `Eclipse Temurin <https://adoptium.net/>`__.
+  a JDK, such as `Eclipse Temurin <https://adoptium.net/>`__. On Windows, install a JDK
+  with ``winget install Microsoft.OpenJDK.21``, and SWIG with ``winget install SWIG.SWIG``
+  (see :doc:`/get-started/csharp` if a new terminal does not find ``swig``).
 
 - PJSIP built for the platform (see :doc:`/get-started/guidelines-platform`). With GNU
   make, build it with ``-fPIC``: ``./configure CFLAGS=-fPIC``, or ``export CFLAGS += -fPIC``
@@ -43,8 +46,8 @@ Requirements
   enabled.
 
 The GNU make and CMake builds were tested on Linux (Ubuntu 24.04) with SWIG 4.2 and
-OpenJDK 21, and on an Intel Mac (macOS 26) with SWIG 4.5 and OpenJDK 21; the
-Visual Studio build was not.
+OpenJDK 21, and on an Intel Mac (macOS 26) with SWIG 4.5 and OpenJDK 21; the CMake and
+Visual Studio builds on Windows 10, with Visual Studio 2022, SWIG 4.5 and OpenJDK 21.
 
 
 With GNU make
@@ -73,8 +76,6 @@ to compile and run a program against them:
    javac -cp output Pjsua2Demo.java
    java -cp output:. -Djava.library.path=output Pjsua2Demo
 
-On Windows, separate the class path entries with ``;`` instead of ``:``.
-
 
 With CMake
 ~~~~~~~~~~
@@ -86,6 +87,11 @@ Turn on ``PJ_BUILD_SWIG_JAVA`` when configuring PJSIP (see
 
    cmake -S . -B build -DPJ_BUILD_SWIG_JAVA=ON
    cmake --build build
+
+With Visual Studio, add ``-DCMAKE_CXX_FLAGS_INIT=/bigobj`` to the first command: the
+generated wrapper has more sections than an object file allows by default, and fails
+with ``C1128`` without it. Since the option only sets the initial flags, configure a new
+build directory, or add ``--fresh``.
 
 The binding is in ``build/pjsip-apps/src/swig``:
 
@@ -113,8 +119,13 @@ The solution ``pjproject-vs14.sln`` has the project ``swig_java_pjsua2``, which 
 - put ``swig`` and ``javac`` in the ``PATH``;
 - add the JDK's ``include`` and ``include\win32`` directories to the project's include
   directories;
-- build PJSIP with a dynamic configuration, ``Debug-Dynamic`` or ``Release-Dynamic``,
-  the configurations the project has.
+- if the Windows SDK 10.0.26100.0, which the project names, is not installed, retarget
+  the project (*Project > Retarget Projects*).
+
+Then select the solution configuration ``Debug-Dynamic``, and build the project itself
+(right-click it, *Build*): no solution configuration includes it in the build. Its
+``Release-Dynamic`` configuration does not link, since it ignores ``msvcrt.lib``, the
+run-time library that ``/MD`` needs.
 
 See :doc:`/get-started/windows/build_vs` for building PJSIP with Visual Studio.
 

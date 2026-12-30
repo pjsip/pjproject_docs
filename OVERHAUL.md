@@ -165,6 +165,14 @@ the actual behaviour):
   `/MD` but ignores `msvcrt.lib`, so it does not link (only `Debug` works). The sample
   `SimplePjsua2CS` lists the classes in its own `pjsua2` directory, which nothing fills,
   and the list is out of date (4 classes gone, 48 missing). Documented on the C# page.
+- The Java binding does not build with CMake and Visual Studio for x64: the wrapper
+  fails with `C1128` (too many sections) without `/bigobj`, which
+  `pjsip-apps/src/swig/CMakeLists.txt` does not add (it sets options only for GCC and
+  Clang; the C# wrapper is smaller and fits). The CI builds the Java binding only with
+  the Visual Studio project for Win32. The Visual Studio project `swig_java_pjsua2` is
+  in no solution configuration's build, names the Windows SDK 10.0.26100.0, and its
+  `Release-Dynamic` ignores `msvcrt.lib`, so it does not link. Documented on the Java
+  page (`-DCMAKE_CXX_FLAGS_INIT=/bigobj`, `Debug-Dynamic`).
 - `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
   (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
   outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
@@ -441,6 +449,14 @@ In this order:
    came in either order (3 of 10 runs; two threads), so the four language pages now say
    so. `pjsua2.dll` found OpenSSL's DLLs without `PATH`: the Win64 OpenSSL installer
    copies them to the system directory (`build_instructions` says so).
+   Tested 2026-12-31, Java (OpenJDK 21.0.13, SWIG 4.5.1, x64): CMake with
+   `PJ_BUILD_SWIG_JAVA` fails with `C1128` until configured with
+   `-DCMAKE_CXX_FLAGS_INIT=/bigobj`; then `pjsua2.dll` and the jars are where `java-kotlin`
+   says, `test` prints `Library loaded` and `Hello world`, and the page's program runs
+   three times, with `;` in the class path. The Visual Studio project `swig_java_pjsua2`
+   builds in `Debug-Dynamic` with the JDK's include directories, without `/bigobj`, and
+   runs `test` and the same program; `Release-Dynamic` does not link. Kotlin not tested
+   (no Kotlin compiler on this machine).
    Found in the code: with the GNU build, `--enable-video` and SDL 2 on MinGW-w64, the
    C++ PJSUA2 programs (`pjsua2-test`, the PJSUA2 samples) fail to link (*undefined
    reference to 'SDL_main'*): `configure` takes `-Dmain=SDL_main` and `-lSDL2main` from
