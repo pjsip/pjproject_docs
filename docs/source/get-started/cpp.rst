@@ -171,7 +171,10 @@ The output, with the library's console log at level 2:
 
 The library's lines at the top are logged by :cpp:any:`pj::Endpoint::libCreate()`,
 before :cpp:any:`pj::Endpoint::libInit()` applies the log level; the rest are the
-program's own. At the default log level, 4, PJSUA-LIB also logs every SIP message and a
+program's own. The first two of these can come in either order: the outgoing call's
+``CALLING`` is reported in the thread that calls ``makeCall()``, here the main thread, and
+the incoming call's ``INCOMING`` in the library's worker thread, which can receive the
+INVITE first. At the default log level, 4, PJSUA-LIB also logs every SIP message and a
 report of each call when the call ends: the codec of each stream, and the packets, loss,
 jitter and round-trip time in each direction. These help in troubleshooting; see
 :doc:`/pjsua2/using/logging` and :doc:`/pjsua2/using/call-quality`.

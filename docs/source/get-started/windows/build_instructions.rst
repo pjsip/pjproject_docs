@@ -103,7 +103,9 @@ builds, there are two common choices:
   Redistributable it needs; approve the prompts. OpenSSL goes in
   ``C:\Program Files\OpenSSL-Win64``: the headers in ``include``, the libraries ``libssl`` and
   ``libcrypto`` in ``lib\VC\x64``, in one directory per C run-time library (``MD``, ``MDd``,
-  ``MT``, ``MTd``), and the DLLs in ``bin``. To run an application, put ``bin`` on ``PATH``.
+  ``MT``, ``MTd``), and the DLLs in ``bin``. By default, the installer also copies the DLLs to
+  the Windows system directory, where applications find them; otherwise, put ``bin`` on
+  ``PATH`` to run an application.
 
 To turn TLS on, see :ref:`windows_vs_tls` for the Visual Studio solution, and
 :ref:`windows_cmake_tls` for CMake.

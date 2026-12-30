@@ -253,7 +253,8 @@ The output, with the library's console log at level 2:
    Call 1 (incoming): DISCONNECTED
 
 As in the C++ version, the library's lines are logged by
-:cpp:any:`pj::Endpoint::libCreate()`, before the log level is applied.
+:cpp:any:`pj::Endpoint::libCreate()`, before the log level is applied, and the program's
+first two lines, ``CALLING`` and ``INCOMING``, can come in either order.
 
 How it works:
 

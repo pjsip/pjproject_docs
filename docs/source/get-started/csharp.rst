@@ -35,13 +35,18 @@ Requirements
      sudo apt install swig dotnet-sdk-10.0
 
   On macOS, install SWIG with `Homebrew <https://brew.sh/>`__, ``brew install swig``, and
-  the .NET SDK from https://dotnet.microsoft.com/download.
+  the .NET SDK from https://dotnet.microsoft.com/download. On Windows, install SWIG with
+  ``winget install SWIG.SWIG``, or from https://www.swig.org/download.html, and the .NET
+  SDK from the same page. If a new terminal does not find ``swig``, add the directory of
+  ``swig.exe`` to ``PATH``; winget puts it in a ``swigwin-*`` directory under
+  ``%LOCALAPPDATA%\Microsoft\WinGet\Packages``.
 
 - PJSIP built for the platform (see :doc:`/get-started/guidelines-platform`).
 
-The CMake build below was tested on Linux (Ubuntu 24.04) with SWIG 4.2 and .NET 10, and
-on an Intel Mac (macOS 26) with SWIG 4.5 and .NET 10; the Visual Studio,
-Android and iOS builds were not.
+The CMake build below was tested on Linux (Ubuntu 24.04) with SWIG 4.2 and .NET 10, on an
+Intel Mac (macOS 26) with SWIG 4.5 and .NET 10, and on Windows 10 with Visual Studio 2022,
+SWIG 4.5 and .NET 9; the Android and iOS builds were not. On Windows, use it rather than the
+Visual Studio project, which needs changes to build (see below).
 
 
 For .NET on Linux, macOS and Windows, with CMake
@@ -83,7 +88,8 @@ Linux:
 On macOS, copy ``libpjsua2.dylib`` instead, and on Windows ``pjsua2.dll``. The program
 below, which uses the namespace ``pjsua2``, builds and runs with this project (``dotnet run``), which also checks that the binding loads. A
 ``DllNotFoundException`` for ``libpjsua2`` or ``pjsua2`` means that the native library
-is not in the output directory or in the system's library search path.
+is not in the output directory or in the system's library search path, or that a library
+it uses is not, such as the SSL library's DLLs on Windows; see :ref:`windows_openssl`.
 
 The Makefile in :sourcedir:`pjsip-apps/src/swig/csharp` is for Android and iOS (below);
 on desktop Linux it does not build a library that .NET can load.
@@ -94,16 +100,27 @@ With Visual Studio
 
 The solution ``pjproject-vs14.sln`` has the project ``swig_csharp_pjsua2``, which runs
 SWIG and builds ``pjsua2.dll`` in ``pjsip-apps\src\swig\csharp\output``, with the classes
-in the namespace ``pjsua2xamarin.pjsua2``. Before building it:
+in the namespace ``pjsua2xamarin.pjsua2``. With Visual Studio 2022, it builds only after
+these changes, and only in the solution's ``Debug-Dynamic`` configuration:
 
-- put ``swig`` in the ``PATH``;
-- build PJSIP with a dynamic configuration, ``Debug-Dynamic`` or ``Release-Dynamic``,
-  since the project builds a DLL;
-- add the directories of the libraries PJSIP uses, such as OpenH264, to the project's
+- Put ``swig`` in the ``PATH``.
+- Retarget the project (*Project > Retarget Projects*, or set its *Platform Toolset* to
+  ``v143`` and its *Windows SDK Version* to 10.0): it is set for Visual Studio 2015 and the
+  Windows 8.1 SDK.
+- Add ``/bigobj`` to its *C/C++ > Command Line > Additional Options*; without it, the
+  generated wrapper fails with ``C1128``.
+- Select the solution configuration ``Debug-Dynamic``, and build the project itself
+  (right-click it, *Build*): no solution configuration includes it in the build. Its
+  ``Release`` configuration does not link, since it ignores ``msvcrt.lib``, the run-time
+  library that ``/MD`` needs.
+- Add the directories of the libraries PJSIP uses, such as OpenH264, to the project's
   library directories.
 
-The same solution has the Windows Forms sample ``SimplePjsua2CS``
-(:sourcedir:`pjsip-apps/src/swig/csharp/sample`), for .NET Framework 4.7.2. See
+The resulting ``pjsua2.dll`` and classes run the program below, with its ``using`` line
+changed to ``pjsua2xamarin.pjsua2``. The same solution has the Windows Forms sample
+``SimplePjsua2CS`` (:sourcedir:`pjsip-apps/src/swig/csharp/sample`), for .NET Framework
+4.7.2; it does not build as it is: it expects the classes in its own ``pjsua2`` directory,
+and its list of them is older than the classes SWIG generates. See
 :doc:`/get-started/windows/build_vs` for building PJSIP with Visual Studio.
 
 
@@ -318,7 +335,8 @@ path. The output, with the library's console log at level 2:
    Call 1 (incoming): DISCONNECTED
 
 As in the C++ version, the library's lines are logged by
-:cpp:any:`pj::Endpoint::libCreate()`, before the log level is applied.
+:cpp:any:`pj::Endpoint::libCreate()`, before the log level is applied, and the program's
+first two lines, ``CALLING`` and ``INCOMING``, can come in either order.
 
 How it works:
 

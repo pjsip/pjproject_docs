@@ -159,6 +159,12 @@ the actual behaviour):
 - The ipjsua Xcode project sets `VALID_ARCHS = arm64`, so Xcode on an Intel Mac offers no
   simulator for it; the two Swift sample projects do not set it. `ios/using` gives the
   workaround.
+- The Visual Studio project `swig_csharp_pjsua2` does not build as shipped: no solution
+  configuration builds it; it is set for the v140 toolset and the Windows 8.1 SDK; the
+  SWIG wrapper needs `/bigobj` (`C1128`); and its `Release` configuration compiles with
+  `/MD` but ignores `msvcrt.lib`, so it does not link (only `Debug` works). The sample
+  `SimplePjsua2CS` lists the classes in its own `pjsua2` directory, which nothing fills,
+  and the list is out of date (4 classes gone, 48 missing). Documented on the C# page.
 - `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
   (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
   outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
@@ -426,6 +432,15 @@ In this order:
    pages show (three runs each). The solution builds and runs pjsua for Win32. A
    mismatched C run-time library gives `LNK2038` only for C++ (PJSUA2); a C program gets
    unresolved `__imp_` symbols and `LNK4098` (`windows_crt` corrected).
+   Tested 2026-12-30, C#: CMake with `PJ_BUILD_SWIG_CSHARP` (SWIG 4.5.1 from winget, x64
+   Release) builds `lib\pjsua2.dll` and the classes as `csharp` says; the page's project
+   (with `net9.0` and `pjsua2.dll`) runs the program three times. The Visual Studio
+   project `swig_csharp_pjsua2` builds only after the changes the page now lists
+   (`Debug-Dynamic`), and its DLL runs the same program; `SimplePjsua2CS` does not build
+   (see the code findings). The program's first two lines, `CALLING` and `INCOMING`,
+   came in either order (3 of 10 runs; two threads), so the four language pages now say
+   so. `pjsua2.dll` found OpenSSL's DLLs without `PATH`: the Win64 OpenSSL installer
+   copies them to the system directory (`build_instructions` says so).
    Found in the code: with the GNU build, `--enable-video` and SDL 2 on MinGW-w64, the
    C++ PJSUA2 programs (`pjsua2-test`, the PJSUA2 samples) fail to link (*undefined
    reference to 'SDL_main'*): `configure` takes `-Dmain=SDL_main` and `-lSDL2main` from

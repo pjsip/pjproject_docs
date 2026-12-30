@@ -547,6 +547,11 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   `-lSDL2main` from `sdl2-config`, so the C++ PJSUA2 programs (`pjsua2-test`, the PJSUA2
   samples) fail to link with *undefined reference to 'SDL_main'*: a C++ `main` renamed
   so gets a mangled name. `make` stops before building `pjsua`. CMake is not affected.
+- The Visual Studio project `swig_csharp_pjsua2` does not build as shipped: no solution
+  configuration builds it, it targets the v140 toolset and the Windows 8.1 SDK, the SWIG
+  wrapper needs `/bigobj`, and `Release` ignores `msvcrt.lib` while compiling with `/MD`,
+  so it does not link. The sample `SimplePjsua2CS` expects the generated classes in its
+  own directory, and its list of them is out of date.
 
 ## To do
 
