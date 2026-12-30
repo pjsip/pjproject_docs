@@ -201,6 +201,30 @@ And **not** like this:
     */
 
 
+Use assertions only for programming errors
+--------------------------------------------
+Use the run-time assertion macros (``pj_assert()``, ``PJ_ASSERT_RETURN()``, etc.) only for
+programming errors: invalid arguments or configuration from the application, and internal
+invariants that the library itself maintains.
+
+A condition that the network peer, received data, timing or resource exhaustion can produce
+must be handled with a normal check (e.g. return an error, log, or reject the message), not
+with any assertion macro, including ``PJ_ASSERT_RETURN()``. By default, assertions are enabled
+unless ``NDEBUG`` is defined, and a failed one stops the program, so such an assertion would let
+a remote peer stop the application.
+
+.. code-block:: c
+
+    /* Programming error: the application passed a NULL pointer */
+    PJ_ASSERT_RETURN(neg && local, PJ_EINVAL);
+
+    /* Not a programming error: a negotiation may fail, e.g. on a bad
+     * SDP from the remote, and leave no active SDP.
+     */
+    if (!neg->active_local_sdp)
+        return PJMEDIA_SDPNEG_ENOACTIVE;
+
+
 Please observe existing code
 ------------------------------
 Those are the main things about coding style that we wish new code would follow.
