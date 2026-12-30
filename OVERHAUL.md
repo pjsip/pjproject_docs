@@ -421,6 +421,12 @@ In this order:
    `guidelines-platform`). `windows/using` (C runtime link, the libraries linked by
    pragma, MinGW) and `windows/issues` (Release already writes the .PDB with Visual
    Studio 2022; the just-in-time debugger) checked and fixed.
+   Tested 2026-12-30: `windows/using` followed step by step in a Visual Studio project
+   (x64; Release with `/MD`, Debug with `/MTd`): the C program of `get-started/c` and the
+   PJSUA2 program of `get-started/cpp` build against `libpjproject` and run as their
+   pages show (three runs each). The solution builds and runs pjsua for Win32. A
+   mismatched C run-time library gives `LNK2038` only for C++ (PJSUA2); a C program gets
+   unresolved `__imp_` symbols and `LNK4098` (`windows_crt` corrected).
    Found in the code: with the GNU build, `--enable-video` and SDL 2 on MinGW-w64, the
    C++ PJSUA2 programs (`pjsua2-test`, the PJSUA2 samples) fail to link (*undefined
    reference to 'SDL_main'*): `configure` takes `-Dmain=SDL_main` and `-lSDL2main` from

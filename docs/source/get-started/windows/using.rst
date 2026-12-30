@@ -30,7 +30,8 @@ These steps use the libraries built with :doc:`build_vs`. For the libraries buil
       #include <pjmedia.h>
       #include <pjmedia-codec.h>
 
-   The documentation of each library says which header file declares its APIs.
+   The documentation of each library says which header file declares its APIs. A PJSUA2
+   program includes ``<pjsua2.hpp>`` instead; ``libpjproject`` contains PJSUA2 too.
 
 #. Link with ``libpjproject``, which combines all the PJSIP libraries. Its name has the target
    and the configuration added, for example ``libpjproject-x86_64-x64-vc14-Release.lib``.

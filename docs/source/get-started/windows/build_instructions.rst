@@ -59,10 +59,12 @@ The C run-time library
 ----------------------
 
 This applies to the two Visual Studio builds. An application, PJSIP, and every static library
-they link, such as OpenSSL's or libvpx's, must
-use the same C run-time library: the static one (``/MT``, or ``/MTd`` for debug) or the DLL
-(``/MD``, ``/MDd``). A mismatch fails at link time, typically with ``LNK2038`` (*mismatch
-detected for 'RuntimeLibrary'*). A library used as a DLL, through its import library, such as
+they link, such as OpenSSL's or libvpx's, must use the same C run-time library: the static one
+(``/MT``, or ``/MTd`` for debug) or the DLL (``/MD``, ``/MDd``). A mismatch fails at link time.
+A C++ program, such as one on PJSUA2, gets ``LNK2038`` (*mismatch detected for
+'RuntimeLibrary'*); a C program gets unresolved symbols of the run-time library, such as
+``__imp_isdigit`` (``LNK2001``, ``LNK2019``), with the warning ``LNK4098`` (*defaultlib ...
+conflicts with use of other libs*). A library used as a DLL, through its import library, such as
 SDL 2 or OpenH264 built as below, is not affected.
 
 The two builds differ in their defaults: the solution's ``Debug`` configuration uses ``/MTd``,
