@@ -36,25 +36,25 @@ TLS
 ---
 
 Native TLS backend for iOS and MacOS, i.e: using Network framework, is supported,
-please check :pr:`2482` for more info. Note that currently this backend is still in experimental phase.
+please check :pr:`2482` for more info.
 With the GNU build, ``./configure-iphone --enable-apple-ssl`` selects it, in pjproject
 ``master`` after 2.18 (:pr:`5476`); see :ref:`tls_backend_apple`.
 
 Alternatively, using OpenSSL backend is also supported. To enable TLS transport by using
 OpenSSL:
 
-#. Build and install OpenSSL-1.1.x, please check this
+#. Build and install OpenSSL (tested with 3.5.10), please check this
    `OpenSSL wiki <https://wiki.openssl.org/index.php/Compilation_and_Installation#iOS>`__.
    For example, to build for arm64 architecture:
 
    .. code-block:: shell
 
-      export CROSS_TOP=/Applications/XCode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/
-      export CROSS_SDK=iPhoneOS11.3.sdk
-      export CC="/Applications/XCode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -arch arm64"
-      ./Configure iphoneos-cross --prefix=/Users/teluu/openssl-1.1.0f-iphone64/arm64
+      ./Configure ios64-xcrun no-shared no-tests no-apps -mios-version-min=15.0 --prefix=$HOME/openssl-ios/arm64
       make
-      make install
+      make install_sw
+
+   For the simulator, use ``iossimulator-arm64-xcrun``, or ``iossimulator-x86_64-xcrun`` on an
+   Intel Mac, with ``-mios-simulator-version-min=15.0`` and another prefix.
 
 #. Build PJSIP with it: with the GNU build, see :ref:`ios_gnu_tls`; with CMake, see
    :ref:`ios_cmake_tls`.
@@ -63,10 +63,10 @@ OpenSSL:
    add **libssl.a** and **libcrypto.a** from OpenSSL ARM directory to the
    project's Libraries:
 
-   #. In ``Group & Files`` pane, expand ``ipjsua``, then right click ``Libraries``,
-      and select ``Add -> Existing Files...``.
+   #. In the target's *General* tab, under *Frameworks, Libraries, and Embedded Content*,
+      click **+**, then **Add Other...** and **Add Files...**.
    #. Find ``libssl.a`` and ``libcrypto.a`` from OpenSSL ARM directory
-      (for example, ``${HOME}/openssl/openssl_arm``) and add them to the project.
+      (for example, ``${HOME}/openssl-ios/arm64/lib``) and add them to the project.
 
 #. Build the app
 
@@ -125,19 +125,4 @@ For VP8 or VP9, see :ref:`libvpx`.
 Video capture orientation support
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-To send video in the proper orientation (i.e. head always up regardless of the
-device orientation), application needs to do the following:
-
-#. Setup the device to get orientation change notification
-   (by calling the API ``UIDevice.beginGeneratingDeviceOrientationNotifications``
-   and add a callback to receive ``UIDeviceOrientationDidChangeNotification``).
-#. Inside the callback, call PJSUA API
-
-.. code-block:: c
-
-   pjsua_vid_dev_set_setting(dev_id, PJMEDIA_VID_DEV_CAP_ORIENTATION, &new_orientation, PJ_TRUE)
-
-to set the video device to the correct orientation.
-
-For sample usage, please refer to :source:`ipjsuaAppDelegate.m <pjsip-apps/src/pjsua/ios/ipjsua/ipjsuaAppDelegate.m>`.
-Ticket :issue:`1861` explains this feature in detail.
+See :ref:`ios_video_orientation`.

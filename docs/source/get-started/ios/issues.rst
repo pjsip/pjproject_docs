@@ -7,7 +7,8 @@ Common issues when developing iOS apps
 Accepting calls in the background with PushKit
 ----------------------------------------------
 Starting in iOS 9, 
-`kCFStreamNetworkServiceTypeVoIP <https://developer.apple.com/library/ios/documentation/CoreFoundation/Reference/CFSocketStreamRef/index.html#//apple_ref/doc/constant_group/Stream_Service_Types>`__ is deprecated. 
+``kCFStreamNetworkServiceTypeVoIP`` is deprecated, and iOS 16 ends applications that use it
+(:pr:`3253`).
 Apple recommends that applications use VoIP Push Notifications 
 (using **PushKit** framework) to avoid persistent connections as described in 
 the `Apple's official doc <https://developer.apple.com/library/ios/documentation/Performance/Conceptual/EnergyGuide-iOS/OptimizeVoIP.html>`__.
@@ -16,7 +17,7 @@ This will require application to handle push notifications and integrate CallKit
 in the application layer. Please check `Apple's doc
 <https://developer.apple.com/documentation/pushkit/responding-to-voip-notifications-from-pushkit>`__ for more details.
 
-For an example, you can check ipjsua sample app, and refer to :pr:`1941`.
+For an example, you can check ipjsua sample app, and refer to :issue:`1941`.
 
 For a deeper walkthrough of integrating PJSIP with PushKit and
 CallKit — including the PJSIP-side configuration, thread bridging,
@@ -29,11 +30,11 @@ CallKit integration and audio session (AVAudioSession) management
 audio at specific times. Thus, to ensure a smooth integration, we disable the 
 setup of audio session in our sound device wrapper to avoid conflict with 
 application's audio session setting.
-Starting from :pr:`1941`, application needs to set its own audio session 
+Starting from release 2.6 (:issue:`1941`), application needs to set its own audio session
 category, mode, and activation/deactivation.
 
 For an example of CallKit integration for incoming calls, please check
-ipjsua sample app.
+ipjsua sample app, and :ref:`guide_ios_push_notifications`.
 
 Crash after calling PJLIB APIs using Grand Central Dispatch (GCD)
 ----------------------------------------------------------------------
@@ -66,7 +67,7 @@ audio is lost until the application is killed/restarted.
 Here is the reported working solution:
 
   * Application should be configured to receive interruption events, see 
-    `Apple's AVAudioSession doc <https://developer.apple.com/reference/avfoundation/avaudiosession>`__.
+    `Apple's AVAudioSession doc <https://developer.apple.com/documentation/avfaudio/avaudiosession>`__.
   * Forcefully shutdown the sound device when interruption begins, 
     e.g: using :cpp:any:`pjsua_set_no_snd_dev()` for pjsua, or :cpp:any:`pj::AudDevManager::setNoDev()`
     for pjsua2
@@ -97,6 +98,13 @@ Also note this is the recommended outline of the normal flow for audio interrupt
 
 SIP transport keepalive while in background
 ----------------------------------------------
+.. note::
+
+   This section applies only to old iOS versions. ``setKeepAliveTimeout:handler:``, which it
+   uses, is deprecated since iOS 9, and the VoIP sockets it depends on are off by default since
+   release 2.13 (:pr:`3253`), as iOS 16 ends applications that use them. Receive calls with
+   push notifications instead; see :ref:`guide_ios_push_notifications`.
+
 As the process is normally suspended when application is in the background, 
 the worker thread that handles TCP keepalive timer is also suspended. 
 So basically application needs to schedule periodic wakeup to allow the 
@@ -144,23 +152,6 @@ so we have two-way traffic. As there is no way to detect incoming ping
 from server, currently application can just always send pong packet whenever 
 it becomes active (application will be woken up when receiving TCP packet), 
 e.g: send pong packet in ``UIApplication::applicationDidBecomeActive()``.
-
-Unable to accept incoming call in background mode (iOS 8 or older)
------------------------------------------------------------------------
-Starting in iOS 9, this method to accept incoming call in bg is deprecated, 
-please have a look at :ref:`this <ios_bg>`.
-
-If while in the background, ipjsua (or your application) is unable to detect 
-if there is an incoming call and display the local notification:
-
-  #. Note that background feature only works with TCP.
-  #. Make sure that voip is included in the required background modes 
-     (UIBackgroundModes) in the application’s Info.plist file.
-  #. Make sure that the TCP socket is successfully wrapped with CFReadStreamRef 
-     (check if there is a message: "Failed to configure TCP transport for VoIP usage").
-  #. Check whether you can accept the incoming call by bringing the app to the 
-     foreground. If yes, make sure that the incoming call request comes from the 
-     wrapped TCP socket (check the log for the INVITE request).
 
 .. note:: 
 

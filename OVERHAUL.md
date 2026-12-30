@@ -156,6 +156,9 @@ the actual behaviour):
   archive before the flags. That suits iOS, where `configure-iphone` sets `AR` to
   `libtool -static ... -o`, but on desktop Linux GNU `ar` fails ("invalid option --
   'j'"). The C# binding page sends desktop builds to CMake.
+- The ipjsua Xcode project sets `VALID_ARCHS = arm64`, so Xcode on an Intel Mac offers no
+  simulator for it; the two Swift sample projects do not set it. `ios/using` gives the
+  workaround.
 - `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
   (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
   outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
@@ -317,9 +320,8 @@ pin and updates the pages.
 
 State as of 2026-12-29. Where to pick up, by machine:
 
-- **Mac:** the iOS to-do list in item 3, including the new `ios/using` page and the iOS
-  app section of the Swift and Objective-C page (item 2). The macOS pages were tested on
-  2026-12-29 ("macOS, tested").
+- **Mac:** done: the macOS pages 2026-12-29 ("macOS, tested"), the iOS pages and the Swift
+  page 2026-12-30 ("iOS, tested"), which list what is left.
 - **Windows:** done 2026-12-29 (item 3).
 - **Any machine:** the next sync step (phase 4; see "Next sync" under "Windows setup"),
   then item 5, which comes last.
@@ -332,8 +334,9 @@ In this order:
 1. Done 2026-12-17: the Java and C# binding pages. Done 2026-12-18: Get Started split
    into Building PJSIP and Developing with PJSIP, with one page per language (the
    binding pages merged into them; see "Phase 2").
-2. Written 2026-12-29: the Swift and Objective-C page (`get-started/swift-objc`), except
-   using PJSIP in an iOS app, left for the iOS pass (the page is marked `partly written`).
+2. Written 2026-12-29: the Swift and Objective-C page (`get-started/swift-objc`); its iOS
+   app section 2026-12-30, run in the simulator (three runs each, Swift 5 and 6, with the
+   XCFramework and with a source build).
    Its Swift program was extracted from the page, built with SwiftPM on the macOS
    framework and run three times, and in Swift 5 and 6 with the main actor as the default
    isolation; the registration was run against a local registrar that asks for digest
@@ -377,20 +380,16 @@ In this order:
      Removed: the home-made XCFramework (`lipo`, armv7), Bitcode (deprecated in Xcode
      14), the libyuv notes for 2.5.1 and 2.5.5, `make dep`. Facts checked in the source:
      VideoToolbox is off with the GNU build unless `config_site.h` sets it, on with CMake.
-   To do on a Mac (left as it was, unverified):
-   - Write `ios/using` ("Using PJSIP in an iOS Application"), from the GNU page's "Using
-     PJSIP in your application" and the CMake page's "Running the sample application":
-     running ipjsua, the Xcode project setup, permissions, `PJ_AUTOCONF=1`, the Swift
-     bridging header (or move it to `swift-objc`). Move video capture orientation there
-     from `ios/build_instructions`.
-   - Requirements: whether Command Line Tools are enough (the CMake page says they are
-     not), and the old download link.
-   - TLS: OpenSSL 1.1.x with `iPhoneOS11.3.sdk`, the `/Users/teluu` path, the OpenSSL wiki
-     link, the configure output with `aconfigure: WARNING`, the Xcode 3 steps ("Group &
-     Files"); whether the GNU build picks the Network framework by itself; "experimental".
-   - "Supporting multiple architectures (e.g. armv7, arm64)", `IPHONESDK`, the simulator
-     commands, the OpenH264 example (`/Users/me/opt`).
-   - Run every command of `ios/build_gnu` and `ios/build_cmake`.
+   Done on a Mac 2026-12-30: `ios/using` ("Using PJSIP in an iOS Application"), with the GNU
+     page's "Using PJSIP in your application" and the video orientation section moved to it
+     (new label `ios_video_orientation`), and notes on the samples. The original text of the
+     pages is kept (maintainer, 2026-12-30); only what is dead, deprecated or broken was
+     changed: OpenSSL's `ios64-xcrun` and `iossimulator-*-xcrun` targets; CMake for a device
+     needs `CMAKE_OSX_ARCHITECTURES=arm64` on an Intel Mac; the bridging header's include;
+     Xcode menus; the configure output; armv7; the push page follows the sample's scene life
+     cycle and its `USE_PUSH_NOTIFICATION`, off by default; the iOS 8 section of
+     `ios/issues` is removed, and its keepalive section marked as for old iOS versions.
+     What was tested: "iOS, tested".
    Windows, done 2026-12-29 (approved 2026-12-18 and 2026-12-25), the same way as
    Android and iOS: what applies to both builds moved to `windows/build_instructions`
    (requirements, the C run-time rule (new label `windows_crt`), `config_site.h`, TLS
@@ -682,6 +681,16 @@ three times; the bindings' registration examples, against a local registrar. FFm
 built from source, with the GNU build and CMake: pjsua lists its codecs. Not tested: an
 Apple Silicon Mac, `pjsystest`, opening a core dump, a video call, and calls with a
 microphone or camera other than the first programs'.
+
+**iOS, tested** 2026-12-30 at the pin `c80f88bb7`, on the same Mac, with the iOS 26.5 SDK and
+simulator: the GNU build for a device, the simulator (x86_64), with video and VideoToolbox,
+and with OpenSSL 3.5.10 and Apple's TLS; CMake the same, and for both simulator
+architectures, iOS 16 and `-G Xcode`. The three samples build for a device (unsigned) and run
+in the simulator; ipjsua registers with a local registrar and makes calls over TLS to pjsua on
+the Mac with both TLS backends (null sound device). The XCFramework for iOS, with all of
+`verify-xcframework.sh`, and release 2.18 through the Swift Package Manager. Not tested: an
+iPhone, signing, push notifications and CallKit, video calls, the microphone and camera,
+OpenH264, CocoaPods, and adding the framework in Xcode by hand.
 
 Retested 2026-12-25 at the pin `253d9c30d`, from a fresh clone: the README's TL;DR
 steps (clone, `setup`, `build`), `sync-status`, `sync-list` (labels and advisories

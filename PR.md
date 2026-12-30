@@ -87,16 +87,18 @@ published URLs now redirect):
   merged, or the shared part moved to one page that the others link to
 - The example programs built and run, the snippets compiled, and the output excerpts
   taken from real runs
-- The macOS builds tested on an Intel Mac: make, CMake, Xcode projects from CMake, and the
-  XCFramework
-- The first program of each language page run on Linux and macOS (Swift on macOS only)
-- Not tested: Apple Silicon Macs, the Android sample applications, the Zephyr pages
-  (converted from pjproject's `README_Zephyr.md`), and other Unix systems such as FreeBSD
 - Every API reference on the pages resolves (85 did not at the start)
-- The builds tested as the pages describe them: Linux with make and CMake, and Android
 - Header comments found wrong fixed in the pjproject pull request; code problems listed
   in "Found in the code, not fixed"
-- Still to do: the iOS pages on a Mac, and the Windows pages on Windows
+- The instructions run as the pages give them, on each platform:
+  - **Linux:** GNU and CMake builds, all language pages except Swift
+  - **macOS** (Intel): GNU and CMake builds, XCFramework, all language pages
+  - **Windows** (x64): Visual Studio, CMake and MinGW-w64 builds, the C and C++ pages
+  - **Android** (arm64): GNU and CMake builds; not the sample applications
+  - **iOS:** GNU and CMake builds, XCFramework, the samples and the Swift page in the
+    simulator; not on an iPhone, nor push notifications
+  - **Zephyr RTOS:** converted from pjproject's `README_Zephyr.md`, not run
+  - **Not tested:** Apple Silicon Macs, other Unix systems such as FreeBSD
 
 ## Semi-automatic updates
 
@@ -229,7 +231,7 @@ The main changes:
 - **Language pages** (`get-started/c`, `cpp`, `python`, `java-kotlin`, `csharp`): each
   has a first program, a call to itself, built and run. The Python, Java and C# pages
   include how to build their binding (the binding pages merged into them). The Swift
-  and Objective-C page is written, except its iOS app section, left for the iOS pages.
+  and Objective-C page has a first program, and a small iOS application.
 - **Moved in:** iOS push notifications, and MinGW-w64 under Windows. The empty
   `guidelines-other` page is removed, and coding style moves to a new Contributing
   section.
@@ -456,6 +458,9 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   crashes.
 - `pjsip_auth_srv_verify()` documents `status_code` as filled "when not null", but
   always writes to it, so a NULL pointer crashes (found in the first sync step).
+- The ipjsua Xcode project sets `VALID_ARCHS = arm64`, so Xcode on an Intel Mac offers no
+  simulator for it; the two Swift sample projects do not set it. `ios/using` gives the
+  workaround.
 - `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
   (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
   outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
@@ -548,7 +553,7 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - [ ] The pjproject pull request with the Doxygen fixes, merged before this one; a sync
       step then moves the pin to pjproject's `master`.
 - [x] Review the Guides pages one by one against the source.
-- [ ] On a Mac: the iOS to-do list in `OVERHAUL.md`, and the iOS app section of the Swift
+- [x] On a Mac: the iOS to-do list in `OVERHAUL.md`, and the iOS app section of the Swift
       and Objective-C page.
 - [ ] On Windows: the Visual Studio build page.
 - [x] The sync process: triage of pjproject's merged pull requests and releases, its

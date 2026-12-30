@@ -55,15 +55,14 @@ See :doc:`CLI Manual </samples/pjsua-cli-manual>` for commands available.
      script with settings suitable for iPhone target.
    * The latest iPhone SDK version will be selected by default. You may change 
      this by setting ``IPHONESDK`` environment variable to the desired SDK path. 
-     For ipjsua, select Project-Edit Project Settings-Base SDK and Targets-ipjsua-Get 
-     Info-Base SDK to change the SDK version.
+     For ipjsua, change *Base SDK* in the target's *Build Settings*.
    * You may pass standard ``./configure`` options to this script too.
    * For more info, run ``./configure-iphone --help``
    * Other customizations are the same as for the GNU build in general; see
      :doc:`/get-started/build-systems/gnu`.
 
-Supporting multiple architectures (e.g. armv7, arm64)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Supporting multiple architectures
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 You need to compile separately for each architecture by setting ``ARCH`` environment 
 variable to the desired architecture before running ``configure-iphone``.
@@ -168,13 +167,8 @@ And check that OpenSSL is detected by the configure script:
 
    ...
    checking for OpenSSL installations..
-   checking openssl/ssl.h usability... yes
-   checking openssl/ssl.h presence... no
-   aconfigure: WARNING: openssl/ssl.h: accepted by the compiler, rejected by the preprocessor!
-   aconfigure: WARNING: openssl/ssl.h: proceeding with the compiler's result
    checking for openssl/ssl.h... yes
-   checking for ERR_load_BIO_strings in -lcrypto... yes
-   checking for SSL_library_init in -lssl... yes
+   checking for SSL_CTX_new in -lssl... yes
    OpenSSL library found, SSL support enabled
    ...
 
@@ -186,33 +180,4 @@ Build the libraries:
  
 Then add ``libssl.a`` and ``libcrypto.a`` to the application, as described in :ref:`ios_openssl`.
 
-Using PJSIP in your application
--------------------------------
-
-To use PJSIP in your application, you need to:
-
-* Add the required libraries and frameworks. One way to do this is by drag-and-dropping 
-  the libraries and frameworks from our sample app. 
-  Then add the library and header search paths in "Build Settings".
-* Add the required permissions for camera (if you need video calls) and 
-  microphone usages.
-* Define ``PJ_AUTOCONF=1`` in your Xcode's project config.
-
-PJSIP in Swift application
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-For Swift app, you need to create a bridging header (click File-New-Objective-C 
-File, and click Yes when asked to create a bridging header). 
-In the bridging header file, add all the C headers that you need, 
-for example: ``#import <PJSIP/pjsua.h>``. 
-You can then directly call any PJSIP C API declared in those headers. 
-
-Please check ``ipjsua-swift.xcodeproj`` located in
-:source:`pjsip-apps/src/pjsua/ios-swift` for an example.
-
-If you want to use C++ API such as PJSUA2 however, you need to create your own 
-Objective-C wrapper. For a sample pjsua2-Swift app, please check :source:`pjsip-apps/src/pjsua2/ios-swift-pjsua2`.
-
-.. note:: 
-
-   The Swift sample apps require video support.
+To use PJSIP in your application, see :doc:`using`.

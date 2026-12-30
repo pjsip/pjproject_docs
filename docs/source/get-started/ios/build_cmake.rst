@@ -60,11 +60,12 @@ For a device:
 .. code-block:: shell
 
    $ cd /path/to/pjproject
-   $ cmake -B build-ios -DCMAKE_SYSTEM_NAME=iOS
+   $ cmake -B build-ios -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64
 
 ``-DCMAKE_SYSTEM_NAME=iOS`` builds for iOS with the Xcode toolchain; no toolchain file is needed.
 The architecture is arm64, and the minimum iOS version is 15.0 (see
-:ref:`ios_cmake_min_ios`).
+:ref:`ios_cmake_min_ios`). ``-DCMAKE_OSX_ARCHITECTURES=arm64`` is needed on an Intel Mac, where the
+build fails with ``Unsupported architecture`` without it.
 
 Core Audio, AVFoundation capture, Metal and OpenGL ES rendering, and the VideoToolbox H.264 codec
 are on by default. TLS is on only with a TLS library built for iOS, or Apple's Network framework;
@@ -106,7 +107,8 @@ and the one the sample applications use. To specify another minimum iOS version,
 
 .. code-block:: shell
 
-   $ cmake -B build-ios -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
+   $ cmake -B build-ios -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 \
+         -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
 
 The same applies to the simulator. If you have a previous build, run it with ``cmake --fresh``,
 e.g. ``cmake --fresh -B build-ios ...``.
@@ -199,7 +201,8 @@ Open ``ipjsua.xcodeproj`` using Xcode in :source:`pjsip-apps/src/pjsua/ios`, the
 You will see telnet instructions on the device's screen. Telnet to this address to operate the
 application. See :doc:`CLI Manual </samples/pjsua-cli-manual>` for commands available.
 
-If you configured TLS with OpenSSL, or other libraries, add them to the project first.
+If you configured TLS with OpenSSL, or other libraries, add them to the project first. See
+:doc:`using` for more on the sample applications, and to use PJSIP in your application.
 
 .. tip::
 

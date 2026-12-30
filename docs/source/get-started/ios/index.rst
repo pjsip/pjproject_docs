@@ -12,6 +12,7 @@ issues.
    :caption: Table of Contents
 
    Building PJSIP <build_instructions>
+   Using PJSIP <using>
    Push notifications <push-notifications>
    Common issues <issues>
 

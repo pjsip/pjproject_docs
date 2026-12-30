@@ -13,9 +13,10 @@ incoming SIP calls while suspended or terminated, the way
 production iOS softphones are expected to behave on modern iOS.
 
 The reference implementation is the
-:sourcedir:`pjsip-apps/src/pjsua/ios/ipjsua` sample, added by
-:pr:`3913`. Code excerpts in this guide are extracted from
-``ipjsuaAppDelegate.m`` in that sample. Apple-platform claims
+:sourcedir:`pjsip-apps/src/pjsua/ios/ipjsua` sample, since
+release 2.15 (:pr:`3913`), where it is off by default: set ``USE_PUSH_NOTIFICATION``
+to 1 in ``ipjsuaAppDelegate.m`` to enable it. Code excerpts in this
+guide are extracted from that file. Apple-platform claims
 (PushKit / CallKit / AVAudioSession behaviour) link out to Apple's
 documentation rather than restate it here, since those policies
 shift between iOS versions; this guide focuses on the **PJSIP side**
@@ -27,14 +28,14 @@ Why VoIP push is required
 
 Historically PJSIP applications on iOS kept a long-lived TCP socket
 to the SIP server, marked as a VoIP socket using
-`kCFStreamNetworkServiceTypeVoIP <https://developer.apple.com/library/ios/documentation/CoreFoundation/Reference/CFSocketStreamRef/index.html#//apple_ref/doc/constant_group/Stream_Service_Types>`__,
+``kCFStreamNetworkServiceTypeVoIP``,
 so the OS could deliver inbound INVITEs to the suspended app.
 
 That approach is no longer viable:
 
 - iOS 9 deprecated the VoIP socket service type.
 - iOS 16 actively **kills** apps that use it. PJSIP responded in
-  :pr:`3253` by flipping the default of
+  release 2.13 (:pr:`3253`) by flipping the default of
   ``PJ_ACTIVESOCK_TCP_IPHONE_OS_BG`` to ``0`` — i.e. PJSIP no
   longer marks its TCP sockets as VoIP. Without that mark, the
   socket is suspended along with the app the moment it
@@ -120,19 +121,27 @@ of occurrence over an app's lifetime:
    ``PJSIP_TLS_KEEP_ALIVE_INTERVAL``); outgoing calls and
    presence work as usual.
 
-**Entering background** — ``applicationDidEnterBackground:``
+**Entering background** — ``sceneDidEnterBackground:``
 
    Trigger one fresh REGISTER via the bridge dispatcher, then
    briefly sleep so it completes before iOS suspends:
 
    .. code-block:: objc
 
-      - (void)applicationDidEnterBackground:(UIApplication *)application
+      - (void)sceneDidEnterBackground:(UIScene *)scene
       {
+          /* In push mode, pjsua may not be started yet. */
+          if (pjsua_get_state() != PJSUA_STATE_RUNNING)
+              return;
+
           SCHEDULE_TIMER(REREGISTER);
           /* Allow the re-registration to complete. */
           [NSThread sleepForTimeInterval:0.3];
       }
+
+   The sample uses the scene-based life cycle, in
+   ``ipjsuaSceneDelegate``; Apple has deprecated
+   ``applicationDidEnterBackground:``.
 
    After this, the TCP socket dies as iOS suspends the app's
    network access (with ``PJ_ACTIVESOCK_TCP_IPHONE_OS_BG=0``
@@ -172,7 +181,7 @@ of occurrence over an app's lifetime:
    Dispatch :cpp:any:`pjsua_handle_ip_change` via the bridge. See
    `IP-change handling`_ below.
 
-**Returning to foreground** — ``applicationDidBecomeActive:``
+**Returning to foreground** — ``sceneDidBecomeActive:``
 
    No PJSIP action required by default. The previously suspended
    TCP socket has either been replaced by a fresh registration on
@@ -417,7 +426,7 @@ A few PJLIB / PJSIP compile-time settings shape what PJSIP's
 TCP/TLS sockets do when the app is backgrounded:
 
 - **``PJ_ACTIVESOCK_TCP_IPHONE_OS_BG``** (default ``0`` since
-  :pr:`3253`) — when non-zero, PJLIB marks active TCP sockets
+  release 2.13, :pr:`3253`) — when non-zero, PJLIB marks active TCP sockets
   with ``kCFStreamNetworkServiceTypeVoIP`` so iOS keeps the
   socket alive in the background. Setting this back to ``1`` is
   **strongly discouraged on iOS 16+** — Apple actively kills
@@ -448,7 +457,7 @@ versions, see :ref:`ios_bg`.
 Audio session lifecycle
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Since :pr:`1941`, PJSIP's ``coreaudio_dev`` no longer manages
+Since release 2.6 (:issue:`1941`), PJSIP's ``coreaudio_dev`` no longer manages
 ``AVAudioSession`` itself, on the assumption that a CallKit-
 integrated app needs full control of session category / mode /
 activation. The application is now responsible for:
@@ -547,7 +556,7 @@ restating it here:
 - `Optimizing VoIP Apps
   <https://developer.apple.com/library/ios/documentation/Performance/Conceptual/EnergyGuide-iOS/OptimizeVoIP.html>`__
 - `AVAudioSession
-  <https://developer.apple.com/reference/avfoundation/avaudiosession>`__
+  <https://developer.apple.com/documentation/avfaudio/avaudiosession>`__
 - `Local Network Privacy
   <https://developer.apple.com/forums/thread/663858>`__ — required
   for media traffic from the background; the
@@ -568,7 +577,7 @@ broader iOS troubleshooting list.
   register GCD threads directly with :cpp:any:`pj_thread_register`
   — the ``pj_thread_desc`` storage has to outlive the thread, and
   GCD pools churn. See :pr:`1837`.
-- **Assuming PJSIP manages ``AVAudioSession``.** Since :pr:`1941`
+- **Assuming PJSIP manages ``AVAudioSession``.** Since :issue:`1941`
   it doesn't. The app must set category, mode, and
   activate / deactivate explicitly.
 - **Audio interruption killing audio for the rest of the call.**
@@ -594,6 +603,10 @@ broader iOS troubleshooting list.
      [[AVAudioSession sharedInstance]
        requestRecordPermission:^(BOOL granted) { /* ... */ }];
 
+  Apple has deprecated this method in iOS 17, for
+  ``requestRecordPermissionWithCompletionHandler:`` of
+  ``AVAudioApplication``.
+
 - **Push handler completion called before CallKit reports the
   call.** iOS terminates the app if the push completion handler
   returns without a ``reportNewIncomingCallWithUUID`` — invoke
@@ -605,7 +618,8 @@ Sample reference
 
 The full integration is in
 :sourcedir:`pjsip-apps/src/pjsua/ios/ipjsua/ipjsuaAppDelegate.m`
-(:pr:`3913`). Build it from the ``ipjsua.xcworkspace`` and inspect:
+(:pr:`3913`), with ``USE_PUSH_NOTIFICATION`` set to 1. Build it from the
+``ipjsua.xcworkspace`` and inspect:
 
 - ``didFinishLaunchingWithOptions`` — PushKit + CallKit setup.
 - ``pushRegistry:didUpdatePushCredentials:`` — token forwarding.

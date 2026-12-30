@@ -1,8 +1,6 @@
 Getting Started with PJSIP in Swift and Objective-C
 ===================================================
 
-.. PLACEHOLDER: partly written
-
 A Swift or Objective-C application uses PJSUA-LIB, PJSIP's high-level C API, through
 ``PJSIP.xcframework``, available since release 2.18 for iOS, and for macOS when built
 from source (experimental). This page shows a first PJSUA-LIB program in Swift, how to
@@ -12,13 +10,6 @@ translates directly.
 
 PJSUA2, the C++ API, is not available to Swift. Objective-C++ (``.mm``) files can use it;
 see :ref:`swift_objc_objc`.
-
-.. note::
-
-   **To be written** (with the iOS pages): using PJSIP in an iOS app: where the program's
-   steps go, the microphone permission and the background modes. Until then, see
-   :ref:`ios_framework_use` and the sample application in SwiftUI,
-   :sourcedir:`pjsip-apps/src/pjsua/ios-swift`.
 
 .. contents:: Table of Contents
     :depth: 2
@@ -264,6 +255,130 @@ deleted or the library is destroyed. See :doc:`/pjsua-lib/accounts` for the acco
 settings.
 
 
+.. _swift_objc_ios:
+
+In an iOS application
+---------------------
+
+An iOS application takes the same steps, with these differences:
+
+- it asks the user for the microphone, and sets up the audio session, which PJSIP leaves to
+  the application, before the first call;
+- it calls PJSUA-LIB from a thread other than the main one, and shows what the callbacks
+  report in the main one;
+- it reports errors to the user, rather than exiting as ``check()`` above does, and does
+  not end by itself: iOS suspends it in the background.
+
+This SwiftUI application calls its own address, as the first program does. Add the first
+program's ``pjStr()``, marked ``nonisolated``, ``string()``, ``onIncomingCall()``,
+``onCallMediaState()`` and ``check()``, and ``registerThread()`` from
+:ref:`swift_objc_threads`:
+
+.. code-block:: swift
+
+   import AVFoundation
+   import PJSIP
+   import SwiftUI
+
+   // What the user interface shows
+   @MainActor final class SipStatus: ObservableObject {
+       static let shared = SipStatus()
+       @Published var text = "Starting"
+   }
+
+   nonisolated func show(_ text: String) {
+       DispatchQueue.main.async { SipStatus.shared.text = text }
+   }
+
+   // Calls PJSUA-LIB from a queue of its own, not from the main thread
+   nonisolated enum Sip {
+       static let queue = DispatchQueue(label: "sip")
+
+       static func start() {
+           // Without access, calls work but the other end hears nothing
+           AVCaptureDevice.requestAccess(for: .audio) { _ in
+               queue.async { startLibrary() }
+           }
+       }
+
+       static func startLibrary() {
+           // PJSIP leaves the audio session to the application
+           let session = AVAudioSession.sharedInstance()
+           do {
+               try session.setCategory(.playAndRecord, mode: .voiceChat)
+               try session.setActive(true)
+           } catch {
+               show("Audio session: \(error.localizedDescription)")
+               return
+           }
+
+           // Here: the first program's steps, from pjsua_create() to adding the account
+
+           show("Ready")
+       }
+
+       static func call(_ dest: String) {
+           queue.async {
+               registerThread()
+               var opt = pjsua_call_setting()
+               pjsua_call_setting_default(&opt)
+               opt.vid_cnt = 0
+               opt.txt_cnt = 0
+               var uri = pjStr(dest)
+               let status = pjsua_call_make_call(pjsua_acc_get_default(), &uri, &opt,
+                                                 nil, nil, nil)
+               free(uri.ptr)
+               if status != PJ_SUCCESS.rawValue {
+                   show("Call failed: \(status)")
+               }
+           }
+       }
+
+       static func hangUp() {
+           queue.async {
+               registerThread()
+               pjsua_call_hangup_all()
+           }
+       }
+   }
+
+   nonisolated func onCallState(callId: pjsua_call_id,
+                                event: UnsafeMutablePointer<pjsip_event>?) {
+       var ci = pjsua_call_info()
+       pjsua_call_get_info(callId, &ci)
+       show("Call \(callId): \(string(ci.state_text))")
+   }
+
+   @main
+   struct DemoApp: App {
+       @StateObject private var status = SipStatus.shared
+
+       init() {
+           Sip.start()
+       }
+
+       var body: some Scene {
+           WindowGroup {
+               VStack(spacing: 20) {
+                   Text(status.text)
+                   Button("Call") { Sip.call("sip:127.0.0.1:50060") }
+                   Button("Hang up") { Sip.hangUp() }
+               }
+           }
+       }
+   }
+
+The application needs ``NSMicrophoneUsageDescription`` in its ``Info.plist``, and the
+*Audio* background mode for calls to continue in the background. Without the user's
+permission, its calls connect but send silence. ``nonisolated enum`` needs Xcode 16.3 or
+later.
+
+See :doc:`/get-started/ios/framework` to add ``PJSIP.xcframework`` to the Xcode project,
+:doc:`/get-started/ios/using` for the project's other settings, the permissions and the
+sample applications, and :doc:`/get-started/ios/push-notifications` to receive calls when the
+application is suspended.
+
+
 What is specific to Swift
 -------------------------
 
@@ -305,6 +420,8 @@ What is specific to Swift
   ``PJ_TIMER_DEBUG`` is set, the default, :cpp:any:`pjsua_schedule_timer2()` is one too:
   call ``pjsua_schedule_timer2_dbg()``.
 
+
+.. _swift_objc_threads:
 
 Calling PJSUA-LIB from other threads
 ------------------------------------
