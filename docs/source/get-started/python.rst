@@ -35,14 +35,24 @@ Requirements
 
      brew install swig
 
-  On Windows, in MinGW-w64 with MSYS2:
+  On Windows, in MinGW-w64 with MSYS2, in the UCRT64 environment that
+  :doc:`/get-started/windows/mingw` uses:
 
   .. code-block:: shell
 
-     pacman -S swig python python-setuptools
+     pacman -S mingw-w64-ucrt-x86_64-swig mingw-w64-ucrt-x86_64-python \
+               mingw-w64-ucrt-x86_64-python-setuptools
 
   .. note::
-     Make sure there is no other Python installation, to avoid conflicts.
+     ``pacman -S swig python python-setuptools`` does not work: without the prefix,
+     pacman installs the packages of the MSYS environment, whose Python is built for the
+     MSYS run-time (a POSIX layer, like Cygwin), not as a native Windows program. PJSIP
+     and the module are built with MinGW-w64 as native Windows code, which only the
+     UCRT64 Python can load.
+
+     Build and use the module with the UCRT64 Python, ``python3`` in the UCRT64 shell,
+     and not with a Python from python.org either: a module built with MinGW-w64 does
+     not load in it.
 
   For other platforms, see https://www.swig.org/download.html.
 
@@ -59,8 +69,8 @@ Requirements
   :doc:`/get-started/windows/mingw`).
 
 The GNU make and CMake builds were tested on Linux (Ubuntu 24.04) with SWIG 4.2 and
-Python 3.12, without ``make install``, and on an Intel Mac (macOS 26) with SWIG 4.5 and
-Python 3.15; the Windows builds were not.
+Python 3.12, without ``make install``, on an Intel Mac (macOS 26) with SWIG 4.5 and
+Python 3.15, and on Windows 10 with MSYS2 UCRT64, SWIG 4.5 and Python 3.14.
 
 
 With GNU make
@@ -98,7 +108,11 @@ is not available for Android and iOS:
    cmake --build build
 
 CMake builds the module for the first Python 3 it finds, which needs its development
-files; to choose another one, add ``-DPython3_EXECUTABLE=/path/to/python3``. The module
+files; to choose another one, add ``-DPython3_EXECUTABLE=/path/to/python3``. Give it
+when first configuring the build directory, or with ``--fresh``: changing it in an
+existing one fails. On Windows, CMake prefers a Python installed from python.org to the
+one in the ``PATH``; in the UCRT64 shell, add ``-DPython3_EXECUTABLE=$(which python3)``
+so that the module is built for MSYS2's Python. The module
 is in ``build/pjsip-apps/src/swig/python``: ``pjsua2.py`` and the extension, such as
 ``_pjsua2.cpython-312-x86_64-linux-gnu.so``. It is used from there, without installing
 it:

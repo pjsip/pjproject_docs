@@ -556,6 +556,9 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   `/bigobj` (`C1128`), which `pjsip-apps/src/swig/CMakeLists.txt` does not add. The
   Visual Studio project `swig_java_pjsua2` is in no solution configuration's build, and
   its `Release-Dynamic` does not link, for the same `msvcrt.lib` reason as the C# one.
+- `make uninstall` in `pjsip-apps/src/swig/python` fails after `make install`: its
+  `rm -f .../pjsua2*` also matches the `pjsua2-*.egg-info` directory, so `rm` fails and
+  `make` stops before removing `_pjsua2*`.
 
 ## To do
 

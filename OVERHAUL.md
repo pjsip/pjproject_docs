@@ -173,6 +173,10 @@ the actual behaviour):
   in no solution configuration's build, names the Windows SDK 10.0.26100.0, and its
   `Release-Dynamic` ignores `msvcrt.lib`, so it does not link. Documented on the Java
   page (`-DCMAKE_CXX_FLAGS_INIT=/bigobj`, `Debug-Dynamic`).
+- `make uninstall` in `pjsip-apps/src/swig/python` fails after `make install` (seen on
+  MinGW-w64, not specific to it): `rm -f $(PYTHON_PKG_DIR)/pjsua2*` also matches the
+  `pjsua2-*.egg-info` directory, so `rm` fails and `make` stops before removing
+  `_pjsua2*`.
 - `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
   (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
   outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
@@ -457,6 +461,15 @@ In this order:
    builds in `Debug-Dynamic` with the JDK's include directories, without `/bigobj`, and
    runs `test` and the same program; `Release-Dynamic` does not link. Kotlin not tested
    (no Kotlin compiler on this machine).
+   Tested 2026-12-31, Python (MSYS2 UCRT64, GCC 16, SWIG 4.5.1, Python 3.14): the GNU
+   build (`./configure CFLAGS=-fPIC`, `make`, `make` and `make install` in the module's
+   directory) and its virtualenv route as `python` shows; CMake built the module for the
+   python.org Python 3.13 also installed (FindPython3 looks in the registry first), which
+   cannot load it (*DLL load failed*), and for MSYS2's with
+   `-DPython3_EXECUTABLE=$(which python3)` on a fresh configure. `import pjsua2` and the
+   page's program (three runs each) worked with both builds. The page's
+   `pacman -S swig python python-setuptools` resolves to the MSYS packages; the page now
+   gives the `mingw-w64-ucrt-x86_64-` ones.
    Found in the code: with the GNU build, `--enable-video` and SDL 2 on MinGW-w64, the
    C++ PJSUA2 programs (`pjsua2-test`, the PJSUA2 samples) fail to link (*undefined
    reference to 'SDL_main'*): `configure` takes `-Dmain=SDL_main` and `-lSDL2main` from
