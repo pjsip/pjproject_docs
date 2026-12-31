@@ -354,7 +354,8 @@ State as of 2026-12-29. Where to pick up, by machine:
 
 - **Mac:** done: the macOS pages 2026-12-29 ("macOS, tested"), the iOS pages and the Swift
   page 2026-12-30 ("iOS, tested"), which list what is left.
-- **Windows:** done 2026-12-29 (item 3).
+- **Windows:** done 2026-12-31 (item 3, and the tests recorded under it); two minor
+  to-dos in "Kept for the end".
 - **Any machine:** the next sync step (phase 4; see "Next sync" under "Windows setup"),
   then item 5, which comes last.
 
@@ -895,6 +896,11 @@ Also for the content phase:
   it as a version). The setup was tested on macOS on 2026-12-29. Windows: the TL;DR flow
   and the sync tools were tested on 2026-12-25 ("Windows setup"), except a real
   `sync-apply`.
+- **Windows, minor** (maintainer, 2026-12-31): run the `pjsystest` audio tests
+  themselves (they play through the speakers, so someone must be at the machine) and
+  check the results file against `pjsystest`; and a TLS 1.3 connection with Schannel
+  (for example pjsua calling itself over TLS), which `ssl-tls` describes but was not
+  run.
 
 ## Ideas, not agreed
 
