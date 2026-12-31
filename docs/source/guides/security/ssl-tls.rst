@@ -890,6 +890,10 @@ the ID of the TLS transport, from :cpp:any:`pjsua_transport_create()`:
 Examples with pjsua
 -------------------
 
+``pjsua`` below is :doc:`pjsua </samples/pjsua>`, the PJSUA-LIB reference application:
+with the GNU build it is ``pjsip-apps/bin/pjsua-<target>``, e.g.
+``pjsua-x86_64-pc-linux-gnu``.
+
 Running pjsua as a TLS server
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -916,7 +920,12 @@ To call a SIP server over TLS:
 
 .. code-block:: shell
 
-   ./pjsua --use-tls "<sip:SERVER;transport=tls>"
+   ./pjsua --use-tls --no-udp --no-tcp "<sip:SERVER;transport=tls>"
+
+``--no-udp --no-tcp`` leave TLS as the only transport. pjsua calls the URI given on its
+command line with its default account, which, with UDP or TCP enabled, is the local
+account of one of those transports, so the call fails with
+``PJSIP_ETPNOTSUITABLE`` ("Unsuitable transport selected").
 
 Mutual TLS with pjsua
 ~~~~~~~~~~~~~~~~~~~~~
@@ -934,10 +943,11 @@ Add the corresponding verify flag on each side (see :ref:`tls_mtls`):
 
    # Client: present a cert and verify the server's
    ./pjsua \
-       --use-tls --tls-verify-server \
+       --use-tls --no-udp --no-tcp --tls-verify-server \
        --tls-ca-file ca.pem \
        --tls-cert-file client-cert.pem \
-       --tls-privkey-file client-privkey.pem
+       --tls-privkey-file client-privkey.pem \
+       "<sip:SERVER;transport=tls>"
 
 
 .. _tls_troubleshooting:

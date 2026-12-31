@@ -157,6 +157,9 @@ the "Source code" archives that GitHub generates: they lack the ``framework``
 submodule (and, for 4.x, ``tf-psa-crypto``), without which the build files and the
 configuration script do not work.
 
+For a multithreaded application, which PJSIP usually is, enable Mbed TLS's threading
+support before building it: see :ref:`mbedtls_thread_safety`.
+
 With CMake (3.6 and 4.x)
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -285,10 +288,10 @@ With CMake
 
 .. code-block:: shell
 
-   $ cmake -S . -B build -DPJLIB_WITH_SSL=mbedtls \
+   $ cmake -S . -B cmake-build -DPJLIB_WITH_SSL=mbedtls \
            -DCMAKE_PREFIX_PATH=$HOME/opt/mbedtls \
            -DSRTP_WITH_OPENSSL=OFF
-   $ cmake --build build -j
+   $ cmake --build cmake-build -j
 
 ``CMAKE_PREFIX_PATH`` points at the Mbed TLS installation, which must have been
 installed with CMake (it needs ``lib/cmake/MbedTLS``).

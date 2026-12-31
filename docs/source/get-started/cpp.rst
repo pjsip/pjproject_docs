@@ -238,7 +238,8 @@ credentials, instead of the local account of the first program, and override
 
 The account registers when it is created, refreshes the registration, and unregisters
 when it is deleted. :source:`pjsip-apps/src/samples/pjsua2_hello_reg.cpp` is a complete
-program that does this; it is built with PJSIP, in ``pjsip-apps/bin/samples/``. See
+program that does this; it is built with PJSIP, in ``pjsip-apps/bin/samples/<target>/``
+(with CMake, in ``<build-dir>/pjsip-apps/bin/samples/``). See
 :doc:`/pjsua2/using/account` for the account settings.
 
 

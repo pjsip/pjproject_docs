@@ -176,7 +176,7 @@ Check that the intended features are detected by observing the ``cmake`` output,
    -- [pjmedia] Checking if SDL2 is available - yes (PJMEDIA_WITH_VIDEODEV_SDL)
 
 A library that is not found, or that is found but cannot be linked, is left out, and the build goes
-on without the feature. Its line then ends in ``no``, with the option that was turned off. Lines
+on without the feature. Its line then says ``available - no``, with the option that was turned off. Lines
 starting with ``[!]`` report other things left out.
 
 Features Customization

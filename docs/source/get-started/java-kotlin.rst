@@ -85,15 +85,15 @@ Turn on ``PJ_BUILD_SWIG_JAVA`` when configuring PJSIP (see
 
 .. code-block:: shell
 
-   cmake -S . -B build -DPJ_BUILD_SWIG_JAVA=ON
-   cmake --build build
+   cmake -S . -B cmake-build -DPJ_BUILD_SWIG_JAVA=ON
+   cmake --build cmake-build
 
 With Visual Studio, add ``-DCMAKE_CXX_FLAGS_INIT=/bigobj`` to the first command: the
 generated wrapper has more sections than an object file allows by default, and fails
 with ``C1128`` without it. Since the option only sets the initial flags, configure a new
 build directory, or add ``--fresh``.
 
-The binding is in ``build/pjsip-apps/src/swig``:
+The binding is in ``cmake-build/pjsip-apps/src/swig``:
 
 - ``libpjsua2.so`` (``libpjsua2.jnilib`` on macOS, ``pjsua2.dll`` on Windows), the JNI
   library;
@@ -104,9 +104,9 @@ A program is compiled and run with ``pjsua2.jar`` on its class path:
 
 .. code-block:: shell
 
-   javac -cp build/pjsip-apps/src/swig/pjsua2.jar Pjsua2Demo.java
-   java -cp build/pjsip-apps/src/swig/pjsua2.jar:. \
-        -Djava.library.path=build/pjsip-apps/src/swig Pjsua2Demo
+   javac -cp cmake-build/pjsip-apps/src/swig/pjsua2.jar Pjsua2Demo.java
+   java -cp cmake-build/pjsip-apps/src/swig/pjsua2.jar:. \
+        -Djava.library.path=cmake-build/pjsip-apps/src/swig Pjsua2Demo
 
 
 With Visual Studio
@@ -144,10 +144,10 @@ With CMake, run it from the build directory:
 
 .. code-block:: shell
 
-   cd build/pjsip-apps/src/swig
+   cd cmake-build/pjsip-apps/src/swig
    java -cp pjsua2.jar:pjsua2_java_samples.jar -Djava.library.path=. test
 
-It prints ``Library loaded`` and ``Hello world``. Before them, the binding tries to load
+It prints ``Library loaded`` and ``Hello world``. Between them, the binding tries to load
 the OpenH264 library, for video calls, and reports that it is not found: ignore this
 when OpenH264 is not used. A ``java.lang.UnsatisfiedLinkError`` for ``pjsua2`` means
 that ``java.library.path`` does not contain the directory of the JNI library.
@@ -483,12 +483,21 @@ Kotlin properties, such as ``tpCfg.port``:
    }
 
 It is compiled into a JAR with the Kotlin runtime and run like the Java program; its
-output is the same:
+output is the same. With the GNU build, in ``pjsip-apps/src/swig/java``:
 
 .. code-block:: shell
 
    kotlinc -cp output Pjsua2Demo.kt -include-runtime -d demo.jar
    java -cp output:demo.jar -Djava.library.path=output Pjsua2DemoKt
+
+With CMake, from pjproject's directory:
+
+.. code-block:: shell
+
+   kotlinc -cp cmake-build/pjsip-apps/src/swig/pjsua2.jar Pjsua2Demo.kt \
+           -include-runtime -d demo.jar
+   java -cp cmake-build/pjsip-apps/src/swig/pjsua2.jar:demo.jar \
+        -Djava.library.path=cmake-build/pjsip-apps/src/swig Pjsua2DemoKt
 
 
 Registering with a SIP server

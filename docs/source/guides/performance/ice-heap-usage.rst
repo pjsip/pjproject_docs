@@ -47,7 +47,7 @@ Caller:
 
 ::
 
-    $ ./pjsua-x86_64-unknown-linux-gnu --null-audio --max-calls=1 \
+    $ ./pjsua-x86_64-pc-linux-gnu --null-audio --max-calls=1 \
                                        --stun-srv=stun.pjsip.org --use-ice \
                                        --dis-codec \* --add-codec pcmu \
                                        --log-file mem.log \
@@ -62,7 +62,7 @@ Callee:
 
 ::
 
-    $ ./pjsua-x86_64-unknown-linux-gnu --null-audio --local-port 5080 \
+    $ ./pjsua-x86_64-pc-linux-gnu --null-audio --local-port 5080 \
                                       --max-calls 1 --use-ice \
                                       --stun-srv=stun.pjsip.org
 

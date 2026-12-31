@@ -73,7 +73,8 @@ The backend for Linux, on ALSA.
   ``PJMEDIA_WITH_AUDIODEV_ALSA`` is on for Unix targets other than Apple, Android and
   Cygwin, when ALSA is found.
 - If ALSA is not detected, install its development package (on Debian:
-  ``libasound2-dev``). Without it, ``configure`` builds no sound device backend:
+  ``libasound2-dev``). Without it, ``configure`` builds no sound device backend. Its
+  output when it finds ALSA:
 
   .. code-block:: text
 
@@ -87,7 +88,7 @@ With ALSA, PJSIP logs the devices it found at log level 4:
 
 .. code-block:: text
 
-  $ pjsip-apps/bin/pjsua-x86_64-unknown-linux-gnu --log-level 5
+  $ pjsip-apps/bin/pjsua-x86_64-pc-linux-gnu --log-level 5
   ..
   07:46:25.081             alsa_dev.c  ..ALSA driver found 32 devices
   07:46:25.081             alsa_dev.c  ..ALSA initialized

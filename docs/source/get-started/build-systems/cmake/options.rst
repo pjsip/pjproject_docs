@@ -11,7 +11,7 @@ case-sensitive.
 
 In the tables below, **auto** means the option is ``ON`` by default, but is
 switched off at configure time when its dependency is not found; configure
-then prints a ``[!] ... was not found`` line. An option for a platform the
+then prints a ``Checking if ... is available - no`` line. An option for a platform the
 build is not targeting is always ``OFF``.
 
 
@@ -48,6 +48,10 @@ General
    * - ``PJ_BUILD_APPS``
      - ``ON``
      - Build pjsua and the sample applications. Never built for iOS.
+   * - ``PJ_BUILD_PJSUA2``
+     - ``ON`` (with ``PJ_WITH_CXX``)
+     - Build the pjsua2 C++ library. ``OFF`` leaves out pjsua2 alone, keeping
+       the C++ backends, like ``configure --disable-pjsua2``.
 
 
 PJLIB
@@ -198,6 +202,10 @@ Audio codecs
    * - ``PJMEDIA_WITH_ANDROID_MEDIACODEC_CODEC``
      - auto (Android)
      - MediaCodec audio and video codecs.
+   * - ``PJMEDIA_WITH_INTEL_IPP``
+     - ``OFF``
+     - Link the Intel IPP codec libraries, like ``configure --enable-ipp``; the
+       codecs are enabled with ``PJMEDIA_HAS_INTEL_IPP`` in ``config_site.h``.
 
 Video codecs
 ^^^^^^^^^^^^
@@ -250,6 +258,9 @@ audio device support at all.
    * - ``PJMEDIA_WITH_AUDIODEV_JNI``
      - ``ON``
      - Android
+   * - ``PJMEDIA_WITH_AUDIODEV_PORTAUDIO``
+     - ``OFF``
+     - All; the PortAudio backend, like ``configure --with-external-pa``
    * - ``PJMEDIA_WITH_AUDIODEV_NULL``
      - ``OFF``
      - All; a device that plays and records nothing
@@ -339,6 +350,10 @@ Platform Integration
      - ``OFF``
      - Build the pjsua2 C# bindings: the C# sources and the native library
        they call. Needs SWIG 4.0+.
+   * - ``PJSUA2_CSHARP_NAMESPACE``
+     - ``libpjsua2.maui``
+     - Namespace of the generated C# bindings, with ``PJ_BUILD_SWIG_CSHARP``;
+       the default is what the MAUI sample uses.
    * - ``PJSUA2_ANDROID_DIR``
      - the sample's ``pjsua2/src/main`` (Android)
      - Android source set that the build copies ``libpjsua2.so``,

@@ -59,11 +59,11 @@ sample uses:
 
 .. code-block:: shell
 
-   cmake -S . -B build -DPJ_BUILD_SWIG_CSHARP=ON -DPJSUA2_CSHARP_NAMESPACE=pjsua2
-   cmake --build build
+   cmake -S . -B cmake-build -DPJ_BUILD_SWIG_CSHARP=ON -DPJSUA2_CSHARP_NAMESPACE=pjsua2
+   cmake --build cmake-build
 
 CMake builds PJSIP with position-independent code for the binding by itself. The
-binding is in ``build/pjsip-apps/src/swig/csharp``:
+binding is in ``cmake-build/pjsip-apps/src/swig/csharp``:
 
 - ``cs/``, the C# classes;
 - ``lib/``, the native library.

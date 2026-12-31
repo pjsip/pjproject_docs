@@ -38,7 +38,7 @@ page, run the configure commands below, replacing the Android NDK path with the 
 .. code-block:: shell
 
    $ cd /path/to/pjproject
-   $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.0.12916984
+   $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.2.13676358
    $ ./configure-android --with-ssl=$OPENSSL_DIR --with-oboe=$OBOE_DIR
 
 Using the default setting will build NDK's default target architecture (currently **arm64-v8a**). See next
@@ -162,13 +162,8 @@ Now we can build PJSIP with:
 Building PJSUA2 Java interface with SWIG
 -----------------------------------------------------
 
-#. Set ``JAVA_HOME`` environment variable to the directory containing ``javac`` executable. Since
-   we have installed Android Studio, I find this to be the easiest:
-
-   .. code-block:: shell
-
-      $ export JAVA_HOME=/path/to/android-studio/jbr/bin
-
+No JDK is needed for this step: Gradle compiles the Java classes when the application is
+built.
 
 #. Build the SWIG interface:
 

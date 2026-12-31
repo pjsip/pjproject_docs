@@ -55,7 +55,7 @@ directory (the application directory) to ``pjsip-apps/src/pjsua/android/app/``.
 
 Open in Android Studio
 ----------------------------------------
-Open pjsua CLI app project in Android Studio, it is located in :source:`pjsip-apps/src/pjsua/android``
+Open pjsua CLI app project in Android Studio, it is located in :source:`pjsip-apps/src/pjsua/android`
 Once opened, you will probably see display like the screenshot below on your project tree:
 
 .. image:: images/pjsua-cli-android-studio-project-import.png
@@ -100,8 +100,10 @@ Once the upgrades are successful, the project will look something like this:
   :alt: pjsua CLI Android Studio project
 
 
-Expand and check the contents of **jniLibs/$ARCH** folder in the project view as shown above, it
-should contain at least five shared libraries as shown in the above screenshot.
+Expand and check the contents of **jniLibs/$ARCH** folder in the project view as shown above. With
+OpenSSL built as static libraries, as :doc:`requirements` does, it contains three shared
+libraries: ``libpjsua.so``, ``libc++_shared.so`` and ``liboboe.so``. With OpenSSL built as
+shared libraries, ``libcrypto.so`` and ``libssl.so`` are there too, as in the screenshot.
 
 
 Build the project

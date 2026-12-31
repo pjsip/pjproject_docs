@@ -232,12 +232,14 @@ program, and set :cpp:any:`pjsua_callback::on_reg_state2` to learn the result:
 The account registers when it is added, refreshes the registration, and unregisters
 when it is deleted or the library is destroyed. :cpp:any:`pjsua_acc_add()` copies the
 settings, so ``acc_cfg`` and its strings need not outlive the call. A registration that
-fails is reported too: with no server at the registrar's address, the callback prints
-``Registration: 503 Service Unavailable``. See :doc:`/pjsua-lib/accounts` for the account settings.
+fails is reported too. With no SIP server at the registrar's address, the callback
+prints ``Registration: 408 Request Timeout`` over UDP, after about 32 seconds of
+retransmissions; over TCP, a refused connection is reported at once with a 503. See :doc:`/pjsua-lib/accounts` for the account settings.
 
 :source:`pjsip-apps/src/samples/simple_pjsua.c` is a complete program that registers,
 answers incoming calls and calls the URL given on its command line, in about 300 lines.
-It is built with PJSIP, in ``pjsip-apps/bin/samples/<target>/``. Its account settings
+It is built with PJSIP, in ``pjsip-apps/bin/samples/<target>/`` (with CMake, in
+``<build-dir>/pjsip-apps/bin/samples/``). Its account settings
 are macros at the top of the file, which can also be set from the build, for example
 ``-DCONFIG_SIMPLE_PJSUA_SIP_DOMAIN='"pbx.example.com"'``.
 

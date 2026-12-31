@@ -104,8 +104,8 @@ is not available for Android and iOS:
 
 .. code-block:: shell
 
-   cmake -S . -B build -DPJ_BUILD_SWIG_PYTHON=ON
-   cmake --build build
+   cmake -S . -B cmake-build -DPJ_BUILD_SWIG_PYTHON=ON
+   cmake --build cmake-build
 
 CMake builds the module for the first Python 3 it finds, which needs its development
 files; to choose another one, add ``-DPython3_EXECUTABLE=/path/to/python3``. Give it
@@ -113,13 +113,13 @@ when first configuring the build directory, or with ``--fresh``: changing it in 
 existing one fails. On Windows, CMake prefers a Python installed from python.org to the
 one in the ``PATH``; in the UCRT64 shell, add ``-DPython3_EXECUTABLE=$(which python3)``
 so that the module is built for MSYS2's Python. The module
-is in ``build/pjsip-apps/src/swig/python``: ``pjsua2.py`` and the extension, such as
+is in ``cmake-build/pjsip-apps/src/swig/python``: ``pjsua2.py`` and the extension, such as
 ``_pjsua2.cpython-312-x86_64-linux-gnu.so``. It is used from there, without installing
 it:
 
 .. code-block:: shell
 
-   PYTHONPATH=build/pjsip-apps/src/swig/python python3 myapp.py
+   PYTHONPATH=cmake-build/pjsip-apps/src/swig/python python3 myapp.py
 
 
 Checking that the module loads

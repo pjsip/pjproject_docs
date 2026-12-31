@@ -168,7 +168,8 @@ Check that all the intended features are detected by observing the configure out
    -- [pjmedia] Checking if VideoToolbox is available - yes (PJMEDIA_WITH_VID_TOOLBOX_CODEC)
 
 A feature whose library is not found is switched off and configure carries on; look for lines
-starting with ``-- [!]``. Lines saying that the iOS sample projects get an empty archive in place
+with ``available - no``, and for lines starting with ``-- [!]``, which report other things left out.
+Lines saying that the iOS sample projects get an empty archive in place
 of a library, e.g. ``libg7221codec.a``, are expected: that library is not part of this
 configuration.
 

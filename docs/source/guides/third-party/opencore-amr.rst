@@ -32,13 +32,13 @@ Building and installing from source
 If binaries are not available or preferred, you must build and install OpenCore libraries
 from the source:
 
- #. Download the latest `opencore-amr <http://sourceforge.net/projects/opencore-amr/files/opencore-amr/>`__ tarball. We tested with version 0.1.3.
+ #. Download the latest `opencore-amr <http://sourceforge.net/projects/opencore-amr/files/opencore-amr/>`__ tarball. Tested with version 0.1.6.
  #. Unpack the tarballs to a directory:
  
     .. code-block:: shell
         
         $ cd my_build_directory
-        $ tar xzf opencore-amr-0.1.3.tar.gz
+        $ tar xzf opencore-amr-0.1.6.tar.gz
         $
  
  #. Run configure. Add ``--prefix`` to install the library to an alternate directory (such as your home folder) instead of to the system wide ``/usr`` directory:
@@ -141,7 +141,13 @@ Make Build System (macOS, Linux, BB10, etc.)
 
    .. code-block:: shell
 
-      $ make dep && make clean && make
+      $ make clean && make
+
+#. If the OpenCORE libraries were installed outside the system's library directories,
+   e.g. with ``--prefix=/home/foo``, the programs do not find them at run time
+   (``error while loading shared libraries: libopencore-amrwb.so.0``): add the
+   directory to ``LD_LIBRARY_PATH`` (``export LD_LIBRARY_PATH=/home/foo/lib``), or build
+   OpenCORE with ``--disable-shared`` so that PJSIP links it statically.
 
 #. PJSIP is now built with OpenCORE AMR support
 

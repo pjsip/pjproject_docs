@@ -59,7 +59,8 @@ Invoking On Linux/macOS
 
 Just build the distribution and run pjsystest from ``pjsip-apps/bin``
 directory, where it is named ``pjsystest-<target>``, e.g.
-``pjsystest-x86_64-pc-linux-gnu``.
+``pjsystest-x86_64-pc-linux-gnu``. With CMake it is
+``<build-dir>/pjsip-apps/bin/pjsystest``.
 
 
 iOS/iPhone Support

@@ -37,7 +37,7 @@ addition to the Android NDK and SDK:
 .. code-block:: shell
 
    $ cd /path/to/pjproject
-   $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.0.12916984
+   $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.2.13676358
    $ export ANDROID_HOME=/home/whoever/Android/android-sdk
    $ ./build/android/build-aar.sh
 

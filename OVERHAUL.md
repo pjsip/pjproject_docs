@@ -833,6 +833,36 @@ program built with `tools/examples.mk` and ran. Android: NDK r30 (the zip from
 dl.google.com, no Android Studio) builds PJSIP at the pin on Linux with
 `configure-android` and with CMake (arm64-v8a, no SSL, Oboe or SWIG).
 
+## Linux and Android tests (2026-12-31)
+
+The instructions run as the pages give them, for the Linux and Android rows of the test
+table in `PR.md`, on Ubuntu 24.04 x64 (GCC 13, CMake 3.28), each build in a worktree of the
+submodule at the pin, by three agents in parallel (report only), the findings checked in
+the source before the pages were changed.
+
+- Linux, GNU build and CMake: OpenSSL, GnuTLS and Mbed TLS (3.6 and 4.2 from source; the
+  distribution's 2.28 is rejected by CMake and fails to build with `configure`), TLS calls
+  between two pjsua on 127.0.0.1; video with SDL 2, OpenH264, libvpx, FFmpeg 6.1 and V4L2,
+  video calls from the colorbar device (no camera); ALSA, Opus, AMR; the first programs
+  in C, C++, Python, Java, Kotlin (compiler from JetBrains) and C# (CMake); `make install`
+  and pkg-config, `cmake --install`, `find_package`, `add_subdirectory`.
+- Android, arm64: NDK r28c, OpenSSL 3.4.8, Oboe 1.9.3, both builds with the SWIG binding;
+  the Java and Kotlin samples, the AAR (`build-aar.sh`) and Gradle driving CMake built
+  with the SDK command-line tools and the projects' Gradle wrapper; the pjsua CLI sample
+  only after upgrading its Gradle project. Nothing was run on a device.
+- Pages fixed: the pjsua TLS client examples (`--no-udp --no-tcp`), the registration
+  result on `get-started/c` (408 over UDP, not 503), the CMake "not found" output (now
+  `Checking if ... is available - no`, not `[!]`), `cmake-build` instead of `build` on
+  the language pages and the Mbed TLS page, the Kotlin commands with CMake, four CMake
+  options added, the OpenCORE AMR run-time library path, the Android NDK version (the
+  pages named an RC), the JAVA_HOME step (not needed), the Java sample's Gradle tip
+  (outdated), the Java copy path and the `jniLibs` contents of the Android guides, and
+  the Gradle heap for the Gradle-driven CMake build.
+- Code findings, in `PR.md`: the FFmpeg capture device probing `/dev/video0` with CMake,
+  `configure`'s `-Iyes` and missing Mbed TLS version check, the null video device's
+  format capability, pjsua's default account with `--use-tls`, and the Android samples'
+  Gradle projects.
+
 ## Placeholders to write
 
 New pages created during the reorganization are placeholders: they carry the

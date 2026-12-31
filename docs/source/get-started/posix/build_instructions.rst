@@ -182,7 +182,8 @@ and a CMake package for ``find_package(Pj)``.
 Libraries are searched in the standard locations, and in the prefixes of the directories
 on ``PATH``, which is how Homebrew's are found. For one in another location, give its
 prefix in ``CMAKE_PREFIX_PATH`` or ``<Package>_ROOT``, such as ``-DSDL2_ROOT=/opt/sdl2``.
-A library that is not found is left out, with a ``[!]`` line in the output.
+A library that is not found is left out: its line in the output says
+``Checking if ... is available - no``.
 
 :doc:`/get-started/build-systems/cmake/build_instructions` describes the options,
 ``config_site.h`` with CMake, tests, installing, and the CMake equivalent of each

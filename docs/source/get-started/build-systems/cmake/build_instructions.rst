@@ -122,10 +122,11 @@ Dependencies and what got enabled
 A feature whose dependency is not found is switched off and the build
 carries on without it. Configure reports this as::
 
-   -- [!] OPUS was not found. setting PJMEDIA_WITH_OPUS_CODEC to OFF
+   -- [pjmedia] Checking if OPUS is available - no (PJMEDIA_WITH_OPUS_CODEC OFF)
 
-so check the configure output for ``[!]``, or the final values with
-``cmake -LA -N cmake-build``.
+so check the configure output for lines with ``available - no``, and for lines starting
+with ``[!]``, which report other things left out (no usable TLS library, for
+example), or the final values with ``cmake -LA -N cmake-build``.
 
 To make CMake find a library outside the default locations, pass its
 install prefix, the directory holding ``include/`` and ``lib/``:
@@ -375,7 +376,8 @@ Troubleshooting
 ---------------
 
 **A feature or backend is missing.** Its dependency was not found, and the
-option was switched off; configure printed a ``[!]`` line. Install the
+option was switched off; configure printed a ``Checking if ... is available - no``
+line (or, for a TLS library, a ``[!]`` line). Install the
 library, or point ``CMAKE_PREFIX_PATH`` at it, then delete the build
 directory and configure again.
 

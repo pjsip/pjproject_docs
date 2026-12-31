@@ -90,14 +90,12 @@ published URLs now redirect):
 - Every API reference on the pages resolves (85 did not at the start)
 - Header comments found wrong fixed in the pjproject pull request; code problems listed
   in "Found in the code, not fixed"
-- The instructions run as the pages give them, on each platform and build system (the
-  rows marked *to fill* are for the sessions on those platforms; the text in brackets
-  is the earlier summary):
+- The instructions run as the pages give them, on each platform and build system:
 
 | Platform | Build system | TLS | Video and audio | Languages | Other | Not tested |
 |---|---|---|---|---|---|---|
-| Linux | GNU | *to fill* | *to fill* | *to fill* (all language pages except Swift) | *to fill* | *to fill* |
-| Linux | CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
+| Linux (Ubuntu 24.04, x64) | GNU | OpenSSL 3.0, GnuTLS 3.8, Mbed TLS 3.6 and 4.2 (built from source); calls over TLS with each, also mutual TLS | SDL 2, OpenH264, libvpx, FFmpeg 6.1, V4L2 (built); video calls with H.264, VP8 and H.263+ from the colorbar device; ALSA, Opus, OpenCORE AMR-NB and AMR-WB (0.1.6, built from source) | C, C++, Python (also in a venv), Java, Kotlin | pjsua, `pjsystest`, the samples, `make install`, a program built with pkg-config | a camera, `pjsystest`'s audio tests, registration (no local registrar), Qt `vidgui`, GCC 14; C# (built with CMake only) |
+| Linux (Ubuntu 24.04, x64) | CMake | OpenSSL 3.0, GnuTLS 3.8, Mbed TLS 3.6 (built from source); calls over TLS with each | SDL 2, OpenH264, libvpx, FFmpeg 6.1, V4L2; video calls with H.264, VP8 and H.263+ from the colorbar device; ALSA, Opus, AMR-NB | C, C++, Python, Java, Kotlin, C# | pjsua, the samples, `pjsystest`'s device test, `cmake --install`, `find_package`, `add_subdirectory`, pkg-config, shared libraries with epoll | a camera, `pjsystest`'s audio tests, registration (no local registrar), `ctest`, AMR-WB |
 | macOS (Intel) | GNU | OpenSSL (Homebrew), Apple's Network framework | SDL 2, OpenH264, libvpx, VideoToolbox, AVFoundation, Metal, FFmpeg (built from source); Core Audio, Opus | C, C++, Python (also in a venv), Java, Kotlin | pjsua, `make install`, a program built with pkg-config; arm64 (built, not run) | C#, `pjsystest`, a video call, Secure Transport, GnuTLS, Mbed TLS, OpenCORE AMR |
 | macOS (Intel) | CMake | OpenSSL (Homebrew), Apple's Network framework | SDL 2, OpenH264, libvpx, VideoToolbox, AVFoundation, Metal, FFmpeg (built from source); Core Audio, Opus | Python, Java, C# | pjsua, `cmake --install`, `find_package`, `add_subdirectory`, `-G Xcode` (Debug), kqueue; arm64 and universal (built, arm64 not run) | Kotlin, `pjsystest`, a video call, Secure Transport, GnuTLS, Mbed TLS, OpenCORE AMR |
 | macOS (Intel) | XCFramework | Apple's Network framework | VideoToolbox, AVFoundation, Metal; Core Audio, Opus | Swift, Objective-C, PJSUA2 from Swift | tier 1 of `verify-xcframework.sh`, sandboxed applications | adding the framework in Xcode by hand, a video call |
@@ -105,7 +103,7 @@ published URLs now redirect):
 | Windows 10 (x64) | CMake, MSVC | OpenSSL, Schannel, Mbed TLS 4.2 (without threading) | SDL 2, OpenH264, DirectShow; WMME, WASAPI | C#, Java | `pjsystest`, ARM64 (built, not run) | Win32, libvpx, FFmpeg |
 | Windows 10 (x64) | CMake, MinGW-w64 (UCRT64) | OpenSSL, Mbed TLS 3.6 (MSYS2) | SDL 2, OpenH264, DirectShow, FFmpeg with x264 and libvpx (MSYS2 packages); WMME | Python | pjsua | MINGW64, IOCP, WASAPI, Qt `vidgui` (does not build) |
 | Windows 10 (x64) | GNU, MinGW-w64 (UCRT64) | OpenSSL, Mbed TLS 3.6 (MSYS2) | SDL 2, OpenH264, DirectShow (`--enable-video`); WMME; OpenCORE AMR-NB and AMR-WB | Python (also in a venv) | pjsua, `make install`, a program built with pkg-config | MINGW64, the C++ programs with SDL 2 (they do not link) |
-| Android (arm64) | GNU, CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* (the sample applications) |
+| Android (arm64), on Linux | GNU, CMake | OpenSSL 3.4.8 (static, built as `requirements` says) | Oboe 1.9.3, MediaCodec (video and AMR), OpenGL ES, the camera (built) | Java and Kotlin: the PJSUA2 binding, and the Java and Kotlin sample applications built with Gradle 8.11.1 | NDK r28c, API 23, 16 KB page alignment; the AAR (`build-aar.sh`, four ABIs); Gradle driving CMake; the pjsua CLI sample (built after upgrading its Gradle project) | running the applications (no device or emulator), other ABIs except in the AAR, OpenH264, Opus |
 | iOS (simulator) | GNU, CMake, XCFramework | OpenSSL (built from source), Apple's Network framework; calls over TLS with both | VideoToolbox, AVFoundation, Metal (built); null audio in the calls | Swift (the Swift page's application, with the XCFramework and a source build) | the three sample applications; device builds (unsigned, not run); `-G Xcode`; all of `verify-xcframework.sh`; release 2.18 with the Swift Package Manager | an iPhone, signing, push notifications and CallKit, a video call, the microphone and camera, OpenH264, CocoaPods |
 | Zephyr RTOS | | | | | converted from pjproject's `README_Zephyr.md`, not run | |
 
@@ -574,8 +572,35 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   solution: CMake and the GNU build do not compile `sock_qos_dummy.c`, so the QoS
   functions are undefined.
 - The FFmpeg capture device (`ffmpeg_dev.c`) assigns an `AVCodecParameters *` to an
-  `AVCodecContext *` and reads `pix_fmt` through it; GCC 14 and later stop on it, and
-  CMake builds the device whenever it finds FFmpeg's `avdevice`.
+  `AVCodecContext *` and reads `pix_fmt` through it; GCC 14 and later stop on it (GCC 13
+  warns), and CMake builds the device whenever it finds FFmpeg's `avdevice`. On Linux it
+  then probes `/dev/video0` with every FFmpeg input format at each start, and FFmpeg
+  prints errors about it outside PJSIP's log ("Could not open framebuffer device", "No
+  such filter"), in pjsua, `pjsystest` and every program; the GNU build leaves the
+  device off. `ffmpeg_vid_codecs.c` uses the deprecated `av_init_packet()`.
+- `configure` takes `--with-gnutls` or `--with-ssl` without a directory as the prefix
+  `yes`, adding `-Iyes/include` and `-Lyes/lib` to the build (harmless). It also accepts
+  Mbed TLS 2.28 ("MbedTLS library found") without checking the version, and the build
+  then fails in `ssl_sock_mbedtls.c`; CMake rejects it.
+- The null video device (`null_dev.c`) advertises `PJMEDIA_VID_DEV_CAP_FORMAT` but rejects
+  every capability with `PJMEDIA_EVID_INVCAP`, so a call with the null renderer logs a
+  failed format change for every decoded frame of another size; video still flows.
+- pjsua calls a URI given on its command line with its default account, the local
+  account of UDP or TCP when they are enabled, so `--use-tls` alone fails with
+  `PJSIP_ETPNOTSUITABLE` (the TLS page adds `--no-udp --no-tcp`). `opencore_amr.c:794`:
+  `cmr` may be used uninitialized (GCC 13).
+- Android samples:
+  - the pjsua CLI project (`pjsip-apps/src/pjsua/android`) uses Gradle 5.4.1, the Android
+    Gradle plugin 3.5.2 and `jcenter()`, which do not run on JDK 21; it builds after the
+    upgrade Android Studio offers (Gradle 8.11.1, AGP 8.9, `google()` and
+    `mavenCentral()`, a `namespace`, no `package=` in the manifest). Its `gradlew` is
+    committed without the execute bit, and its `jni/Makefile` copies `PjCamera*.java` but
+    not `PjAudioDevInfo.java`, which the Oboe backend looks up at run time;
+  - the PJSUA2 sample (`pjsip-apps/src/swig/java/android`) sets no `ndkVersion` and no
+    Gradle heap, so AGP looks for NDK 27.0.12077973, packages the libraries unstripped,
+    and the Gradle-driven CMake build runs out of memory in `packageDemoDebug` (it passes
+    with `-Dorg.gradle.jvmargs=-Xmx4g`). It still uses `jcenter()` and Kotlin 1.6.21,
+    which Gradle 9 drops.
 - `vidgui.pro` does not build on Windows: it links the old library name
   `libpjproject-i386-Win32-vc8-*.lib`, gives no SDL include path, and with MinGW-w64,
   qmake's `UNICODE` reaches PJLIB's `#error "Implement Unicode string functions"`.
@@ -589,7 +614,7 @@ are reported here rather than fixed; the pages describe the actual behaviour.
       and Objective-C page.
 - [x] On Windows: the Visual Studio build page.
 - [x] On a Mac: the macOS and iOS rows of the test table in "Content Verification".
-- [ ] On Linux (and Android): fill in their rows of the test table in "Content
+- [x] On Linux (and Android): fill in their rows of the test table in "Content
       Verification".
 - [x] The sync process: triage of pjproject's merged pull requests and releases, its
       state in `sync/`, and an agent skill that runs it.

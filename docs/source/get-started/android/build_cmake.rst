@@ -59,7 +59,7 @@ Using ``OPENSSL_DIR`` and ``OBOE_DIR`` environment variables that we set earlier
 .. code-block:: shell
 
    $ cd /path/to/pjproject
-   $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.0.12916984
+   $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.2.13676358
    $ cmake -B build-android \
          -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake \
          -DCMAKE_BUILD_TYPE=Release \
@@ -161,7 +161,7 @@ Check that all the intended features are detected by observing the configure out
      -- [pjmedia] Checking if Oboe is available - yes (PJMEDIA_WITH_AUDIODEV_OBOE)
 
 A feature whose library is not found is switched off and configure carries on; look for lines
-starting with ``-- [!]``.
+with ``available - no``, and for lines starting with ``-- [!]``, which report other things left out.
 
 With the Oboe AAR, configure also warns that ``liboboe.so`` is not packaged with the bindings'
 library. That is expected: it is copied in :ref:`a later step <android_cmake_copy_libs>`. The final values can be listed with:
@@ -219,9 +219,13 @@ four architectures in one go:
 .. code-block:: shell
 
    $ cd pjsip-apps/src/swig/java/android
-   $ ./gradlew -PpjBuildWithCMake=true :app:assembleDebug
+   $ ./gradlew -PpjBuildWithCMake=true :app:assembleDebug \
+               -Dorg.gradle.jvmargs=-Xmx4g
 
-This needs CMake 3.28 or newer and Ninja, either from the SDK Manager or on ``PATH``. It uses
+Without ``-Dorg.gradle.jvmargs=-Xmx4g``, Gradle runs out of memory while packaging the APK
+(``java.lang.OutOfMemoryError`` in ``packageDemoDebug``): the project sets no Gradle heap, and
+the libraries of four architectures are packaged unstripped. This needs CMake 3.28 or newer
+and Ninja, either from the SDK Manager or on ``PATH``. It uses
 the NDK at ``ANDROID_NDK_ROOT`` when that is set, and otherwise one installed with the SDK
 Manager. It builds with the
 default options only, so without OpenSSL and Oboe unless they are added to the ``arguments`` in
