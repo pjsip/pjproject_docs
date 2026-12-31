@@ -50,7 +50,9 @@ are no longer tested. Visual Studio 2005 to 2012 are no longer supported; see
 :doc:`/get-started/build-systems/visual-studio`.
 
 Windows on ARM (``ARM64``) is supported since release 2.12 (:pr:`2807`), with the Visual Studio
-solution.
+solution. Building for it needs the Visual Studio component *MSVC v143 - VS 2022 C++ ARM64/ARM64EC
+build tools* (Visual Studio Installer, *Individual components*), and the libraries it uses, such
+as OpenSSL, built for ARM64.
 
 
 .. _windows_crt:
@@ -142,6 +144,11 @@ the pages under :ref:`video_guide_toc`.
 
 The video GUI sample, :sourcedir:`pjsip-apps/src/vidgui`, also needs
 `Qt <https://www.qt.io/>`__ and is built with Qt's ``qmake``. Without it, pjsua has video too.
+On Windows, its ``vidgui.pro`` needs changes before it builds: it links
+``libpjproject-i386-Win32-vc8-*.lib``, older than the solution's library names (see
+:doc:`/get-started/build-systems/visual-studio`), and gives no include path for SDL 2's
+``SDL.h``. With MinGW-w64, qmake also defines ``UNICODE``, which PJLIB supports only with
+Visual Studio (*Implement Unicode string functions*).
 
 
 .. _windows_openh264:
@@ -202,9 +209,10 @@ possible, see the issue.
 
 - A binary distribution of FFmpeg with the development files (headers and import libraries),
   usually called a "shared" or "dev" build, may be used. It is not tested thoroughly.
-- To build FFmpeg on Windows, use MSYS and MinGW; see :doc:`mingw`. To avoid problems, put MSYS,
-  libx264 and FFmpeg in directories without spaces, for example ``C:\msys`` and
-  ``C:\devlib\ffmpeg``. Then configure and build:
+- To build FFmpeg on Windows, use MSYS2 and MinGW-w64, in the UCRT64 shell; see :doc:`mingw`,
+  and install ``make``, ``diffutils`` and ``mingw-w64-ucrt-x86_64-nasm`` too. To avoid
+  problems, put the sources of libx264 and FFmpeg in directories without spaces. Then
+  configure and build:
 
   .. code-block:: shell
 
@@ -212,16 +220,30 @@ possible, see the issue.
      $ make && make install
 
   For H.264, build `libx264 <https://www.videolan.org/developers/x264.html>`__ first, in the
-  MSYS console:
+  same shell:
 
   .. code-block:: shell
 
      $ ./configure --enable-static
      $ make && make install-lib-static
 
-  and configure FFmpeg with it:
+  This installs libx264 in ``/usr/local``, where the UCRT64 shell's ``pkg-config`` does not
+  look, so configure FFmpeg with ``PKG_CONFIG_PATH`` set; without it, FFmpeg's ``configure``
+  stops with *x264 not found using pkg-config*:
 
   .. code-block:: shell
 
-     $ ./configure --enable-shared --disable-static --enable-gpl --enable-libx264
+     $ PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH \
+         ./configure --enable-shared --disable-static --enable-gpl --enable-libx264
      $ make && make install
+
+  ``make install`` puts the headers in ``C:\msys64\usr\local\include``, and the DLLs, with an
+  import library for Visual Studio for each (``avcodec.lib`` and so on), in
+  ``C:\msys64\usr\local\bin``. Add these as the include and library directories (see
+  :ref:`windows_vs_lib_dirs`), and :ref:`enable FFmpeg <windows_vs_video>` in
+  ``config_site.h``. To run the application, put ``C:\msys64\usr\local\bin`` and
+  ``C:\msys64\ucrt64\bin`` on ``PATH``: FFmpeg's DLLs need MinGW-w64's run-time DLLs, and the
+  libraries that FFmpeg's ``configure`` found in MSYS2. Without them, the application does not
+  start (status ``0xC0000135``, a DLL not found).
+
+  This was tested with FFmpeg 9.1, libx264 0.165 and Visual Studio 2022, for x64.

@@ -101,9 +101,9 @@ published URLs now redirect):
 | macOS (Intel) | GNU | *to fill* | *to fill* | *to fill* (all language pages) | *to fill* | *to fill* |
 | macOS (Intel) | CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
 | macOS (Intel) | XCFramework | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
-| Windows 10 (x64) | Visual Studio solution | OpenSSL (Release `MD`, Debug `MTd`), Schannel | SDL 2, OpenH264, libyuv, DirectShow; WMME | C, C++ (a Visual Studio project, as `windows/using` says); C#, Java (the binding projects, `Debug-Dynamic`) | pjsua (also Win32), the samples, `sample_debug` | ARM64, libvpx, FFmpeg, x264, Qt `vidgui` |
-| Windows 10 (x64) | CMake, MSVC | OpenSSL, Schannel | SDL 2, OpenH264, DirectShow; WMME, WASAPI | C#, Java | `pjsystest` | ARM64, Win32, libvpx, FFmpeg |
-| Windows 10 (x64) | CMake, MinGW-w64 (UCRT64) | OpenSSL | SDL 2, OpenH264, DirectShow; WMME | Python | pjsua | MINGW64, IOCP, WASAPI |
+| Windows 10 (x64) | Visual Studio solution | OpenSSL (Release `MD`, Debug `MTd`), Schannel | SDL 2, OpenH264, libyuv, DirectShow, FFmpeg with x264 (built from source); WMME | C, C++ (a Visual Studio project, as `windows/using` says); C#, Java (the binding projects, `Debug-Dynamic`) | pjsua (also Win32; ARM64 built, not run), the samples, `sample_debug` | libvpx, Qt `vidgui` (does not build) |
+| Windows 10 (x64) | CMake, MSVC | OpenSSL, Schannel | SDL 2, OpenH264, DirectShow; WMME, WASAPI | C#, Java | `pjsystest`, ARM64 (built, not run) | Win32, libvpx, FFmpeg |
+| Windows 10 (x64) | CMake, MinGW-w64 (UCRT64) | OpenSSL | SDL 2, OpenH264, DirectShow, FFmpeg with x264 and libvpx (MSYS2 packages); WMME | Python | pjsua | MINGW64, IOCP, WASAPI, Qt `vidgui` (does not build) |
 | Windows 10 (x64) | GNU, MinGW-w64 (UCRT64) | OpenSSL | SDL 2, OpenH264, DirectShow (`--enable-video`); WMME | Python (also in a venv) | pjsua, `make install`, a program built with pkg-config | MINGW64, the C++ programs with SDL 2 (they do not link) |
 | Android (arm64) | GNU, CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* (the sample applications) |
 | iOS (simulator) | GNU, CMake, XCFramework | *to fill* | *to fill* | *to fill* (the Swift page) | *to fill* (the samples) | *to fill* (an iPhone, push notifications) |
@@ -573,6 +573,12 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - `PJ_QOS_IMPLEMENTATION` set to `PJ_QOS_DUMMY` links only with the Visual Studio
   solution: CMake and the GNU build do not compile `sock_qos_dummy.c`, so the QoS
   functions are undefined.
+- The FFmpeg capture device (`ffmpeg_dev.c`) assigns an `AVCodecParameters *` to an
+  `AVCodecContext *` and reads `pix_fmt` through it; GCC 14 and later stop on it, and
+  CMake builds the device whenever it finds FFmpeg's `avdevice`.
+- `vidgui.pro` does not build on Windows: it links the old library name
+  `libpjproject-i386-Win32-vc8-*.lib`, gives no SDL include path, and with MinGW-w64,
+  qmake's `UNICODE` reaches PJLIB's `#error "Implement Unicode string functions"`.
 
 ## To do
 

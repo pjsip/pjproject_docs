@@ -181,6 +181,16 @@ the actual behaviour):
   only with the Visual Studio solution: `pjlib/CMakeLists.txt` and
   `pjlib/build/os-*.mak` do not compile `sock_qos_dummy.c` (MinGW CMake: *undefined
   reference to pj_sock_set_qos_type*). Documented on the page.
+- `pjmedia/src/pjmedia-videodev/ffmpeg_dev.c:460` assigns `ctx->streams[i]->codecpar`
+  (`AVCodecParameters *`) to an `AVCodecContext *`, then reads `codec->pix_fmt`, which
+  `AVCodecParameters` does not have (its field is `format`). GCC 14 and
+  later stop on it (*incompatible pointer type*); CMake turns the device on whenever it
+  finds `avdevice` (`PJMEDIA_WITH_VIDEODEV_FFMPEG`). Workaround on `mingw`.
+- `pjsip-apps/src/vidgui/vidgui.pro`: the `win32` block links
+  `libpjproject-i386-Win32-vc8-*.lib` (the solution's names are
+  `libpjproject-<arch>-<platform>-vc14-<config>.lib`), gives no SDL include path, and
+  also applies to MinGW, where qmake's `UNICODE` hits `#error "Implement Unicode string
+  functions"` in `pj/compat/string.h`. Documented on `build_instructions`.
 - `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
   (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
   outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
@@ -490,6 +500,27 @@ In this order:
    reference to 'SDL_main'*): `configure` takes `-Dmain=SDL_main` and `-lSDL2main` from
    `sdl2-config`, and a C++ `main` renamed so has a mangled name. `make` stops in
    `pjsip`, before `pjsip-apps`. Documented on the page; recorded in `PR.md`.
+   Tested 2026-12-31, ARM64, FFmpeg and `vidgui`: with the Visual Studio component
+   "MSVC v143 ARM64 build tools", the solution builds pjsua for ARM64 (Debug and
+   Release, an ARM64 binary; not run, no ARM64 machine), and so does CMake with
+   `-A ARM64` (no SSL: the OpenSSL installed is x64). FFmpeg 9.1 and libx264 built from
+   source as `build_instructions` says, in the MSYS2 UCRT64 shell: FFmpeg's `configure`
+   finds libx264 only with `PKG_CONFIG_PATH=/usr/local/lib/pkgconfig`; `make install`
+   gives MSVC import libraries in `/usr/local/bin`; the solution (x64 Release, with
+   video, libyuv and FFmpeg) builds pjsua, which needs `C:\msys64\ucrt64\bin` on `PATH`
+   too (`0xC0000135` without), and a video call to itself ran H.264 through FFmpeg.
+   MinGW-w64 CMake with MSYS2's `ffmpeg` package (9.1): builds with
+   `-DPJMEDIA_WITH_VIDEODEV_FFMPEG=OFF`, and a video call ran H.264; VP8 came from the
+   package's libvpx. `vidgui` with Qt 6.12 (MSYS2, qmake) does not build. Pages fixed:
+   `build_instructions` (ARM64 component, FFmpeg steps, `vidgui`), `build_cmake`
+   (ARM64), `mingw` (FFmpeg). Not tested: FFmpeg with CMake and MSVC, a binary FFmpeg
+   distribution, `vidgui` with Visual Studio.
+   Found in the code: `ffmpeg_dev.c:460` assigns `codecpar` (`AVCodecParameters *`) to
+   an `AVCodecContext *` and reads `pix_fmt` through it; GCC 14 and later stop on it,
+   and CMake builds this device whenever it finds `avdevice`. `vidgui.pro`'s `win32`
+   block links `libpjproject-i386-Win32-vc8-*.lib`, has no SDL include path, and with
+   MinGW qmake's `UNICODE` reaches `#error "Implement Unicode string functions"`.
+   Recorded in `PR.md`.
    Removed: libx264 and FFmpeg "October 2011", qt-project.org, Qt 4.6. Fixed: VP8/VP9 is
    :issue:`2253` (release 2.10), not a PR; `debug.c` is `debug.cpp`; OpenH264's
    Windows build was missing (Cisco's binary has no headers or import library; the page

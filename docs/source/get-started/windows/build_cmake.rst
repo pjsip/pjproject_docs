@@ -21,8 +21,9 @@ Supported Targets
 The CMake build is tested on Windows x64 with Visual Studio 2022. pjproject's CI also builds it
 for 32-bit (``-A Win32``), without running the tests.
 
-The ARM64 target is not validated with CMake; use :doc:`build_vs` for it. For MinGW-w64, see
-:doc:`mingw`.
+pjproject's CI does not build the ARM64 target with CMake. ``-A ARM64`` builds it, with Visual
+Studio's ARM64 build tools and libraries built for ARM64 (see :doc:`build_instructions`). For
+MinGW-w64, see :doc:`mingw`.
 
 
 Build Preparation

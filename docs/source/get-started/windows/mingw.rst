@@ -35,7 +35,7 @@ and OpenH264:
    $ pacman -S --needed mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-openh264
 
 Other libraries that PJSIP uses, such as Opus and libvpx, are packaged the same way, and found
-the same way; this has not been tested.
+the same way; this has not been tested, except for FFmpeg with CMake, below.
 
 Get the PJSIP source (:doc:`/get-started/getting`), and run the commands below from its top
 directory, in the UCRT64 shell. Both builds create an empty ``pjlib/include/pj/config_site.h`` if
@@ -67,6 +67,16 @@ By default:
      -- [pjmedia] Checking if SDL2 is available - yes (PJMEDIA_WITH_VIDEODEV_SDL)
 
 - The bundled WebRTC AEC is built. WebRTC AEC3 cannot be built with MinGW-w64.
+
+With FFmpeg (``pacman -S mingw-w64-ucrt-x86_64-ffmpeg``), CMake also builds the FFmpeg capture
+device, which does not compile with MinGW-w64's GCC (*incompatible pointer type* in
+``ffmpeg_dev.c``). Turn it off; FFmpeg's codecs are still built:
+
+.. code-block:: shell
+
+   $ cmake -B cmake-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPJMEDIA_WITH_VIDEODEV_FFMPEG=OFF
+
+The package brings libx264 for H.264, and libvpx, which CMake then uses for VP8 and VP9.
 
 The other Windows-native options of :doc:`build_cmake` (IOCP, WASAPI) are accepted too; they
 have not been tested with MinGW-w64.
