@@ -98,15 +98,15 @@ published URLs now redirect):
 |---|---|---|---|---|---|---|
 | Linux | GNU | *to fill* | *to fill* | *to fill* (all language pages except Swift) | *to fill* | *to fill* |
 | Linux | CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
-| macOS (Intel) | GNU | *to fill* | *to fill* | *to fill* (all language pages) | *to fill* | *to fill* |
-| macOS (Intel) | CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
-| macOS (Intel) | XCFramework | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
+| macOS (Intel) | GNU | OpenSSL (Homebrew), Apple's Network framework | SDL 2, OpenH264, libvpx, VideoToolbox, AVFoundation, Metal, FFmpeg (built from source); Core Audio, Opus | C, C++, Python (also in a venv), Java, Kotlin | pjsua, `make install`, a program built with pkg-config; arm64 (built, not run) | C#, `pjsystest`, a video call, Secure Transport, GnuTLS, Mbed TLS, OpenCORE AMR |
+| macOS (Intel) | CMake | OpenSSL (Homebrew), Apple's Network framework | SDL 2, OpenH264, libvpx, VideoToolbox, AVFoundation, Metal, FFmpeg (built from source); Core Audio, Opus | Python, Java, C# | pjsua, `cmake --install`, `find_package`, `add_subdirectory`, `-G Xcode` (Debug), kqueue; arm64 and universal (built, arm64 not run) | Kotlin, `pjsystest`, a video call, Secure Transport, GnuTLS, Mbed TLS, OpenCORE AMR |
+| macOS (Intel) | XCFramework | Apple's Network framework | VideoToolbox, AVFoundation, Metal; Core Audio, Opus | Swift, Objective-C, PJSUA2 from Swift | tier 1 of `verify-xcframework.sh`, sandboxed applications | adding the framework in Xcode by hand, a video call |
 | Windows 10 (x64) | Visual Studio solution | OpenSSL (Release `MD`, Debug `MTd`), Schannel | SDL 2, OpenH264, libyuv, DirectShow, FFmpeg with x264 (built from source); WMME; OpenCORE AMR-NB and AMR-WB (built with MinGW-w64) | C, C++ (a Visual Studio project, as `windows/using` says); C#, Java (the binding projects, `Debug-Dynamic`) | pjsua (also Win32; ARM64 built, not run), the samples, `sample_debug` | libvpx, Qt `vidgui` (does not build) |
 | Windows 10 (x64) | CMake, MSVC | OpenSSL, Schannel, Mbed TLS 4.2 (without threading) | SDL 2, OpenH264, DirectShow; WMME, WASAPI | C#, Java | `pjsystest`, ARM64 (built, not run) | Win32, libvpx, FFmpeg |
 | Windows 10 (x64) | CMake, MinGW-w64 (UCRT64) | OpenSSL, Mbed TLS 3.6 (MSYS2) | SDL 2, OpenH264, DirectShow, FFmpeg with x264 and libvpx (MSYS2 packages); WMME | Python | pjsua | MINGW64, IOCP, WASAPI, Qt `vidgui` (does not build) |
 | Windows 10 (x64) | GNU, MinGW-w64 (UCRT64) | OpenSSL, Mbed TLS 3.6 (MSYS2) | SDL 2, OpenH264, DirectShow (`--enable-video`); WMME; OpenCORE AMR-NB and AMR-WB | Python (also in a venv) | pjsua, `make install`, a program built with pkg-config | MINGW64, the C++ programs with SDL 2 (they do not link) |
 | Android (arm64) | GNU, CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* (the sample applications) |
-| iOS (simulator) | GNU, CMake, XCFramework | *to fill* | *to fill* | *to fill* (the Swift page) | *to fill* (the samples) | *to fill* (an iPhone, push notifications) |
+| iOS (simulator) | GNU, CMake, XCFramework | OpenSSL (built from source), Apple's Network framework; calls over TLS with both | VideoToolbox, AVFoundation, Metal (built); null audio in the calls | Swift (the Swift page's application, with the XCFramework and a source build) | the three sample applications; device builds (unsigned, not run); `-G Xcode`; all of `verify-xcframework.sh`; release 2.18 with the Swift Package Manager | an iPhone, signing, push notifications and CallKit, a video call, the microphone and camera, OpenH264, CocoaPods |
 | Zephyr RTOS | | | | | converted from pjproject's `README_Zephyr.md`, not run | |
 
   Not tested on any build: Apple Silicon Macs, other Unix systems such as FreeBSD.
@@ -588,8 +588,9 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - [x] On a Mac: the iOS to-do list in `OVERHAUL.md`, and the iOS app section of the Swift
       and Objective-C page.
 - [x] On Windows: the Visual Studio build page.
-- [ ] On Linux and macOS (and Android and iOS): fill in their rows of the test table in
-      "Content Verification".
+- [x] On a Mac: the macOS and iOS rows of the test table in "Content Verification".
+- [ ] On Linux (and Android): fill in their rows of the test table in "Content
+      Verification".
 - [x] The sync process: triage of pjproject's merged pull requests and releases, its
       state in `sync/`, and an agent skill that runs it.
 - [x] The first sync steps, from 2026-12-01, as the test of the sync process (three
