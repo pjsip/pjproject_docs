@@ -110,11 +110,19 @@ Autoconf build system
       #define PJMEDIA_HAS_VIDEO             1
       #define PJMEDIA_VIDEO_DEV_HAS_FFMPEG  1
 
+   .. note::
+
+      The FFmpeg capture device does not compile with GCC 14 or later (*incompatible
+      pointer type* in ``ffmpeg_dev.c``; seen with MinGW-w64's GCC 16, not tested on
+      Linux). Leave out ``PJMEDIA_VIDEO_DEV_HAS_FFMPEG`` then; FFmpeg's codecs and format
+      conversion are still built. The CMake build turns the device on whenever it finds
+      ``libavdevice``: add ``-DPJMEDIA_WITH_VIDEODEV_FFMPEG=OFF``.
+
 
 Visual Studio
 ^^^^^^^^^^^^^^^^^^^^^^^^^
-#. Make sure FFMPEG headers and libraries are installed in locations that can be
-   found by MSVC projects
+#. Add the directories of FFmpeg's headers and import libraries to the projects, and put
+   its DLLs on ``PATH`` to run the programs; see :ref:`ffmpeg_windows`.
 #. Add video and FFMPEG support to :any:`config_site.h`:
 
    .. code-block:: c

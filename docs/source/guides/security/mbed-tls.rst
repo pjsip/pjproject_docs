@@ -230,6 +230,11 @@ the release:
    $ python3 tf-psa-crypto/scripts/config.py set MBEDTLS_THREADING_C
    $ python3 tf-psa-crypto/scripts/config.py set MBEDTLS_THREADING_PTHREAD
 
+With MSVC there are no pthreads, and Mbed TLS has no threading layer for Windows: use
+``MBEDTLS_THREADING_ALT``, with your own ``threading_alt.h`` and a call to
+``mbedtls_threading_set_alt()`` before any other Mbed TLS or PJSIP function (see
+``mbedtls/threading.h``). See :ref:`mbedtls_windows`.
+
 
 .. _mbedtls_building_pjsip:
 
@@ -292,17 +297,36 @@ installed with CMake (it needs ``lib/cmake/MbedTLS``).
 when OpenSSL happens to be installed. Without it, a build that uses Mbed TLS for TLS
 still links OpenSSL's ``libcrypto`` for SRTP (see :ref:`tls_openssl_features`).
 
-Visual Studio
-~~~~~~~~~~~~~
+.. _mbedtls_windows:
 
-The Visual Studio projects do not include the Mbed TLS backend. On Windows, build
-PJSIP with CMake.
+Windows
+~~~~~~~
+
+The Visual Studio solution does not include the Mbed TLS backend. On Windows, build
+PJSIP with CMake (:doc:`/get-started/windows/build_cmake`), as above:
+
+- **With MSVC**, build Mbed TLS with CMake as in :ref:`Building Mbed TLS
+  <mbedtls_building>`, and give its install directory in ``CMAKE_PREFIX_PATH``. Mbed TLS
+  then has no threading layer, and PJSIP warns *Mbed TLS without MBEDTLS_THREADING_C:
+  PSA is not thread-safe*; see :ref:`mbedtls_thread_safety` for what it takes. With
+  MSVC, :ref:`Schannel <tls_backend_schannel>` or OpenSSL is simpler.
+- **With MinGW-w64** (:doc:`/get-started/windows/mingw`), MSYS2's package is built with
+  ``MBEDTLS_THREADING_C`` and ``MBEDTLS_THREADING_PTHREAD``, and has the CMake package
+  files, so no ``CMAKE_PREFIX_PATH`` is needed. ``./configure --with-mbedtls=/ucrt64``
+  uses it too:
+
+  .. code-block:: shell
+
+     $ pacman -S mingw-w64-ucrt-x86_64-mbedtls
+
+This was tested on Windows 10 with Mbed TLS 4.2.0 and Visual Studio 2022, and with
+MSYS2's Mbed TLS 3.6.7 (UCRT64).
 
 Checking the result
 ~~~~~~~~~~~~~~~~~~~
 
-At log level 4 or higher, PJSIP logs the Mbed TLS version when it creates its first
-TLS socket:
+At log level 4 or higher, PJSIP logs the Mbed TLS version each time it creates a TLS
+socket:
 
 .. code-block:: text
 

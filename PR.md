@@ -101,10 +101,10 @@ published URLs now redirect):
 | macOS (Intel) | GNU | *to fill* | *to fill* | *to fill* (all language pages) | *to fill* | *to fill* |
 | macOS (Intel) | CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
 | macOS (Intel) | XCFramework | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
-| Windows 10 (x64) | Visual Studio solution | OpenSSL (Release `MD`, Debug `MTd`), Schannel | SDL 2, OpenH264, libyuv, DirectShow, FFmpeg with x264 (built from source); WMME | C, C++ (a Visual Studio project, as `windows/using` says); C#, Java (the binding projects, `Debug-Dynamic`) | pjsua (also Win32; ARM64 built, not run), the samples, `sample_debug` | libvpx, Qt `vidgui` (does not build) |
-| Windows 10 (x64) | CMake, MSVC | OpenSSL, Schannel | SDL 2, OpenH264, DirectShow; WMME, WASAPI | C#, Java | `pjsystest`, ARM64 (built, not run) | Win32, libvpx, FFmpeg |
-| Windows 10 (x64) | CMake, MinGW-w64 (UCRT64) | OpenSSL | SDL 2, OpenH264, DirectShow, FFmpeg with x264 and libvpx (MSYS2 packages); WMME | Python | pjsua | MINGW64, IOCP, WASAPI, Qt `vidgui` (does not build) |
-| Windows 10 (x64) | GNU, MinGW-w64 (UCRT64) | OpenSSL | SDL 2, OpenH264, DirectShow (`--enable-video`); WMME | Python (also in a venv) | pjsua, `make install`, a program built with pkg-config | MINGW64, the C++ programs with SDL 2 (they do not link) |
+| Windows 10 (x64) | Visual Studio solution | OpenSSL (Release `MD`, Debug `MTd`), Schannel | SDL 2, OpenH264, libyuv, DirectShow, FFmpeg with x264 (built from source); WMME; OpenCORE AMR-NB and AMR-WB (built with MinGW-w64) | C, C++ (a Visual Studio project, as `windows/using` says); C#, Java (the binding projects, `Debug-Dynamic`) | pjsua (also Win32; ARM64 built, not run), the samples, `sample_debug` | libvpx, Qt `vidgui` (does not build) |
+| Windows 10 (x64) | CMake, MSVC | OpenSSL, Schannel, Mbed TLS 4.2 (without threading) | SDL 2, OpenH264, DirectShow; WMME, WASAPI | C#, Java | `pjsystest`, ARM64 (built, not run) | Win32, libvpx, FFmpeg |
+| Windows 10 (x64) | CMake, MinGW-w64 (UCRT64) | OpenSSL, Mbed TLS 3.6 (MSYS2) | SDL 2, OpenH264, DirectShow, FFmpeg with x264 and libvpx (MSYS2 packages); WMME | Python | pjsua | MINGW64, IOCP, WASAPI, Qt `vidgui` (does not build) |
+| Windows 10 (x64) | GNU, MinGW-w64 (UCRT64) | OpenSSL, Mbed TLS 3.6 (MSYS2) | SDL 2, OpenH264, DirectShow (`--enable-video`); WMME; OpenCORE AMR-NB and AMR-WB | Python (also in a venv) | pjsua, `make install`, a program built with pkg-config | MINGW64, the C++ programs with SDL 2 (they do not link) |
 | Android (arm64) | GNU, CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* (the sample applications) |
 | iOS (simulator) | GNU, CMake, XCFramework | *to fill* | *to fill* | *to fill* (the Swift page) | *to fill* (the samples) | *to fill* (an iPhone, push notifications) |
 | Zephyr RTOS | | | | | converted from pjproject's `README_Zephyr.md`, not run | |
@@ -595,7 +595,9 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - [x] The first sync steps, from 2026-12-01, as the test of the sync process (three
       steps, up to 2026-12-23).
 - [ ] Build the branch on Read the Docs; test the setup on Windows and macOS again,
-      including the README's first part and the sync tools on Windows (maintainer).
+      including the README's first part (maintainer). The sync tools on Windows:
+      `sync-list`, `sync-behind` and `sync-status` work (2026-12-31); `sync-apply` not
+      run.
 - [x] CI: `check` on pull requests, and the weekly report of pjproject changes to
       triage.
 - [ ] CI: see `check` fail on a broken link, and the weekly job open, update and close

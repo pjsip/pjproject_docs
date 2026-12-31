@@ -12,7 +12,7 @@ This page describes how to add OpenCORE AMR-NB and AMR-WB support into PJSIP.
 Building and Installing OpenCORE AMR Library
 ---------------------------------------------------
 
-This instruction applies for **all platforms** that OpenCORE supports, **including Windows**. For Windows, you need to use MinGW to build the OpenCORE library.
+This instruction applies for **all platforms** that OpenCORE supports, **including Windows**. For Windows, build the OpenCORE library with MinGW-w64 (see :ref:`below <opencore_amr_windows>`).
 
 We tested building the OpenCORE libraries for Linux, macOS, Windows (MinGW), and BlackBerry 10 (BB10).
 
@@ -145,40 +145,52 @@ Make Build System (macOS, Linux, BB10, etc.)
 
 #. PJSIP is now built with OpenCORE AMR support
 
+
+.. _opencore_amr_windows:
+
 Windows
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. Add your installed OpenCORE directories to Visual Studio include and lib paths. You should know how to do this.
-#. Configure and build pjsip with Visual Studio:
+Build the OpenCORE libraries with MinGW-w64 as above, in the MSYS2 UCRT64 shell (see
+:doc:`/get-started/windows/mingw`). The Visual Studio solution links their static
+libraries, ``libopencore-amrnb.a``, ``libopencore-amrwb.a`` and ``libvo-amrwbenc.a``, by
+itself (``PJMEDIA_AUTO_LINK_OPENCORE_AMR_LIBS``; see :doc:`/get-started/windows/build_vs`).
 
-   #. Download the latest pjproject
-   #. Add this to your ``config_site.h``:
+#. Add the ``include`` and ``lib`` directories of the installation to the include and
+   library directories, see :ref:`windows_vs_lib_dirs`.
+#. Add this to your ``config_site.h``:
 
-      .. code-block:: c
+   .. code-block:: c
 
-        #define PJMEDIA_HAS_OPENCORE_AMRNB_CODEC 1
-        /* And if you want to have AMR-WB support: */
-        #define PJMEDIA_HAS_OPENCORE_AMRWB_CODEC 1
+     #define PJMEDIA_HAS_OPENCORE_AMRNB_CODEC 1
+     /* And if you want to have AMR-WB support: */
+     #define PJMEDIA_HAS_OPENCORE_AMRWB_CODEC 1
 
-   #. Build the pjproject solution.
-   #. The AMR-NB (and AMR-WB) codecs are now available ready to be used.
+#. Build the pjproject solution.
 
-   .. note:: 
+With AMR-WB, the link fails at first, because ``libvo-amrwbenc.a`` needs a function of
+GCC's run-time library. For ``x64``:
 
-      On MSVC, there may be linking error such as:
+.. code-block:: text
 
-      .. code-block:: shell
+   error LNK2019: unresolved external symbol ___chkstk_ms referenced in function coder
 
-         unresolved external symbol ___chkstk referenced in function _coder
+Append the object that has it, from GCC's ``libgcc.a``, to ``libvo-amrwbenc.a``. In the
+UCRT64 shell, in the ``lib`` directory of the installation:
 
-      A possible solution is by manually appending ``_chkstk.o`` to ``libvo-amrwbenc.a``:
+.. code-block:: shell
 
-      .. code-block:: shell
+   $ ar x $(gcc -print-libgcc-file-name) _chkstk_ms.o
+   $ ar q libvo-amrwbenc.a _chkstk_ms.o
 
-         $ cd <path-to-libvo-amrwbenc.a>
-         $ ar x <path-to>/libgcc.a _chkstk.o
-         $ ar q libvo-amrwbenc.a _chkstk.o
+For ``Win32``, the symbol is ``___chkstk`` and the object ``_chkstk.o``, from a 32-bit
+MinGW-w64's ``libgcc.a``; this was not tested.
 
+This was tested on Windows 10 with opencore-amr 0.1.6, vo-amrwbenc 0.1.3, MSYS2's GCC 16
+and Visual Studio 2022, for ``x64``.
+
+With the GNU build of MinGW-w64, as in the section above, PJSIP links the OpenCORE DLLs:
+put the ``bin`` directory of the installation on ``PATH`` to run the programs.
 
 
 Testing PJSIP For OpenCORE AMR Support

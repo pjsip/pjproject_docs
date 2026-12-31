@@ -521,6 +521,22 @@ In this order:
    block links `libpjproject-i386-Win32-vc8-*.lib`, has no SDL include path, and with
    MinGW qmake's `UNICODE` reaches `#error "Implement Unicode string functions"`.
    Recorded in `PR.md`.
+   Tested 2026-12-31, Mbed TLS, OpenCORE AMR and the sync tools on Windows. Mbed TLS
+   4.2.0 (release archive, checksum checked) builds with CMake and MSVC as `mbed-tls`
+   says; PJSIP's CMake build finds it with the page's options, and a TLS call of pjsua
+   to itself worked. Its threading layer has only pthreads or `MBEDTLS_THREADING_ALT`,
+   so with MSVC it is built without, and PJSIP warns "PSA is not thread-safe". MSYS2's
+   `mbedtls` (3.6.7) has `MBEDTLS_THREADING_PTHREAD` and the CMake files: CMake and
+   `./configure --with-mbedtls=/ucrt64` work, TLS calls worked. The version is logged
+   for each TLS socket (`ssl_create()`), not the first only (page fixed). OpenCORE:
+   opencore-amr 0.1.6 and vo-amrwbenc 0.1.3 build with MinGW-w64 (UCRT64) as the page
+   says; the solution (x64) links their `.a` only after `_chkstk_ms.o` from `libgcc.a`
+   is appended to `libvo-amrwbenc.a` (the page had the 32-bit names); AMR-NB and AMR-WB
+   calls worked. The GNU build with `--with-opencore-amr` prints the page's lines and
+   links the DLLs (`bin` on `PATH`). `ffmpeg`: the Visual Studio step now points to
+   `ffmpeg_windows`, and a note covers the capture device with GCC 14 and later.
+   `sync-list` (58 s) and `sync-behind --report` (10 s) work on Windows and change
+   nothing; `sync-apply` not run.
    Removed: libx264 and FFmpeg "October 2011", qt-project.org, Qt 4.6. Fixed: VP8/VP9 is
    :issue:`2253` (release 2.10), not a PR; `debug.c` is `debug.cpp`; OpenH264's
    Windows build was missing (Cisco's binary has no headers or import library; the page
