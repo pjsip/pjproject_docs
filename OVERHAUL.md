@@ -177,6 +177,10 @@ the actual behaviour):
   MinGW-w64, not specific to it): `rm -f $(PYTHON_PKG_DIR)/pjsua2*` also matches the
   `pjsua2-*.egg-info` directory, so `rm` fails and `make` stops before removing
   `_pjsua2*`.
+- `PJ_QOS_IMPLEMENTATION` set to `PJ_QOS_DUMMY` (which `qos` suggests on Windows) links
+  only with the Visual Studio solution: `pjlib/CMakeLists.txt` and
+  `pjlib/build/os-*.mak` do not compile `sock_qos_dummy.c` (MinGW CMake: *undefined
+  reference to pj_sock_set_qos_type*). Documented on the page.
 - `configure` checks for `enum AVPixelFormat` without FFmpeg's include directory
   (`AC_CHECK_TYPES` in `aconfigure.ac` does not add `$ac_ffmpeg_cflags`), so an FFmpeg
   outside the compiler's default directories, given with `--with-ffmpeg=DIR` or found by
@@ -470,6 +474,17 @@ In this order:
    page's program (three runs each) worked with both builds. The page's
    `pacman -S swig python python-setuptools` resolves to the MSYS packages; the page now
    gives the `mingw-w64-ucrt-x86_64-` ones.
+   Checked 2026-12-31, the Windows parts of other pages: `ssl-tls` (Schannel: only
+   `cert_lookup`, the self-signed fallback, ciphers and curves ignored, CMake needs MSVC,
+   the `MY` stores) and `logging-and-diagnostics` (colour by default on Windows, the
+   `printf` writer) match the source. `pjmedia-audiodev`: `pjsystest` (CMake, MSVC) lists
+   the WMME devices with "Wave mapper" first, and with `PJMEDIA_WITH_AUDIODEV_WASAPI` the
+   WASAPI ones after them, "Wave mapper" first, driver "WASAPI". `qos`: `PJ_QOS_DUMMY`
+   fails to link outside the Visual Studio solution (page fixed). `pjsystest`: the
+   Windows section now covers the three builds; results are written only on Exit, the
+   log is `PJSYSTEST.TXT`, and a CMake build directory has no WAV files. Not tested: TLS
+   1.3 with Schannel, the certificate-store ACL, QoS markings on the wire, the audio
+   tests themselves (they play through the speakers).
    Found in the code: with the GNU build, `--enable-video` and SDL 2 on MinGW-w64, the
    C++ PJSUA2 programs (`pjsua2-test`, the PJSUA2 samples) fail to link (*undefined
    reference to 'SDL_main'*): `configure` takes `-Dmain=SDL_main` and `-lSDL2main` from

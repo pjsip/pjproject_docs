@@ -42,10 +42,16 @@ These parameters may need to be modified for if necessary.
 Invoking On Windows
 ~~~~~~~~~~~~~~~~~~~
 
-With Visual Studio: 
+Every Windows build builds ``pjsystest`` with the rest of PJSIP. Run it from a console
+or from Visual Studio; see `Getting the result`_ for the files it reads and writes in
+its current directory. It is built:
 
-- compile PJSIP distribution as usual, make sure ``pjsystest`` project is getting built.
-- run ``pjsystest`` application from Visual Studio
+- the Visual Studio solution: the ``pjsystest`` project, as
+  ``pjsip-apps\bin\pjsystest-x86_64-x64-vc14-Release.exe`` (the name follows the
+  platform and the configuration);
+- CMake: ``pjsip-apps\bin`` in the build directory, as ``pjsystest-Release.exe`` with
+  Visual Studio (one per configuration) and ``pjsystest.exe`` with MinGW-w64;
+- the GNU build with MinGW-w64: ``pjsip-apps/bin/pjsystest-x86_64-w64-mingw32.exe``.
 
 
 Invoking On Linux/macOS
@@ -99,11 +105,14 @@ box emulation, but it works.
 Getting the result
 ~~~~~~~~~~~~~~~~~~
 
-Results are recorded to ``PJSYSTEST_RESULT.TXT`` file once the program exits. On Windows
-Mobile, the file location is in the root device, on iOS in the application's
-Documents directory, while on other targets it is in the directory where the
-application is run from. The WAV files are also looked up there, then in
-``../../tests/pjsua/wavs``.
+Results are recorded to ``PJSYSTEST_RESULT.TXT`` file when the program exits through
+its **Exit** menu item; it writes no results when it is ended otherwise. Its log goes to
+``PJSYSTEST.TXT``. On Windows Mobile, these files are in the root device, on iOS in the
+application's Documents directory, while on other targets they are in the directory
+where the application is run from. The WAV files are also looked up there, then in
+``../../tests/pjsua/wavs``, which from ``pjsip-apps/bin`` is the source tree's
+:sourcedir:`tests/pjsua/wavs`. A CMake build directory has no copy of them: run
+``pjsystest`` from a directory with ``input.8.wav`` and ``tock8.wav``.
 
 Additional info and instructions are given the application is run.
 

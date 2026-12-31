@@ -559,6 +559,9 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - `make uninstall` in `pjsip-apps/src/swig/python` fails after `make install`: its
   `rm -f .../pjsua2*` also matches the `pjsua2-*.egg-info` directory, so `rm` fails and
   `make` stops before removing `_pjsua2*`.
+- `PJ_QOS_IMPLEMENTATION` set to `PJ_QOS_DUMMY` links only with the Visual Studio
+  solution: CMake and the GNU build do not compile `sock_qos_dummy.c`, so the QoS
+  functions are undefined.
 
 ## To do
 

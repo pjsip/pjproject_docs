@@ -113,7 +113,7 @@ The following table summarizes the availability/accessability of various QoS set
 
 Notes:
  1) Via PJSUA2 API :cpp:any:`pj::TransportConfig::qosType` and :cpp:any:`pj::TransportConfig::qosParams` fields.
- 2) On Windows, ``PJ_QOS_IMPLEMENTATION`` (in :source:`pjlib/include/pj/config.h`) is not set, so sock_qos_bsd.c is used: it sets DSCP with ``setsockopt(IP_TOS)``, which Windows ignores (see below). Set it to :c:macro:`PJ_QOS_DUMMY` to use sock_qos_dummy.c instead, which sets nothing.
+ 2) On Windows, ``PJ_QOS_IMPLEMENTATION`` (in :source:`pjlib/include/pj/config.h`) is not set, so sock_qos_bsd.c is used: it sets DSCP with ``setsockopt(IP_TOS)``, which Windows ignores (see below). Set it to :c:macro:`PJ_QOS_DUMMY` to use sock_qos_dummy.c instead, which sets nothing; only the Visual Studio solution compiles that file, so with CMake or the GNU build (MinGW-w64) the application then fails to link (*undefined reference to pj_sock_set_qos_type*).
  3) In our test, setting SO_PRIORITY showed no error, but wireshark traffic revealed that it's not set.
  4) Through the traffic type, see `macOS`_ below.
 
