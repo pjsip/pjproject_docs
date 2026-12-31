@@ -90,15 +90,26 @@ published URLs now redirect):
 - Every API reference on the pages resolves (85 did not at the start)
 - Header comments found wrong fixed in the pjproject pull request; code problems listed
   in "Found in the code, not fixed"
-- The instructions run as the pages give them, on each platform:
-  - **Linux:** GNU and CMake builds, all language pages except Swift
-  - **macOS** (Intel): GNU and CMake builds, XCFramework, all language pages
-  - **Windows** (x64): Visual Studio, CMake and MinGW-w64 builds, the C and C++ pages
-  - **Android** (arm64): GNU and CMake builds; not the sample applications
-  - **iOS:** GNU and CMake builds, XCFramework, the samples and the Swift page in the
-    simulator; not on an iPhone, nor push notifications
-  - **Zephyr RTOS:** converted from pjproject's `README_Zephyr.md`, not run
-  - **Not tested:** Apple Silicon Macs, other Unix systems such as FreeBSD
+- The instructions run as the pages give them, on each platform and build system (the
+  rows marked *to fill* are for the sessions on those platforms; the text in brackets
+  is the earlier summary):
+
+| Platform | Build system | TLS | Video and audio | Languages | Other | Not tested |
+|---|---|---|---|---|---|---|
+| Linux | GNU | *to fill* | *to fill* | *to fill* (all language pages except Swift) | *to fill* | *to fill* |
+| Linux | CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
+| macOS (Intel) | GNU | *to fill* | *to fill* | *to fill* (all language pages) | *to fill* | *to fill* |
+| macOS (Intel) | CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
+| macOS (Intel) | XCFramework | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* |
+| Windows 10 (x64) | Visual Studio solution | OpenSSL (Release `MD`, Debug `MTd`), Schannel | SDL 2, OpenH264, libyuv, DirectShow; WMME | C, C++ (a Visual Studio project, as `windows/using` says); C#, Java (the binding projects, `Debug-Dynamic`) | pjsua (also Win32), the samples, `sample_debug` | ARM64, libvpx, FFmpeg, x264, Qt `vidgui` |
+| Windows 10 (x64) | CMake, MSVC | OpenSSL, Schannel | SDL 2, OpenH264, DirectShow; WMME, WASAPI | C#, Java | `pjsystest` | ARM64, Win32, libvpx, FFmpeg |
+| Windows 10 (x64) | CMake, MinGW-w64 (UCRT64) | OpenSSL | SDL 2, OpenH264, DirectShow; WMME | Python | pjsua | MINGW64, IOCP, WASAPI |
+| Windows 10 (x64) | GNU, MinGW-w64 (UCRT64) | OpenSSL | SDL 2, OpenH264, DirectShow (`--enable-video`); WMME | Python (also in a venv) | pjsua, `make install`, a program built with pkg-config | MINGW64, the C++ programs with SDL 2 (they do not link) |
+| Android (arm64) | GNU, CMake | *to fill* | *to fill* | *to fill* | *to fill* | *to fill* (the sample applications) |
+| iOS (simulator) | GNU, CMake, XCFramework | *to fill* | *to fill* | *to fill* (the Swift page) | *to fill* (the samples) | *to fill* (an iPhone, push notifications) |
+| Zephyr RTOS | | | | | converted from pjproject's `README_Zephyr.md`, not run | |
+
+  Not tested on any build: Apple Silicon Macs, other Unix systems such as FreeBSD.
 
 ## Semi-automatic updates
 
@@ -570,7 +581,9 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - [x] Review the Guides pages one by one against the source.
 - [x] On a Mac: the iOS to-do list in `OVERHAUL.md`, and the iOS app section of the Swift
       and Objective-C page.
-- [ ] On Windows: the Visual Studio build page.
+- [x] On Windows: the Visual Studio build page.
+- [ ] On Linux and macOS (and Android and iOS): fill in their rows of the test table in
+      "Content Verification".
 - [x] The sync process: triage of pjproject's merged pull requests and releases, its
       state in `sync/`, and an agent skill that runs it.
 - [x] The first sync steps, from 2026-12-01, as the test of the sync process (three

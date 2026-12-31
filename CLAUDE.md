@@ -154,8 +154,6 @@ the pin contains a change on `master` that is not triaged.
 ## Git
 
 - Do not commit or push unless asked. Stage the changes for review.
-- No AI attribution anywhere: no `Co-Authored-By` trailers and no "Generated
-  with" lines in commit messages, pull request descriptions or files.
 - Commit messages: a subject line, a blank line, then one bullet per change.
 - Keep pull request descriptions brief: one short bullet per change or result.
 - Every push to `master` starts a Read the Docs build. Work on a branch.
