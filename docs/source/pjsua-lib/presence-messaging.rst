@@ -109,7 +109,10 @@ changes, with the buddy's ID. :cpp:any:`pjsua_buddy_get_info()` returns a
   ``PJRPID_ACTIVITY_BUSY`` or ``PJRPID_ACTIVITY_AWAY``, and ``note``, the buddy's text.
 - ``status_text``: the note, or "Online", "Offline" or "?" when there is none.
 - ``contact``: the buddy's Contact, once the subscription is established.
-- ``pres_status``: the whole status received, a :cpp:any:`pjsip_pres_status`.
+- ``pres_status``: the whole status received, a :cpp:any:`pjsip_pres_status`. Its
+  ``tuple_node`` is valid only inside the buddy callbacks. In pjproject ``master`` after
+  2.18 (:commit:`175567518`), its strings are copies, and those that do not fit the buddy
+  info's buffer are left empty; a long note in ``status_text`` is truncated.
 
 .. code-block:: c
 

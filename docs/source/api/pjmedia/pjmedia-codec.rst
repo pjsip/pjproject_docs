@@ -55,6 +55,10 @@ and AMR-WB audio, and H.264, VP8 and VP9 video (:pr:`2552`). They need Android A
   ``PJMEDIA_HAS_AND_MEDIA_VP8`` and ``PJMEDIA_HAS_AND_MEDIA_VP9``.
 - ``PJMEDIA_AND_MEDIA_PRIO_SW_VID_ENC`` and ``PJMEDIA_AND_MEDIA_PRIO_SW_VID_DEC`` (both
   default 1) prefer the software video encoder and decoder when a device has both.
+- ``PJMEDIA_AND_MEDIA_PREFER_PLATFORM_VID_DEC`` (default 1) decodes video with the decoder
+  the platform prefers, usually a hardware one, in pjproject ``master`` after 2.18
+  (:pr:`5568`). The decoder that ``PJMEDIA_AND_MEDIA_PRIO_SW_VID_DEC`` chooses is then only
+  the fallback. Set it to 0 to let ``PJMEDIA_AND_MEDIA_PRIO_SW_VID_DEC`` choose, as in 2.18.
 - H.264 supports the non-interleaved packetization mode only.
 - Code documentation: :doc:`Audio MediaCodec
   </api/generated/pjmedia/group/group__PJMEDIA__CODEC__AUD__MEDIACODEC>` and

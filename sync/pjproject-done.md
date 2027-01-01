@@ -280,3 +280,41 @@ Rows only grow: do not rewrite the verdicts of earlier steps.
 | #5652 | pjsip: verify the TLS server with the URI host instead of its maddr | updated | guides/security/ssl-tls |
 | #5665 | pjlib: note in the source that the Darwin SSL backend is deprecated by Apple | no doc change |  |
 | #5664 | pjlib-test: fix unlocked timer heaps in close_in_handshake_test() | no doc change |  |
+
+## 2027-01-01: master up to 2026-12-31 (efd296d01), 33 changes
+
+| Change | Title | Verdict | Pages |
+|---|---|---|---|
+| #5568 | pjmedia: use the platform-preferred decoder in Android MediaCodec | updated | api/pjmedia/pjmedia-codec |
+| #5663 | pjlib-test: fix missed renegotiation in close_in_delayed_sent_test() | no doc change |  |
+| #5653 | pjlib: fix deadlock of a nested read lock with a waiting writer on macOS/iOS | updated | guides/porting/porting-pjlib |
+| #5666 | pjsip-test: don't turn off the module lock while tests run in parallel | no doc change |  |
+| #5667 | pjsip: join every fraction in parse_generic_string_hdr | no doc change |  |
+| f96c82511 | Heap buffer overflow in the VPX decoder on a very large VP9 frame (security fix) (GHSA-gffh-72f8-93cr) | no doc change |  |
+| b6eda612b | Buffer Overflow in pjsip_contact_hdr_print() via Negative q1000 from Unvalidated Fractional Characters (security fix) (GHSA-3hjp-3xfj-8w4g) | no doc change |  |
+| f2c75eb51 | Out-of-bounds read when looking up unknown STUN error codes (security fix) (GHSA-4h84-m2gw-9wj3) | no doc change |  |
+| de6e59762 | SIP message framing over TCP or TLS can be bypassed with malformed line breaks (security fix) (GHSA-268f-3xqq-wmjv) | no doc change |  |
+| e26bbe2e9 | Certificate verification bypass and use-after-free in the Darwin Secure Transport SSL backend (security fix) (GHSA-vm9x-3256-74mm) | updated | guides/security/ssl-tls |
+| c8828bb6b | Use-after-free of the dialog after a buddy subscription fails to end (security fix) (GHSA-qf4m-8vqw-hxrq) | no doc change |  |
+| ad55e3504 | Client Certificate Verification (mTLS) Bypass on Windows Schannel TLS Servers (security fix) (GHSA-xhww-49p7-w8wr) | updated | guides/security/ssl-tls |
+| 018607c98 | Use-after-free in the SNI and OCSP stapling callbacks of an OpenSSL TLS server (security fix) (GHSA-g7wx-gcmv-3pvg) | no doc change |  |
+| 175567518 | Use-after-free of the presence, dialog event and MWI status (security fix) (GHSA-3m78-88m6-8wcv) | updated | pjsua-lib/presence-messaging, guides/sip/blf-dialog-event |
+| 44d5f556d | Memory leak when a presence or MWI subscription is rejected (security fix) (GHSA-gjmq-7r5r-vmw7) | no doc change |  |
+| #5673 | pjmedia: check the SDP attribute limit when encoding media attributes | no doc change |  |
+| #5672 | pjsip: check for a missing header end when parsing a multipart part | no doc change |  |
+| #5670 | pjsip-test, pjlib-util-test: fix races in msg_test and resolver_test | no doc change |  |
+| #5671 | pjmedia: reserve decoder input padding in the AVI device and vid_streamutil | no doc change |  |
+| 66f42e797 | Memory corruption or crash when changing the video of a call (security fix) (GHSA-c65w-jcx7-4qgq) | no doc change |  |
+| a598cce76 | Race conditions in the trickle ICE timers of a call (security fix) (GHSA-f3xv-p7q5-vvqv) | no doc change |  |
+| #5659 | pjlib: fix assert on an unset local address in pj_ssl_sock_get_info() | no doc change |  |
+| #5675 | Fix out-of-bounds read when looking up unknown error codes in strerror functions | no doc change |  |
+| #5668 | Fix Coverity Scan defect reported 2026-12-30 | no doc change |  |
+| #5661 | pjlib: fix handling of a failed outgoing SSL connection | no doc change |  |
+| 0f05c2c78 | Use-after-free in the CLI telnet server when a session ends, with the IOCP ioqueue (security fix) (GHSA-v6f4-78wx-4j7p) | no doc change |  |
+| 9bfefb4b7 | Assertion failure on a second final response to an outgoing call (security fix) (GHSA-pmf2-fq6v-q3g5) | no doc change |  |
+| #5678 | pjlib-test: don't let the SSL accept failure test wait for a complete record | no doc change |  |
+| 4cec8045f | Apple SSL backends fall back to the system roots when the configured CA cannot be loaded (security fix) (GHSA-wv9m-2wc5-fp7c) | updated | guides/security/ssl-tls |
+| #5679 | pjsua: keep a buddy subscription created in the callback of the previous one | no doc change |  |
+| #5591 | pjnath: do not drop a TURN ChannelData split inside its padding | no doc change |  |
+| 764596fbf | Assertion failures in the SIP invite session (security fix) (GHSA-w8xc-5cpp-4g4q) | no doc change |  |
+| efd296d01 | Deadlock in PJSUA when an incoming presence subscription ends during its setup (security fix) (GHSA-jhmg-54pv-7fpv) | no doc change |  |

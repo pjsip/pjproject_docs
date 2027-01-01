@@ -155,7 +155,13 @@ Credentials differ from the other backends:
 - a CA in ``ca_list_file`` or ``ca_buf`` must be a single DER
   certificate, and becomes the only trust anchor; without one, the
   system trust store is used. ``ca_list_path`` only serves as the
-  directory of ``ca_list_file``;
+  directory of ``ca_list_file``. If the CA cannot be loaded, for example
+  because it is not DER or only ``ca_list_path`` is set, the peer
+  certificate fails verification with ``PJ_SSL_CERT_EUNKNOWN`` in
+  pjproject ``master`` after 2.18 (:commit:`4cec8045f`); in 2.18 the
+  Secure Transport backend, and the Network framework backend with only
+  ``ca_list_path``, verify against the system trust store instead
+  (`GHSA-wv9m-2wc5-fp7c <https://github.com/pjsip/pjproject/security/advisories/GHSA-wv9m-2wc5-fp7c>`__);
 - ``cert_lookup`` is not consumed.
 
 The handshake-time verification callback and the ``curves`` and
@@ -201,9 +207,13 @@ nothing has no certificate.
 The ``ciphers`` and ``curves`` settings are ignored, ``sigalgs`` and
 the handshake-time verification callback are not supported, and TLS
 1.3 is available on recent Windows versions. SChannel requests a
-client certificate when asked to, but PJLIB does not itself reject a
-client that sends none (see ``require_client_cert`` in
-:ref:`tls_verification`).
+client certificate when asked to. In pjproject ``master`` after 2.18
+(:commit:`ad55e3504`), PJLIB rejects a client that sends none when
+``require_client_cert`` is set, and a server verifies the client
+certificate itself, including that it may be used for client
+authentication. In 2.18 and earlier, such a client is accepted and
+reported as verified (`GHSA-xhww-49p7-w8wr <https://github.com/pjsip/pjproject/security/advisories/GHSA-xhww-49p7-w8wr>`__;
+see ``require_client_cert`` in :ref:`tls_verification`).
 
 .. _tls_backend_mbedtls:
 
@@ -633,8 +643,9 @@ failure:
 
 The SIP transport applies both flags itself, after the handshake,
 rather than passing them to the SSL socket underneath. On the OpenSSL,
-GnuTLS, Apple Network framework and SChannel backends the chain is
-verified regardless of the flag, so ``verify_status`` in
+GnuTLS, Apple Network framework and SChannel backends, and on Apple
+Secure Transport in pjproject ``master`` after 2.18
+(:commit:`e26bbe2e9`), the chain is verified regardless of the flag, so ``verify_status`` in
 :cpp:any:`pjsip_tls_state_info` is populated either way. **On GnuTLS
 before pjproject 2.17, chain verification is skipped when the flag is
 PJ_FALSE and verify_status comes back empty**; see the warning in
@@ -649,9 +660,10 @@ a CA is supplied, and SChannel uses the Windows certificate store (see
 A separate flag, :cpp:any:`pjsip_tls_setting::require_client_cert`
 (server side, default ``PJ_FALSE``), tells the transport to **reject the
 connection** when the client did not present a certificate at all. This
-corresponds to OpenSSL's ``SSL_VERIFY_FAIL_IF_NO_PEER_CERT``. SChannel
-requests a client certificate, but PJLIB does not itself reject a
-client that sends none.
+corresponds to OpenSSL's ``SSL_VERIFY_FAIL_IF_NO_PEER_CERT``. On
+SChannel, PJLIB rejects such a client in pjproject ``master`` after 2.18
+(:commit:`ad55e3504`); in 2.18 and earlier it accepts it, even with
+``verify_client`` set.
 
 For most production deployments, you want ``verify_server = PJ_TRUE``
 on the client side, to prevent man-in-the-middle attacks, and on the

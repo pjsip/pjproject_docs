@@ -636,8 +636,11 @@ thread-local storage. What to check on an RTOS's POSIX layer:
 - **Thread attributes.** ``os_core_unix.c`` keeps a thread's ``pthread_attr_t`` until the
   thread is joined or destroyed, because on Zephyr ``pthread_attr_init()`` allocates the
   stack and only ``pthread_attr_destroy()`` frees it.
-- **Reader/writer locks.** Set ``PJ_EMULATE_RWMUTEX`` to 1 unless ``pthread_rwlock`` is
-  known to be present; the emulation (``os_rwmutex.c``) costs little.
+- **Reader/writer locks.** PJLIB needs a thread that holds the lock for reading to be able
+  to lock it again while a writer waits. Set ``PJ_EMULATE_RWMUTEX`` to 1 unless
+  ``pthread_rwlock`` is present and allows this, as glibc's default does; the emulation
+  (``os_rwmutex.c``) costs little. On macOS and iOS with threads, PJLIB always uses the
+  emulation in pjproject ``master`` after 2.18 (:pr:`5653`).
 - **Yield.** :c:macro:`PJ_HAS_SCHED_YIELD` 1 if ``sched_yield()`` exists;
   ``pj_thread_sleep(0)`` uses it.
 - **Atomic variables** use C11 ``<stdatomic.h>`` when the compiler has it, else a mutex

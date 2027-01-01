@@ -217,7 +217,9 @@ pjsip-simple layer directly:
 - :cpp:any:`pjsip_dlg_event_terminate()` — tear down locally (use
   ``expires = 0`` with ``_initiate()`` for a graceful unsubscribe)
 - :cpp:any:`pjsip_dlg_event_get_status()` — read the parsed
-  :cpp:any:`pjsip_dlg_event_status` for the latest NOTIFY
+  :cpp:any:`pjsip_dlg_event_status` for the latest NOTIFY; its strings and XML node are
+  valid only until the next NOTIFY or the end of the subscription, so use them in a
+  subscription callback, or copy them while holding the dialog lock
 - :cpp:any:`pjsip_dlg_event_parse_dialog_info()` and
   :cpp:any:`pjsip_dlg_event_parse_dialog_info2()` — standalone XML
   parsing helpers, useful if the app obtains the body through another
