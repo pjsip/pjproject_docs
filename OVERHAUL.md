@@ -84,7 +84,14 @@ after the maintainer confirms. For each library:
   - `PR.md` at the root of this repository describes this repository's pull request,
     the whole overhaul: the Summary (the reasons, the eight main changes, the size of
     the change), "Changes" with one section per main change, "Found in the code, not
-    fixed", "To do" and "Testing". Update it with each piece of work.
+    fixed", "To do" and "Testing". Update it with each piece of work. This pull request
+    is open as a draft, pjsip/pjproject_docs#89 (2027-01-01), until #5683 is merged:
+    `PR.md` is the working copy of its description, with a "Draft" note above it on
+    GitHub. Copy it to the pull request with `gh pr edit 89 --body-file` when the
+    maintainer says so, and remove `PR.md` before the pull request is marked ready.
+    The branch's preview is the `docs-overhaul` version on Read the Docs,
+    https://docs.pjsip.org/en/docs-overhaul/ (activated 2027-01-01), linked at the top
+    of `PR.md`.
   - The pjproject pull request is open, pjsip/pjproject#5683 (2027-01-01); its
     description, the Doxygen fixes by library and the comment fixes found while writing
     the guides, is on GitHub (the submodule's `PR.md` draft was removed). A later
