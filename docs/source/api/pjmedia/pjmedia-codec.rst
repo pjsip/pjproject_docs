@@ -44,7 +44,7 @@ Android MediaCodec: AMR-NB, AMR-WB, H.264, VP8, VP9
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The codecs of Android's native MediaCodec API (AMediaCodec), often in hardware: AMR-NB
-and AMR-WB audio, and H.264, VP8 and VP9 video (:pr:`2552`). They need Android API level
+and AMR-WB audio, and H.264, VP8 and VP9 video (since 2.11, :pr:`2552`). They need Android API level
 28 or later at run time; on older devices they are not registered.
 
 - Macro: ``PJMEDIA_HAS_ANDROID_MEDIACODEC``. ``configure`` enables it for Android when it
@@ -86,7 +86,7 @@ FFmpeg: H.263-1998, H.264, VP8, VP9
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Video codecs of FFmpeg's libavcodec. Those that can be used in calls are H.263-1998
-(H263-1998), H.264, VP8 and VP9 (:pr:`2863`); FFmpeg's H.261, H.263, MJPEG and MPEG-4
+(H263-1998), H.264, VP8 and VP9 (since 2.12, :pr:`2863`); FFmpeg's H.261, H.263, MJPEG and MPEG-4
 are also listed, but have no RTP packetization, so PJSUA-LIB does not use them. See
 :ref:`guide_ffmpeg` for building FFmpeg and enabling it.
 
@@ -229,7 +229,7 @@ Lyra (experimental)
 ~~~~~~~~~~~~~~~~~~~
 
 Google's open-source neural speech codec, for low bit rates (3200, 6000 and 9200 bps)
-(:pr:`3949`).
+(since 2.15, :pr:`3949`).
 
 - **Experimental.** Lyra is not standardized: there is no RFC, no IANA-registered media
   type, and no specified SDP or RTP payload format. The ``fmtp:bitrate=N`` parameter
@@ -327,7 +327,7 @@ and from RTP payloads. They serve ports that work with encoded audio, such as en
 audio files and sound devices with codec support (see :doc:`pjmedia-audiodev`), so that
 the frames pass through PJMEDIA without being encoded and decoded.
 
-- Formats: AMR, G.722 (:pr:`4390`), G.729, iLBC, PCMU and PCMA.
+- Formats: AMR, G.722 (since 2.16, :pr:`4390`), G.729, iLBC, PCMU and PCMA.
 - Macro: ``PJMEDIA_HAS_PASSTHROUGH_CODECS``, default 0, in :ref:`config_site.h` (there is
   no ``configure`` or CMake option). Each format has its own
   ``PJMEDIA_HAS_PASSTHROUGH_CODEC_*`` macro, default 1.

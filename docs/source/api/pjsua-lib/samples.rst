@@ -41,4 +41,4 @@ the lower layers, see :doc:`/api/pjsip/samples` and :doc:`/api/pjmedia/samples`.
    * - :sourcedir:`rust <pjsip-apps/src/rust>`
      - PJSUA-LIB
      - Rust bindings for PJSUA-LIB, generated with bindgen, and a demo application that
-       adds an account and answers incoming calls (:pr:`3275`).
+       adds an account and answers incoming calls (since 2.14, :pr:`3275`).

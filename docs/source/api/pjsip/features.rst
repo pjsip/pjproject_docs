@@ -169,8 +169,8 @@ calls, each a module:
 - :doc:`REFER </api/generated/pjsip/group/group__PJSUA__XFER>` (RFC 3515), for call
   transfer, with the transfer progress in an implicit subscription.
 - :doc:`SIPREC </api/generated/pjsip/group/group__PJSIP__SIPREC>` (RFC 7866): accepting
-  recording sessions from a session recording client (:pr:`4132`); off by default
-  (:c:macro:`PJSIP_HAS_SIPREC`, :pr:`4749`).
+  recording sessions from a session recording client (since 2.16, :pr:`4132`); off by default
+  (:c:macro:`PJSIP_HAS_SIPREC`, since 2.17, :pr:`4749`).
 
 :doc:`Client registration </api/generated/pjsip/group/group__PJSUA__REGC>`
 (:cpp:any:`pjsip_regc`) sends REGISTER and refreshes it.
@@ -190,7 +190,7 @@ both the subscriber and the notifier, and event packages register with it. On it
   :doc:`PUBLISH </api/generated/pjsip/group/group__PJSIP__SIMPLE__PUBLISH>` (RFC 3903).
 - :doc:`Message waiting indication </api/generated/pjsip/group/group__mwi>` (RFC 3842).
 - :doc:`Dialog event </api/generated/pjsip/group/group__PJSIP__SIMPLE__DLG__EVENT>`
-  (RFC 4235), for the subscriber side, as used for busy lamp fields (:pr:`3754`; see
+  (RFC 4235), for the subscriber side, as used for busy lamp fields (since 2.15, :pr:`3754`; see
   :doc:`/guides/sip/blf-dialog-event`).
 
 :doc:`Message composition indication

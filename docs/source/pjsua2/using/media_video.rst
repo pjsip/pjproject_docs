@@ -462,7 +462,7 @@ Video files
 Since 2.16, :cpp:any:`pj::VideoPlayer` plays an AVI file (:pr:`4459`): it becomes a
 video capture device, whose ID :cpp:any:`pj::VideoPlayer::getVideoDevId()` returns,
 with ports for its audio and video. :cpp:any:`pj::VideoRecorder` records the audio and
-video sent to it to an AVI file (:pr:`4443`).
+video sent to it to an AVI file (since 2.16, :pr:`4443`).
 
 :doc:`/guides/video/video-samples` lists sample applications with video.
 

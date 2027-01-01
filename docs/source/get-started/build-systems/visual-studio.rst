@@ -82,7 +82,7 @@ PJSIP in the configuration that matches the application, and build the other lib
 it uses, such as OpenSSL or libvpx, the same way.
 
 The platforms are ``Win32`` (32-bit x86), ``x64`` and ``ARM64``; Windows on ARM was added
-by :pr:`2807`.
+in 2.12 by :pr:`2807`.
 
 
 Output

@@ -202,7 +202,7 @@ loaded host the workers and the clock thread can then be preempted by
 other application threads. Size with margin if the deployment is
 CPU-tight.
 
-The only published reference point from PR :pr:`4241` is **8 threads
+The only published reference point from PR :pr:`4241` (2.16) is **8 threads
 serving 240 concurrent ports without audio-quality degradation** on
 the author's test bench; lower values were not measured. For a
 concrete sizing procedure see the next section.
@@ -316,7 +316,7 @@ the queued ops are synchronous:
   :cpp:any:`pjmedia_conf_remove_port` can run ahead of the clock
   thread that still uses them. See :issue:`4526`.
   The cleanest fix is to register a destroy handler on the port via
-  :cpp:any:`pjmedia_port_add_destroy_handler` (:pr:`4244`); the
+  :cpp:any:`pjmedia_port_add_destroy_handler` (since 2.16, :pr:`4244`); the
   handler fires when the bridge's last reference drops, which is the
   correct point to free the attached resources. For ports the
   application creates itself, the full pool / group-lock contract
@@ -768,7 +768,7 @@ lock — see :ref:`guide_audio_custom_audio_stream_port`.
 Per-port TX / RX state
 ----------------------
 
-:cpp:any:`pjsua_conf_configure_port` (added in :pr:`4437`) lets
+:cpp:any:`pjsua_conf_configure_port` (added in 2.16, :pr:`4437`) lets
 applications change a port's *transmit* and *receive* state at
 runtime, without removing it from the bridge:
 
@@ -805,7 +805,7 @@ workaround.
 Port direction and signature
 ----------------------------
 
-:pr:`4556` added ``direction`` and ``signature`` fields to
+:pr:`4556` (2.16) added ``direction`` and ``signature`` fields to
 :cpp:any:`pjmedia_conf_port_info` — useful for telling sources from
 sinks and identifying which backend a port belongs to. They are
 **not surfaced** through ``pjsua_conf_port_info`` or ``ConfPortInfo``;

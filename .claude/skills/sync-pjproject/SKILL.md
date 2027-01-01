@@ -134,7 +134,11 @@ whether to start. Wait for a yes.
    that the release step finds it; after it, "since 2.19 (:pr:`5474`)". Cite the
    pull request in every such sentence, never the release alone, and give the release
    with every pull request cited. A security fix merged from a fork has no pull request:
-   the release alone is then enough, or its commit, ":commit:`ff5e4209a`". Check snippets compile (see the writing guide).
+   the release alone is then enough, or its commit, ":commit:`ff5e4209a`". A bug fix
+   is "fixed in 2.19 (:pr:`5474`)"; a reference list gives the release after the link,
+   ":pr:`5474` (2.19)". Find a release from the pull request's merge commit
+   (`gh pr view N --json mergeCommit`, then `git tag --contains`), never by searching
+   commit messages for "(#N)" (see the writing guide, "Writing"). Check snippets compile (see the writing guide).
 3. **Converted files**: run `python tools/docs.py sync-status`; port each changed
    section to its page by meaning, map new sections in `sync/upstream-docs.toml`,
    and set `synced` to the end commit (see `CLAUDE.md`, "Pages converted from

@@ -110,7 +110,7 @@ Send-queue management
 For RFC 4733, ``sendDtmf`` doesn't block: digits queue and play out at
 the configured cadence. To inspect backpressure (e.g. before queuing
 more digits from a dial-pad), PJSUA-LIB exposes
-:cpp:any:`pjsua_call_get_queued_dtmf_digits` (:pr:`4645`). Here
+:cpp:any:`pjsua_call_get_queued_dtmf_digits` (since 2.16, :pr:`4645`). Here
 ``call_id`` is the call's ID (:cpp:any:`pj::Call::getId()` in PJSUA2):
 
 .. code-block:: c
@@ -136,7 +136,7 @@ Tuning RFC 4733 transmission
    it.
 
 For finer control over how RFC 4733 events are emitted on the wire,
-:cpp:any:`pjmedia_stream_set_tx_dtmf_options` (:pr:`4663`) configures
+:cpp:any:`pjmedia_stream_set_tx_dtmf_options` (since 2.16, :pr:`4663`) configures
 the per-stream send parameters:
 
 .. code-block:: c

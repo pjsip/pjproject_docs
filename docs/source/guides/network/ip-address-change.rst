@@ -297,7 +297,7 @@ Two pieces of behaviour to be aware of when
   :cpp:any:`pjsua_transport_config::bound_addr`), the restart in
   :cpp:any:`pjsip_tcp_transport_restart` /
   :cpp:any:`pjsip_tls_transport_restart` rebinds to ``0.0.0.0``
-  (IPv4) or ``::`` (IPv6). This is documented in :pr:`3873`. If
+  (IPv4) or ``::`` (IPv6). This is documented in :pr:`3873` (2.15). If
   you require the listener to stay bound to a specific interface,
   set ``restartListener = false`` and manage the listener yourself
   after IP change.
@@ -474,7 +474,7 @@ The TCP/TLS listener restart helpers
 (:cpp:any:`pjsip_tcp_transport_restart` /
 :cpp:any:`pjsip_tls_transport_restart`) also log at level 3 when a
 restart is requested but no listener exists — that's the no-op
-"update published address only" path from :pr:`3873`.
+"update published address only" path from :pr:`3873` (2.15).
 
 
 IP address change detection
@@ -537,8 +537,8 @@ PJSUA-LIB equivalents
 References
 ----------
 
-- Shutdown all TCP/TLS transports on IP change: :pr:`3781`
-- SIP UPDATE for refreshing calls: :pr:`3146`
-- Listener restart checks: :pr:`3872`
-- Listener restart: skip if no listener, doc bound-addr reset: :pr:`3873`
-- ``disable_reg_on_modify``: :pr:`3910`
+- Shutdown all TCP/TLS transports on IP change: :pr:`3781` (2.15)
+- SIP UPDATE for refreshing calls: :pr:`3146` (2.13)
+- Listener restart checks: :pr:`3872` (2.15)
+- Listener restart: skip if no listener, doc bound-addr reset: :pr:`3873` (2.15)
+- ``disable_reg_on_modify``: :pr:`3910` (2.15)

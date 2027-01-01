@@ -329,7 +329,7 @@ PJSUA-LIB equivalents
 References
 ----------
 
-- Initial implementation: :pr:`3184`
-- Moved to PJNATH: :pr:`3195`
+- Initial implementation: :pr:`3184` (2.13)
+- Moved to PJNATH: :pr:`3195` (2.13)
 - :doc:`PJNATH UPnP module </api/generated/pjnath/group/group__PJNATH__UPNP>`
 - *libupnp* upstream: http://pupnp.sourceforge.net/

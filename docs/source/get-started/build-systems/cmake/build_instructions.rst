@@ -302,7 +302,7 @@ installs:
 
 .. note::
 
-   Before :pr:`5301`, a static build installed its libraries under
+   Before 2.18 (:pr:`5301`), a static build installed its libraries under
    ``<prefix>/bin/``, and the pkg-config file was empty.
 
 Packagers can split the installation with ``--component PjRuntime``

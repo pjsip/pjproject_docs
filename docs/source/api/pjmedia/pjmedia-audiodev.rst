@@ -118,7 +118,7 @@ Android Oboe
 ~~~~~~~~~~~~
 
 A backend for Android on Google's `Oboe <https://github.com/google/oboe>`__ library,
-which uses AAudio or OpenSL ES, for low latency (:pr:`2707`).
+which uses AAudio or OpenSL ES, for low latency (since 2.12, :pr:`2707`).
 
 - Macro: ``PJMEDIA_AUDIO_DEV_HAS_OBOE``, default 0. With the GNU build, give the Oboe
   directory to ``./configure-android --with-oboe=DIR``; see

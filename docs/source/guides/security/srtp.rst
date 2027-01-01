@@ -399,7 +399,7 @@ source IP/port match the SDP-advertised remote, set:
    #define PJMEDIA_SRTP_DTLS_CHECK_HELLO_ADDR  1
 
 When enabled, packets from unexpected sources are dropped at the
-SRTP layer before reaching OpenSSL (:pr:`4261`). Disabled by
+SRTP layer before reaching OpenSSL (since 2.16, :pr:`4261`). Disabled by
 default because it adds a hard ordering requirement (SDP
 offer/answer must complete before the peer's ClientHello arrives —
 not always true on lossy mobile networks).

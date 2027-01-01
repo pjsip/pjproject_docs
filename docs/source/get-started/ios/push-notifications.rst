@@ -576,7 +576,7 @@ broader iOS troubleshooting list.
   Use the :cpp:any:`pjsua_schedule_timer2` bridge above; do not
   register GCD threads directly with :cpp:any:`pj_thread_register`
   — the ``pj_thread_desc`` storage has to outlive the thread, and
-  GCD pools churn. See :pr:`1837`.
+  GCD pools churn. See :pr:`1837`, fixed in 2.4.
 - **Assuming PJSIP manages ``AVAudioSession``.** Since :issue:`1941`
   it doesn't. The app must set category, mode, and
   activate / deactivate explicitly.
@@ -618,7 +618,7 @@ Sample reference
 
 The full integration is in
 :sourcedir:`pjsip-apps/src/pjsua/ios/ipjsua/ipjsuaAppDelegate.m`
-(:pr:`3913`), with ``USE_PUSH_NOTIFICATION`` set to 1. Build it from the
+(since 2.15, :pr:`3913`), with ``USE_PUSH_NOTIFICATION`` set to 1. Build it from the
 ``ipjsua.xcworkspace`` and inspect:
 
 - ``didFinishLaunchingWithOptions`` — PushKit + CallKit setup.

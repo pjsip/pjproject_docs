@@ -308,5 +308,5 @@ References
 
 - TURN (UDP relays): :rfc:`5766`
 - TURN TCP Allocations: :rfc:`6062`
-- TURN TCP implementation: :pr:`2754`
+- TURN TCP implementation: :pr:`2754` (2.12)
 - ICE: :rfc:`8445`

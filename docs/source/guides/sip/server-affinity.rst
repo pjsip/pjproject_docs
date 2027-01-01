@@ -382,7 +382,7 @@ PJSUA-LIB equivalents
 References
 ----------
 
-- TCP/TLS pinning: :issue:`4964` (merged via :pr:`4966`)
-- UDP destination-pinning + auto-rereg retry fixes: :pr:`4977`
+- TCP/TLS pinning: :issue:`4964` (merged via :pr:`4966`, 2.18)
+- UDP destination-pinning + auto-rereg retry fixes: :pr:`4977` (2.18)
 - Smoke test: :source:`tests/pjsua/scripts-run/210_server_affinity.py`
 - Available since PJSIP 2.18.

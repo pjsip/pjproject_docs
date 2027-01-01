@@ -105,7 +105,7 @@ Notes for each target:
 - **Zephyr RTOS:** pjproject builds as a Zephyr module, configured through Kconfig and
   ``config_site.h``, and is tested on native_sim, on a Cortex-M33 under QEMU and on the
   NUCLEO-H563ZI board, with registration, up to four concurrent calls, SIP over UDP or
-  TLS, G.711 or G.722, and SDES-SRTP (:pr:`5406`). There is no Zephyr sound device
+  TLS, G.711 or G.722, and SDES-SRTP (in pjproject ``master`` after 2.18, :pr:`5406`). There is no Zephyr sound device
   backend.
 
 

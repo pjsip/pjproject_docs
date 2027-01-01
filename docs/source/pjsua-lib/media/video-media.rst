@@ -257,7 +257,7 @@ Video files
 Since 2.16, :cpp:any:`pjsua_avi_player_create()` plays an AVI file (:pr:`4459`): it
 becomes a video capture device, whose ID :cpp:any:`pjsua_avi_player_get_vid_dev()`
 returns, with ports for its audio and video. :cpp:any:`pjsua_avi_recorder_create()`
-records the audio and video sent to it to an AVI file (:pr:`4443`).
+records the audio and video sent to it to an AVI file (since 2.16, :pr:`4443`).
 
 :doc:`/guides/video/video-samples` lists sample applications with video.
 

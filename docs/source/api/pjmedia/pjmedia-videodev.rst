@@ -20,7 +20,7 @@ No video device is built unless video is enabled with ``PJMEDIA_HAS_VIDEO``:
 
 - **GNU build (configure):** the default is 0. Declare ``#define PJMEDIA_HAS_VIDEO 1`` in
   :ref:`config_site.h`. With MinGW, ``./configure --enable-video`` enables video and
-  DirectShow (:pr:`2589`). ``--disable-video`` also disables the detection of SDL,
+  DirectShow (since 2.11, :pr:`2589`). ``--disable-video`` also disables the detection of SDL,
   FFmpeg, Video4Linux, OpenH264, libyuv and libvpx.
 - **CMake:** the option ``PJMEDIA_WITH_VIDEO`` is on by default, see
   :doc:`/get-started/build-systems/cmake/build_instructions`.
@@ -47,7 +47,7 @@ Android Camera2
 ~~~~~~~~~~~~~~~
 
 A capture device for Android, on the `Camera2 framework
-<https://developer.android.com/training/camera2>`__ (:pr:`2797`; the first Android
+<https://developer.android.com/training/camera2>`__ (since 2.12, :pr:`2797`; the first Android
 capturer was :issue:`1822`).
 
 - Macro: ``PJMEDIA_VIDEO_DEV_HAS_ANDROID``, default 0. ``configure`` sets it to 1 for
@@ -110,7 +110,7 @@ A capture device for Windows, on DirectShow (driver "dshow").
 - Macro: ``PJMEDIA_VIDEO_DEV_HAS_DSHOW``, default 0. With Visual Studio, declare
   ``#define PJMEDIA_VIDEO_DEV_HAS_DSHOW 1`` in :ref:`config_site.h`, with
   ``PJMEDIA_HAS_VIDEO``.
-- With MinGW, ``./configure --enable-video`` enables it (:pr:`2589`).
+- With MinGW, ``./configure --enable-video`` enables it (since 2.11, :pr:`2589`).
 - With CMake, ``PJMEDIA_WITH_VIDEODEV_DSHOW`` is on for Windows; it needs C++
   (``PJ_WITH_CXX``).
 
@@ -133,7 +133,7 @@ codecs and format conversion, see :ref:`guide_ffmpeg`.
 Metal (macOS and iOS)
 ~~~~~~~~~~~~~~~~~~~~~
 
-A renderer for macOS and iOS on Apple's Metal and MetalKit frameworks (:pr:`3841`). The
+A renderer for macOS and iOS on Apple's Metal and MetalKit frameworks (since 2.15, :pr:`3841`). The
 device ("Metal") is listed on macOS 10.14 and iOS 12 or later, when the system has a
 Metal device.
 
@@ -148,7 +148,7 @@ Null device
 ~~~~~~~~~~~
 
 A capture device ("Null capture") and a renderer ("Null renderer") that do nothing
-(:pr:`4994`), for tests and for video calls that are signaled but not displayed. Unlike
+(since 2.18, :pr:`4994`), for tests and for video calls that are signaled but not displayed. Unlike
 the real renderers, it never blocks on initialization in headless runs.
 
 - Macro: ``PJMEDIA_VIDEO_DEV_HAS_NULL``, default 1.

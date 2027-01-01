@@ -94,14 +94,14 @@ runs RTCP. A stream is a port, so it connects to the conference bridge or to any
 port. There are audio streams, :doc:`video streams
 </api/generated/pjmedia/group/group__PJMED__VID__STRM>`, and :doc:`text streams
 </api/generated/pjmedia/group/group__PJMED__TXT__STRM>` for real-time text (:rfc:`4103`,
-:pr:`4344`).
+since 2.16, :pr:`4344`).
 
 A stream is created from a stream info, which :cpp:any:`pjmedia_stream_info_from_sdp()`
 builds from the local and remote SDP. The :doc:`SDP negotiator
 </api/generated/pjmedia/group/group__PJMEDIA__SDP__NEG>` runs the offer/answer model of
 :rfc:`3264` to produce these SDPs; PJSIP's invite session uses it for every call. The
 :doc:`media synchronizer </api/generated/pjmedia/group/group__PJMEDIA__AV__SYNC>` keeps
-the audio and video streams of a call in sync (:pr:`4325`, see
+the audio and video streams of a call in sync (since 2.16, :pr:`4325`, see
 :doc:`/guides/video/audio-video-sync`).
 
 
@@ -170,7 +170,7 @@ PJMEDIA has its own implementations of the media processing a VoIP application n
   :doc:`WSOLA </api/generated/pjmedia/group/group__PJMED__WSOLA>`, or the codec's own
   when it has one;
 - :doc:`echo cancellation </api/generated/pjmedia/group/group__PJMEDIA__Echo__Cancel>`,
-  with the Speex, WebRTC and WebRTC AEC3 (:pr:`2722`) cancellers and a simple echo
+  with the Speex, WebRTC and WebRTC AEC3 (since 2.12, :pr:`2722`) cancellers and a simple echo
   suppressor, see :doc:`/guides/audio/echo-cancellation`;
 - :doc:`resampling </api/generated/pjmedia/group/group__PJMEDIA__RESAMPLE>`, with
   libresample (the default), Speex or libsamplerate, chosen with
@@ -181,7 +181,7 @@ PJMEDIA has its own implementations of the media processing a VoIP application n
   :doc:`tone detector </api/generated/pjmedia/group/group__PJMEDIA__TONE__DETECT>`.
 
 The :doc:`AI media port </api/generated/pjmedia/group/group__PJMEDIA__AI__PORT>`
-(experimental, :pr:`4866`) connects the conference bridge to real-time AI services over
+(experimental, since 2.17, :pr:`4866`) connects the conference bridge to real-time AI services over
 WebSocket; see :doc:`/guides/media/ai-connectivity`.
 
 

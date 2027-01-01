@@ -219,5 +219,5 @@ PJSUA-LIB equivalents
 References
 ----------
 
-- Feature PR: :pr:`4618`
+- Feature PR: :pr:`4618` (2.16)
 - ICE candidate types and pairing: :rfc:`8445`

@@ -8,7 +8,7 @@ Accepting calls in the background with PushKit
 ----------------------------------------------
 Starting in iOS 9, 
 ``kCFStreamNetworkServiceTypeVoIP`` is deprecated, and iOS 16 ends applications that use it
-(:pr:`3253`).
+(fixed in 2.13, :pr:`3253`).
 Apple recommends that applications use VoIP Push Notifications 
 (using **PushKit** framework) to avoid persistent connections as described in 
 the `Apple's official doc <https://developer.apple.com/library/ios/documentation/Performance/Conceptual/EnergyGuide-iOS/OptimizeVoIP.html>`__.
@@ -49,7 +49,7 @@ Here are few possible crash scenarios:
   * PJLIB's :cpp:any:`pj_thread_desc` should remain valid until the registered thread 
     stopped, otherwise crash of invalid pointer access may occur, 
     e.g: in :cpp:any:`pj_thread_check_stack()`.
-  * Some compatibility problems between GCD and PJLIB, see :pr:`1837` for more 
+  * Some compatibility problems between GCD and PJLIB, see :pr:`1837`, fixed in 2.4, for more 
     info.
 
 If you want to avoid any possibility of blocking operation by PJLIB (or any 

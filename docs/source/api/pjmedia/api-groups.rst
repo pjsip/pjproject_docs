@@ -74,7 +74,7 @@ Media ports
   - :doc:`Resample Port </api/generated/pjmedia/group/group__PJMEDIA__RESAMPLE__PORT>`
   - :doc:`Video Source Duplicator </api/generated/pjmedia/group/group__PJMEDIA__VID__TEE>`
   - :doc:`AI Media Port </api/generated/pjmedia/group/group__PJMEDIA__AI__PORT>`
-    (experimental, :pr:`4866`)
+    (experimental, since 2.17, :pr:`4866`)
 
 
 Streams, RTP and SDP

@@ -23,7 +23,7 @@ ICE and trickle ICE
 -------------------
 
 Interactive Connectivity Establishment (:rfc:`5245`), with trickle ICE in half and full
-mode (:pr:`2588`, :doc:`/guides/network/trickle-ice`).
+mode (since 2.11, :pr:`2588`, :doc:`/guides/network/trickle-ice`).
 
 - :doc:`Introduction to ICE </api/generated/pjnath/group/group__PJNATH__ICE>`
 - :doc:`ICE Stream Transport </api/generated/pjnath/group/group__PJNATH__ICE__STREAM__TRANSPORT>`:
@@ -73,7 +73,7 @@ relaying (:rfc:`6062`) and IPv6 (:rfc:`6156`).
 UPnP
 ----
 
-Universal Plug and Play port mapping for the SIP and media UDP sockets (:pr:`3184`).
+Universal Plug and Play port mapping for the SIP and media UDP sockets (since 2.13, :pr:`3184`).
 
 - :doc:`UPnP NAT traversal guide </guides/network/upnp>`: building with libupnp, use from
   PJSUA-LIB, PJSUA2 and the pjsua application, interaction with STUN, TURN and ICE, and

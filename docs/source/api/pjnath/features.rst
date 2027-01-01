@@ -58,7 +58,7 @@ ICE
 candidate addresses (host, server reflexive from STUN, relayed from TURN), exchanges them
 with the peer through the application's signaling, checks which pairs work, and picks
 the best. It supports regular and aggressive nomination, and trickle ICE, in half and
-full mode (:pr:`2588`; see :doc:`/guides/network/trickle-ice`). ICE candidates are UDP
+full mode (since 2.11, :pr:`2588`; see :doc:`/guides/network/trickle-ice`). ICE candidates are UDP
 only. ICE does not need SIP: see :doc:`/guides/network/ice-without-sip`.
 
 
@@ -69,7 +69,7 @@ NAT type detection and UPnP
 classifies the NAT in front of the endpoint, as :rfc:`3489` describes. ICE has replaced
 this way of NAT traversal, but the result helps in troubleshooting.
 
-The :doc:`UPnP client </api/generated/pjnath/group/group__PJNATH__UPNP>` (:pr:`3184`)
+The :doc:`UPnP client </api/generated/pjnath/group/group__PJNATH__UPNP>` (since 2.13, :pr:`3184`)
 asks an Internet gateway device for its public address and adds port mappings for the
 endpoint's UDP sockets. It needs libupnp; see :doc:`/guides/network/upnp`.
 

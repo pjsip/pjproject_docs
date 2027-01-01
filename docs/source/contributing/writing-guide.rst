@@ -73,8 +73,15 @@ Writing
   then enough; its commit on ``master`` may be cited with the ``:commit:`` role: "in
   pjproject ``master`` after 2.18 (:commit:`ff5e4209a`)".
 - The reverse too: every ``:pr:`` citation says the release that has the change, "since
-  2.12 (:pr:`2722`)", or "in pjproject ``master`` after 2.18 (:pr:`5605`)". Find the
-  release with ``git tag --contains`` on the pull request's commit in pjproject.
+  2.12 (:pr:`2722`)", or "in pjproject ``master`` after 2.18 (:pr:`5605`)". For a bug
+  fix, write "fixed in 2.13 (:pr:`3253`)"; in a list of references, put the release
+  after the link: "- Initial implementation: :pr:`3184` (2.13)".
+- Find the release from the pull request's merge commit: ``gh pr view N -R
+  pjsip/pjproject --json mergeCommit``, then ``git tag --contains <commit>`` in the
+  pjproject submodule; the first release tag is the release, and no tag means "in
+  pjproject ``master`` after" the last release. Do not search commit messages for
+  "(#N)": a later commit may mention the same pull request. For an old issue migrated
+  from trac, with no commit, take the release from its GitHub milestone.
 - Do not copy lists that pjproject can print, such as every ``configure`` or CMake
   option: say how to list them (``./configure --help``, ``cmake -LH -N <build-dir>``)
   and give one example. A copied list goes out of date.

@@ -44,7 +44,7 @@ requests and receives responses asynchronously, through the I/O queue; it does n
 chunked transfer encoding. See the ``httpdemo.c`` sample.
 
 The :doc:`WebSocket client </api/generated/pjlib_util/group/group__PJ__WEBSOCK>` (RFC 6455,
-``ws://`` and ``wss://``) is experimental, added in :pr:`4859` for real-time AI services.
+``ws://`` and ``wss://``) is experimental, added in 2.17 (:pr:`4859`) for real-time AI services.
 PJMEDIA's experimental AI media port uses it. In pjproject ``master`` after 2.18
 (:commit:`ff5e4209a`), :cpp:any:`pj_websock_param::ssl_cert` gives the trusted CA list (and a client
 certificate) for ``wss://``, and the server is verified when ``verify_peer`` is set in

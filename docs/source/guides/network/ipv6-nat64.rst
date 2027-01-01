@@ -379,8 +379,8 @@ family of the active interface changes, several things can break:
 **Mechanism.** Call :cpp:any:`pjsua_handle_ip_change()` when the OS
 reports a network change. It re-resolves, re-creates transports if
 needed, re-registers, and issues re-INVITEs on active calls so media
-addresses are updated. :pr:`3910` improved the v4↔v6 path so the
-transition works when the address family flips. :pr:`4067` further
+addresses are updated. :pr:`3910` (2.15) improved the v4↔v6 path so the
+transition works when the address family flips. :pr:`4067` (2.15) further
 refined the IP-version selection in the re-generated SDP offer so it
 matches the account's ``ipv6_media_use`` mode after the transport is
 re-created. See the dedicated :doc:`IP address change guide
