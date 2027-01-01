@@ -66,8 +66,12 @@ calling Sphinx or the scripts directly:
   before staging; it must pass. It fails on a new warning in an authored page,
   on an unresolved API reference not in `tools/known_broken_refs.txt`, on a
   published URL that no longer resolves, on a broken internal link, on an
-  unmapped section of a converted pjproject file, and on a pjproject change in the
-  pin that is not triaged.
+  unmapped section of a converted pjproject file, on a pjproject change in the
+  pin that is not triaged, and on a release citation that breaks the writing guide's
+  rules.
+- `python tools/docs.py citations`: the release citations check alone (every `:pr:`
+  gives its release; every "``master`` after X.Y" cites its pull request, commit or
+  advisory). It runs in seconds without `.venv`; CI runs it as a job of its own.
 - `python tools/docs.py move OLD NEW ...`: move or rename pages (see below).
 - `python tools/docs.py sync-status`: what changed in the pjproject files the
   docs convert, and where the triage of pjproject changes stands.

@@ -153,9 +153,12 @@ The README's second part is the reference for doing each step by hand.
   - `sync-status`, `sync-list`, `sync-apply`: the steps of a sync with pjproject.
   - `sync-behind`: how far the docs are behind pjproject `master`.
 - **CI** (GitHub Actions, new):
-  - `check` runs `docs.py check` on every pull request to `master` that is not a
-    draft, and on pushes to `master`.
-  - `sync-behind` runs every Sunday; it keeps one issue that lists the pjproject
+  - "Docs checks / Build and site checks" runs `docs.py check` on every pull request
+    to `master` that is not a draft, and on pushes to `master`.
+  - "Docs checks / Release citations", a job of its own in the same workflow, checks that every cited pull
+    request gives its release and every unreleased change cites its pull request
+    (`docs.py citations`), so a pull request shows it as a separate check.
+  - "Docs behind pjproject" runs every Sunday; it keeps one issue that lists the pjproject
     changes to triage, and fails past 60 changes or 30 days.
 - **For LLM agents:** `CLAUDE.md`, the `sync-pjproject` skill, the writing guide, and
   `OVERHAUL.md` with the plan and status.

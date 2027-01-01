@@ -69,9 +69,9 @@ Writing
   ``sync-pjproject`` skill in ``.claude/skills/``).
 - Cite the exact pull request every time a release is given, not the release alone, even
   when the page cited the same change earlier: each sentence must stand alone. A
-  security fix merged from a private fork has no pull request, and the release alone is
-  then enough; its commit on ``master`` may be cited with the ``:commit:`` role: "in
-  pjproject ``master`` after 2.18 (:commit:`ff5e4209a`)".
+  security fix merged from a private fork has no pull request: cite its commit on
+  ``master`` with the ``:commit:`` role, "in pjproject ``master`` after 2.18
+  (:commit:`ff5e4209a`)", or link its security advisory.
 - The reverse too: every ``:pr:`` citation says the release that has the change, "since
   2.12 (:pr:`2722`)", or "in pjproject ``master`` after 2.18 (:pr:`5605`)". For a bug
   fix, write "fixed in 2.13 (:pr:`3253`)"; in a list of references, put the release
@@ -82,6 +82,10 @@ Writing
   pjproject ``master`` after" the last release. Do not search commit messages for
   "(#N)": a later commit may mention the same pull request. For an old issue migrated
   from trac, with no commit, take the release from its GitHub milestone.
+- ``python tools/docs.py citations`` checks the last three rules in every page: a
+  ``:pr:`` whose sentence gives no release, and a "``master`` after X.Y" whose sentence
+  cites no ``:pr:``, ``:commit:`` or advisory. ``check`` runs it too, and CI as a check
+  of its own, "citations". A citation may be on another line of the same sentence.
 - Do not copy lists that pjproject can print, such as every ``configure`` or CMake
   option: say how to list them (``./configure --help``, ``cmake -LH -N <build-dir>``)
   and give one example. A copied list goes out of date.

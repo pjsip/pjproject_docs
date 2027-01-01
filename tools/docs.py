@@ -5,6 +5,7 @@
     python tools/docs.py build [--full]   build docs/build/html (--full: with the API reference)
     python tools/docs.py serve            serve docs/build/html on http://localhost:8000
     python tools/docs.py check            full nitpicky build and every check
+    python tools/docs.py citations        check that cited pull requests give their release
     python tools/docs.py move OLD NEW ... move or rename pages, rewrite references, add redirects
     python tools/docs.py sync-status      where the docs stand against pjproject
     python tools/docs.py sync-list        the pjproject changes to triage next (read only)
@@ -334,6 +335,7 @@ def cmd_serve(args):
 
 
 def cmd_check(args):
+    import check_citations
     import check_site
     import check_upstream_docs
     import check_warnings
@@ -367,6 +369,10 @@ def cmd_check(args):
     print('\n== pjproject changes triaged (sync/pjproject.toml)')
     results['triage'] = sync_pjproject.check() == 0
 
+    if not args.no_citations:
+        print('\n== Release citations (writing guide, "Writing")')
+        results['citations'] = check_citations.check() == 0
+
     placeholders = placeholder_pages()
     print(f'\n== Placeholder pages ({len(placeholders)}; listed, not a failure)')
     for page, status in placeholders:
@@ -378,6 +384,11 @@ def cmd_check(args):
     if placeholders:
         print(f'  ({len(placeholders)} placeholder pages to write)')
     return 0 if all(results.values()) else 1
+
+
+def cmd_citations(args):
+    import check_citations
+    return 0 if check_citations.check() == 0 else 1
 
 
 def cmd_move(args):
@@ -486,6 +497,12 @@ def main():
                    help='reuse the generated API pages instead of running Doxygen')
     p.add_argument('--update-known-refs', action='store_true',
                    help='rewrite tools/known_broken_refs.txt from this build')
+    p.add_argument('--no-citations', action='store_true',
+                   help='skip the release citations check (CI runs it as its own job)')
+
+    text = ('check that every cited pull request gives its release, and that every '
+            'unreleased change cites its pull request; needs no .venv')
+    sub.add_parser('citations', help=text, description=text)
 
     p = sub.add_parser('move', help='move or rename pages')
     p.add_argument('pages', nargs='*', metavar='OLD NEW',
@@ -536,7 +553,9 @@ def main():
 
     # Run inside .venv, in UTF-8 mode: on Windows, Python otherwise reads the output
     # of git and gh in the ANSI code page, which garbles UTF-8 text or fails on it.
-    if args.command != 'setup' and not (in_venv() and sys.flags.utf8_mode):
+    # "citations" needs only the standard library, so CI runs it without "setup".
+    if (args.command not in ('setup', 'citations')
+            and not (in_venv() and sys.flags.utf8_mode)):
         if not os.path.exists(VENV_PY):
             sys.exit('No .venv yet: run "python tools/docs.py setup" first.')
         env = dict(os.environ, PYTHONUTF8='1')
@@ -549,7 +568,7 @@ def main():
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     return {'setup': cmd_setup, 'build': cmd_build, 'serve': cmd_serve,
-            'check': cmd_check, 'move': cmd_move,
+            'check': cmd_check, 'citations': cmd_citations, 'move': cmd_move,
             'sync-status': cmd_sync_status, 'sync-list': cmd_sync_list,
             'sync-apply': cmd_sync_apply, 'sync-behind': cmd_sync_behind,
             'extract': cmd_extract}[args.command](args)

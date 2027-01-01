@@ -134,7 +134,7 @@ whether to start. Wait for a yes.
    that the release step finds it; after it, "since 2.19 (:pr:`5474`)". Cite the
    pull request in every such sentence, never the release alone, and give the release
    with every pull request cited. A security fix merged from a fork has no pull request:
-   the release alone is then enough, or its commit, ":commit:`ff5e4209a`". A bug fix
+   cite its commit, ":commit:`ff5e4209a`", or link its advisory. A bug fix
    is "fixed in 2.19 (:pr:`5474`)"; a reference list gives the release after the link,
    ":pr:`5474` (2.19)". Find a release from the pull request's merge commit
    (`gh pr view N --json mergeCommit`, then `git tag --contains`), never by searching

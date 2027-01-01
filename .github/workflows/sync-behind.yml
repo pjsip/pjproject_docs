@@ -8,7 +8,7 @@
 # - The run fails when there are more than MAX_CHANGES changes, or the oldest is
 #   more than MAX_DAYS days old.
 
-name: sync-behind
+name: Docs behind pjproject
 
 on:
   schedule:
@@ -36,6 +36,7 @@ env:
 
 jobs:
   behind:
+    name: Report the changes to triage
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:

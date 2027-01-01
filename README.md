@@ -1,7 +1,7 @@
 # pjproject_docs
 
 [![Documentation Status](https://readthedocs.org/projects/pjsip/badge/?version=latest)](https://docs.pjsip.org/en/latest/)
-[![check](https://github.com/pjsip/pjproject_docs/actions/workflows/check.yml/badge.svg?branch=master)](https://github.com/pjsip/pjproject_docs/actions/workflows/check.yml)
+[![Docs checks](https://github.com/pjsip/pjproject_docs/actions/workflows/check.yml/badge.svg?branch=master)](https://github.com/pjsip/pjproject_docs/actions/workflows/check.yml)
 
 This repository is the source of **https://docs.pjsip.org**, the documentation of
 [PJSIP](https://github.com/pjsip/pjproject). It holds:
@@ -135,14 +135,17 @@ for you to read. The rules it writes by are in the
 
 Two GitHub Actions workflows run by themselves:
 
-- **`check`** (`.github/workflows/check.yml`) runs `python tools/docs.py check`, the
-  same checks Claude runs before staging (see
+- **Docs checks** (`.github/workflows/check.yml`): its job "Build and site checks"
+  runs `python tools/docs.py check`, the same checks Claude runs before staging (see
   [Checking your changes](#checking-your-changes)), on every pull request to `master`
   that is not a draft, and on every push to `master`. When it fails, the run's log
   shows the failing check, and the warnings of the build are in the run's
-  `warnings-log` artifact.
-- **`sync-behind`** (`.github/workflows/sync-behind.yml`) runs every Sunday at 06:00
-  UTC and reports how far the docs are behind pjproject `master`
+  `warnings-log` artifact. The release citations check runs as a job of its own in
+  the same workflow, "Release citations" (`python tools/docs.py citations`), so a
+  pull request lists it as a separate check, "Docs checks / Release citations", and
+  its log lists each citation to fix.
+- **Docs behind pjproject** (`.github/workflows/sync-behind.yml`) runs every Sunday
+  at 06:00 UTC and reports how far the docs are behind pjproject `master`
   (`python tools/docs.py sync-behind`). While there are changes to triage, it keeps
   one open issue, labeled `pjproject-sync`, that lists them, and closes it when the
   docs are up to date again. Its run fails when more than 60 changes are waiting, or
@@ -348,6 +351,12 @@ It does a full build that re-reads every page with all warnings on (in
   a page
 - every change merged into pjproject `master` that the pin contains is triaged (see
   [Which pjproject the docs describe](#which-pjproject-the-docs-describe))
+- every pull request cited with `:pr:` gives its release, and every change described
+  as "in pjproject ``master`` after X.Y" cites its pull request, or its commit or
+  advisory for a security fix (the
+  [writing guide](docs/source/contributing/writing-guide.rst), "Writing"). It lists
+  each problem with its page and line. `python tools/docs.py citations` runs this
+  check alone, in seconds, without `.venv`.
 
 The last lines show the result of each check; all must be `ok`. With `--no-api` it
 reuses the generated API pages instead of running Doxygen.
