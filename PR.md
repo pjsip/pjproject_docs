@@ -33,6 +33,14 @@ Objectives:
   them once the maintainer agrees. A weekly job reports the pjproject changes that the
   docs do not cover yet.
 
+**Please review with care:** the "Alternative license" section of the license page
+(`overview/license_pjsip`), which the home page links to, is expanded from the standard
+reply to license inquiries: what the PJSIP Enhanced License covers (per company,
+royalty-free, any number of products, all modules, perpetual), the twelve months of
+maintenance and the optional renewal, licensing before distribution, the free support
+during evaluation, third-party components, and how to ask for a quote. It gives no
+price.
+
 
 ## Reorganization
 
@@ -202,6 +210,9 @@ The main changes:
    pin moves; `check` fails when the pin contains a change that is not triaged. GitHub
    Actions runs `check` on pull requests, and reports weekly how far the docs are behind
    pjproject. Docker is no longer supported.
+9. **A new home page.** A descriptive title, a short introduction, "Why PJSIP" (PJSIP's
+   main selling points, each linking to the page that covers it), and one section per
+   menu, with an overview and its links. The site's name is now "PJSIP Documentation".
 
 
 ### 1. Get Started

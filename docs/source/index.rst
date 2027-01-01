@@ -16,7 +16,7 @@ Why PJSIP
 .. rst-class:: why-pjsip
 
 - :doc:`SIP, media and NAT traversal, integrated in one SDK </overview/intro>`
-- :ref:`Commercial support is available from PJSIP's developers <alt_license>`
+- :ref:`Closed-source license and commercial support from PJSIP's developers <alt_license>`
 - **One API on every platform, in your language, with your build system:**
   :doc:`Android </get-started/android/index>`, :doc:`iOS </get-started/ios/index>`,
   :doc:`Linux, macOS and Unix </get-started/posix/index>`,
