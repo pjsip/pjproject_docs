@@ -7,7 +7,7 @@
 This pull request is an overhaul of https://docs.pjsip.org (#82, which has the plan). It
 reworks the whole site: 337 files changed, about 28,800 lines added and 8,200 removed.
 pjproject's Doxygen comments, from which the API reference is generated, are fixed in a
-separate pjproject pull request.
+separate pjproject pull request, pjsip/pjproject#5683.
 
 Objectives:
 
@@ -626,8 +626,9 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 
 ## To do
 
-- [ ] The pjproject pull request with the Doxygen fixes, merged before this one; a sync
-      step then moves the pin to pjproject's `master`.
+- [ ] The pjproject pull request with the Doxygen fixes, pjsip/pjproject#5683 (opened
+      2027-01-01), merged before this one; a sync step then moves the pin to
+      pjproject's `master`.
 - [x] Review the Guides pages one by one against the source.
 - [x] On a Mac: the iOS to-do list in `OVERHAUL.md`, and the iOS app section of the Swift
       and Objective-C page.

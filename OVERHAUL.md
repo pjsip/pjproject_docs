@@ -85,10 +85,12 @@ after the maintainer confirms. For each library:
     the whole overhaul: the Summary (the reasons, the eight main changes, the size of
     the change), "Changes" with one section per main change, "Found in the code, not
     fixed", "To do" and "Testing". Update it with each piece of work.
-  - The submodule's `PR.md` describes the pjproject pull request: the Doxygen fixes by
-    library, and the comment fixes found while writing the guides. Add each comment
-    fix there, and a summary of it under item 5 of the root `PR.md` if it changes
-    what that says.
+  - The pjproject pull request is open, pjsip/pjproject#5683 (2027-01-01); its
+    description, the Doxygen fixes by library and the comment fixes found while writing
+    the guides, is on GitHub (the submodule's `PR.md` draft was removed). A later
+    comment fix goes on its branch, with a line added to the pull request's
+    description, and a summary under item 5 of the root `PR.md` if it changes what
+    that says.
 - The pin points to that branch (pjproject `c80f88bb7`, moved with each comment fix), so
   the reference shows the fixes. Move it only to commits pushed to pjsip/pjproject.
   Before this branch merges to `master`, the pjproject pull request must be merged
@@ -572,7 +574,7 @@ In this order:
    `pj_timer_heap_dump()` shown with `|| defined(DOXYGEN)` (in the submodule's `PR.md`).
    `PJ_QOS_IMPLEMENTATION` stays plain code: it is defined only on Windows Mobile and
    Darwin, so Doxygen never sees it, and `@def` does not help.
-5. The pjproject pull request (delete the submodule's `PR.md` first; bring the branch
+5. **Opened 2027-01-01: pjsip/pjproject#5683.** The pjproject pull request (delete the submodule's `PR.md` first; bring the branch
    up to date with `master` by merging, not rebasing, so earlier pins stay reachable;
    123 commits behind on 2026-12-22). It comes **last, after phase 4**, as
    the first test of the semi-automatic update mechanism: its merge into pjproject
