@@ -117,7 +117,8 @@ Update the docs for the 2.19 release
 
 Claude syncs the docs up to the release tag, as above, and changes what the pages
 call unreleased ("in pjproject `master` after 2.18") into "since 2.19". When you say
-so, it commits, tags the docs as `2.19` and pushes the tag. One step stays with you:
+so, it commits on a branch and opens a pull request to `master`; once you have merged
+it, it tags `master` as `2.19` and pushes the tag. One step stays with you:
 activating version `2.19` on https://readthedocs.org/projects/pjsip/versions/, which
 publishes it as https://docs.pjsip.org/en/2.19/.
 
@@ -143,7 +144,10 @@ Two GitHub Actions workflows run by themselves:
   `warnings-log` artifact. The release citations check runs as a job of its own in
   the same workflow, "Release citations" (`python tools/docs.py citations`), so a
   pull request lists it as a separate check, "Docs checks / Release citations", and
-  its log lists each citation to fix.
+  its log lists each citation to fix. A ruleset on `master` requires both checks:
+  changes reach `master` only through pull requests, merged once "Build and site
+  checks" and "Release citations" pass. Direct pushes, force pushes and deleting
+  `master` are refused, for everyone.
 - **Docs behind pjproject** (`.github/workflows/sync-behind.yml`) runs every Sunday
   at 06:00 UTC and reports how far the docs are behind pjproject `master`
   (`python tools/docs.py sync-behind`). While there are changes to triage, it keeps
@@ -154,8 +158,9 @@ Two GitHub Actions workflows run by themselves:
 
 ### How the docs are published
 
-Read the Docs builds and publishes https://docs.pjsip.org/en/latest/ on every push
-to `master`, so work on a branch and merge when ready.
+Read the Docs builds and publishes https://docs.pjsip.org/en/latest/ on every change
+to `master`. Work on a branch, and merge it with a pull request once its checks pass:
+`master` accepts no direct pushes (see [What CI checks](#what-ci-checks)).
 
 
 ## Reference: doing it by hand
@@ -586,7 +591,9 @@ such as https://docs.pjsip.org/en/2.18/. RTD project settings are at
 https://readthedocs.org/projects/pjsip/, and build logs at
 https://readthedocs.org/projects/pjsip/builds/.
 
-Each push starts an RTD build, so work on a branch and merge when ready.
+Each change to `master` starts an RTD build. `master` accepts changes only through
+pull requests whose two checks pass (see [What CI checks](#what-ci-checks)): work on a
+branch, and merge it with a pull request.
 
 #### Releasing the docs for a PJSIP version
 
@@ -617,11 +624,13 @@ for PJSIP 2.19:
 
 3. Run `python tools/docs.py check`; it must pass. The build prints "Using pjproject
    version 2.19".
-4. Commit, and merge the branch into `master`.
-5. Tag the `master` commit and push the tag:
+4. Commit on a branch, open a pull request to `master`, and merge it once both checks
+   pass.
+5. Tag the merged commit on `master` and push the tag:
 
    ```sh
-   git tag 2.19
+   git fetch origin
+   git tag 2.19 origin/master
    git push origin 2.19
    ```
 
@@ -630,8 +639,10 @@ for PJSIP 2.19:
 `latest` then shows 2.19 as well, until the next sync moves the pin to a newer
 pjproject.
 
-If the build of a tag fails, fix the problem on `master`, then move the tag:
-`git tag -f 2.19` and `git push -f origin 2.19`.
+If the build of a tag fails, fix the problem with a pull request to `master`, then move
+the tag to the new commit: `git tag -f 2.19 origin/master` (after `git fetch origin`) and
+`git push -f origin 2.19`. Tags are not covered by the ruleset.
 
 With Claude Code, ask *"Update the docs for the 2.19 release"*: it does steps 1 to 3,
-commits, tags and pushes when you tell it to, and leaves step 6 to you.
+commits and opens the pull request when you tell it to, tags and pushes the tag once
+you have merged it, and leaves step 6 to you.

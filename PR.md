@@ -155,9 +155,13 @@ The README's second part is the reference for doing each step by hand.
 - **CI** (GitHub Actions, new):
   - "Docs checks / Build and site checks" runs `docs.py check` on every pull request
     to `master` that is not a draft, and on pushes to `master`.
-  - "Docs checks / Release citations", a job of its own in the same workflow, checks that every cited pull
-    request gives its release and every unreleased change cites its pull request
-    (`docs.py citations`), so a pull request shows it as a separate check.
+  - "Docs checks / Release citations", a job of its own in the same workflow, checks
+    that every cited pull request gives its release and every unreleased change cites
+    its pull request (`docs.py citations`), so a pull request shows it as a separate
+    check.
+  - A ruleset on `master` requires both checks: changes reach `master` only through
+    pull requests whose checks pass, and direct pushes are refused. The README's
+    release steps now merge through a pull request, then tag `master`.
   - "Docs behind pjproject" runs every Sunday; it keeps one issue that lists the pjproject
     changes to triage, and fails past 60 changes or 30 days.
 - **For LLM agents:** `CLAUDE.md`, the `sync-pjproject` skill, the writing guide, and
@@ -641,6 +645,8 @@ are reported here rather than fixed; the pages describe the actual behaviour.
       run.
 - [x] CI: `check` on pull requests, and the weekly report of pjproject changes to
       triage.
+- [x] CI: both checks required on `master`, by a ruleset (2027-01-01); `master` takes
+      pull requests only.
 - [ ] CI: see `check` fail on a broken link, and the weekly job open, update and close
       its issue (it runs on schedule only once this is on `master`).
 - [x] Say that PJSIP is a security-conscious project: it publishes security advisories

@@ -160,4 +160,7 @@ the pin contains a change on `master` that is not triaged.
 - Do not commit or push unless asked. Stage the changes for review.
 - Commit messages: a subject line, a blank line, then one bullet per change.
 - Keep pull request descriptions brief: one short bullet per change or result.
-- Every push to `master` starts a Read the Docs build. Work on a branch.
+- Every change to `master` starts a Read the Docs build. Work on a branch. `master`
+  accepts changes only through pull requests whose two checks pass ("Build and site
+  checks" and "Release citations"); direct pushes are refused. Tags can still be
+  pushed.

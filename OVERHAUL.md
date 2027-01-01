@@ -911,8 +911,11 @@ Also for the content phase:
   no secrets; pip downloads and Doxygen cached; the warnings log uploaded when it
   fails. Its steps were run in a fresh clone on Linux (`setup` 29 s, `check` 79 s on 16
   cores). Still to do: read its first run on GitHub (time on a 4-core runner, the
-  cache), and see it fail on a deliberately broken link on a throwaway branch. Making
-  the check required is a repository setting, for the maintainer.
+  cache), and see it fail on a deliberately broken link on a throwaway branch. Done
+  2027-01-01: the citations check runs as its own job, "Release citations", beside
+  "Build and site checks" (workflow "Docs checks"), and a ruleset on `master` requires
+  both (maintainer, 2027-01-01): `master` takes pull requests only, and the README's
+  release steps merge through one.
 - **Freshness check** (maintainer, 2026-12-27): `check` only verifies that what the pin
   contains is triaged, not that the pin is at the tip of pjproject `master`. A second
   workflow, `.github/workflows/sync-behind.yml`, runs `python tools/docs.py sync-behind`
