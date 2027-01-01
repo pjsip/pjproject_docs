@@ -16,7 +16,8 @@ Why PJSIP
 .. rst-class:: why-pjsip
 
 - :doc:`SIP, media and NAT traversal, integrated in one SDK </overview/intro>`
-- :ref:`Closed-source license and commercial support from PJSIP's developers <alt_license>`
+- :ref:`Closed-source licensing is available, with commercial support directly from PJSIP's
+  developers <alt_license>`
 - **One API on every platform, in your language, with your build system:**
   :doc:`Android </get-started/android/index>`, :doc:`iOS </get-started/ios/index>`,
   :doc:`Linux, macOS and Unix </get-started/posix/index>`,
@@ -40,8 +41,9 @@ Why PJSIP
      changes (see the sync-pjproject skill).
 
 - :doc:`High performance </get-started/zephyr/cpu-usage>`
-- **Audio and video, with a wide choice of codecs.** See :doc:`/overview/features_media`,
-  :doc:`/overview/features_codec` and :doc:`/overview/features_video`.
+- **Audio, video and real-time text streams, with a wide choice of codecs.** See
+  :doc:`/overview/features_media`, :doc:`/overview/features_codec`,
+  :doc:`/overview/features_video` and :doc:`/guides/media/real-time-text`.
 - **Calls that connect through NAT and network changes.** See
   :doc:`/overview/features_nat` and :doc:`/guides/network/index`.
 - :doc:`Secure, with security advisories for every fixed vulnerability </overview/security>`

@@ -80,7 +80,7 @@ is available under the **PJSIP Enhanced License**, which allows non-open source 
 - **Start now, license before you ship.** You can develop and test your product under the
   GPL. The license must be in place before you distribute the product, and it then covers
   the PJSIP code in it, including what you built beforehand.
-- **Free support during your evaluation:** 30 days of priority email support.
+- **Free support during your evaluation:** 30 days of technical support.
 
 The license covers PJSIP's own modules. Third-party components keep their own licenses, so
 check their terms for the components in your build: see
