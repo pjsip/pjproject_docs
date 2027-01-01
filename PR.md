@@ -209,10 +209,10 @@ The main changes:
    reviewed give the release that introduced each feature they describe, checked in
    pjproject's history (the first tag that contains the change), and say "as of 2.18"
    for what is still missing. The example programs
-   were built and run, and the Linux and Android builds were tested as the pages
-   describe them. Where pages covered the same thing differently, they were made
-   consistent, or the shared part moved to one page that the others link to. The iOS and
-   Windows build pages are still to be run on those systems.
+   were built and run, and the builds were tested as the pages describe them on Linux,
+   Android, macOS, iOS and Windows (see "Content Verification"). Where pages covered the
+   same thing differently, they were made consistent, or the shared part moved to one
+   page that the others link to.
 8. **Tooling.** `tools/docs.py` sets up, builds and checks the site the same way on
    Linux, macOS and Windows, with the Doxygen version Read the Docs uses. It moves pages
    with their redirects, and keeps pages converted from pjproject files in sync. A sync
@@ -424,8 +424,6 @@ submodule pins):
   and what the Android and iOS builds share.
 - **Retired links:** links to the retired trac wiki point to their Internet Archive
   copies, marked obsolete.
-- **Still to do:** running the iOS pages on a Mac and the Windows pages on Windows, the
-  Guides review, and the iOS app section of the Swift and Objective-C page.
 
 ### 8. Tooling
 
@@ -627,34 +625,12 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - `os_zephyr.h` does not set `PJ_HAS_POLL_H`, added with pjproject #5647, so on Zephyr
   the STUN mapped address query (`stun_simple_client.c`) keeps using `select()`.
 
-## To do
+## How this was done
 
-- [ ] The pjproject pull request with the Doxygen fixes, pjsip/pjproject#5683 (opened
-      2027-01-01), merged before this one; a sync step then moves the pin to
-      pjproject's `master`.
-- [x] Review the Guides pages one by one against the source.
-- [x] On a Mac: the iOS to-do list in `OVERHAUL.md`, and the iOS app section of the Swift
-      and Objective-C page.
-- [x] On Windows: the Visual Studio build page.
-- [x] On a Mac: the macOS and iOS rows of the test table in "Content Verification".
-- [x] On Linux (and Android): fill in their rows of the test table in "Content
-      Verification".
-- [x] The sync process: triage of pjproject's merged pull requests and releases, its
-      state in `sync/`, and an agent skill that runs it.
-- [x] The first sync steps, from 2026-12-01, as the test of the sync process (three
-      steps, up to 2026-12-23).
-- [ ] Build the branch on Read the Docs; test the setup on Windows and macOS again,
-      including the README's first part (maintainer). The sync tools on Windows:
-      `sync-list`, `sync-behind` and `sync-status` work (2026-12-31); `sync-apply` not
-      run.
-- [x] CI: `check` on pull requests, and the weekly report of pjproject changes to
-      triage.
-- [x] CI: both checks required on `master`, by a ruleset (2027-01-01); `master` takes
-      pull requests only.
-- [ ] CI: see `check` fail on a broken link, and the weekly job open, update and close
-      its issue (it runs on schedule only once this is on `master`).
-- [x] Say that PJSIP is a security-conscious project: it publishes security advisories
-      and supports security features.
+The plan, the maintainer's decisions, the state of each part and what is left to do are
+recorded in [`OVERHAUL.md`](https://github.com/pjsip/pjproject_docs/blob/docs-overhaul/OVERHAUL.md).
+The work was done with Claude Code, following this repository's instructions for agents
+([`CLAUDE.md`](https://github.com/pjsip/pjproject_docs/blob/docs-overhaul/CLAUDE.md)).
 
 ## Testing
 
