@@ -5,6 +5,9 @@
 **Preview:** https://docs.pjsip.org/en/docs-overhaul/, the `docs-overhaul` version on Read
 the Docs, built from this branch.
 
+**README:** https://github.com/pjsip/pjproject_docs/blob/docs-overhaul/README.md, how the docs
+are set up, built, maintained with LLMs and published, as of this branch.
+
 ## Summary
 
 This pull request is an overhaul of https://docs.pjsip.org (#82, which has the plan). It
