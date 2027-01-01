@@ -17,3 +17,9 @@ table.fixed-widths {
 .wy-nav-content {
   max-width: 1000px;
 }
+
+/* Home page, "Why PJSIP": a claim that is itself a link is bold, like the
+   claims followed by their links. */
+ul.why-pjsip > li > p > a:first-child {
+  font-weight: bold;
+}

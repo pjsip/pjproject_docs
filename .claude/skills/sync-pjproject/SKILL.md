@@ -135,7 +135,10 @@ whether to start. Wait for a yes.
 3. **Converted files**: run `python tools/docs.py sync-status`; port each changed
    section to its page by meaning, map new sections in `sync/upstream-docs.toml`,
    and set `synced` to the end commit (see `CLAUDE.md`, "Pages converted from
-   pjproject files").
+   pjproject files"). When the "Footprint" section changes, also update the flash and
+   RAM figures in "Why PJSIP" on the home page, `docs/source/index.rst`: the "SIP over
+   TLS, single thread" row of `get-started/zephyr/memory-footprint`, its flash and its
+   RAM for one call.
 4. **Record the triage**:
    - in the step's section of `sync/pjproject-done.md`, replace each `to triage`
      with the verdict, and fill in the pages;

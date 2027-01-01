@@ -34,7 +34,7 @@ Titles and URLs
 Most readers arrive from a search engine, so titles and URLs matter:
 
 - The page title (the first heading) becomes the HTML title, with "— PJSIP
-  documentation" appended, so it need not contain "PJSIP". It is descriptive and unique:
+  Documentation" appended, so it need not contain "PJSIP". It is descriptive and unique:
   it names the platform or feature people search for, "Android features" or "Building
   PJSIP for iOS with CMake", not "Features" or "Build with CMake", which other pages
   share. To shorten a menu entry, give it a title in the toctree; never shorten the page

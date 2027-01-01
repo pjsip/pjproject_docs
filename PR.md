@@ -92,7 +92,7 @@ published URLs now redirect):
   in "Found in the code, not fixed"
 - The instructions run as the pages give them, on each platform and build system:
 
-| Platform | Build system | TLS | Video and audio | Languages | Other | Not tested |
+| Platform | Build system | TLS | Video and audio | Languages | Other | Not tested (by this PR) |
 |---|---|---|---|---|---|---|
 | Linux (Ubuntu 24.04, x64) | GNU | OpenSSL 3.0, GnuTLS 3.8, Mbed TLS 3.6 and 4.2 (built from source); calls over TLS with each, also mutual TLS | SDL 2, OpenH264, libvpx, FFmpeg 6.1, V4L2 (built); video calls with H.264, VP8 and H.263+ from the colorbar device; ALSA, Opus, OpenCORE AMR-NB and AMR-WB (0.1.6, built from source) | C, C++, Python (also in a venv), Java, Kotlin | pjsua, `pjsystest`, the samples, `make install`, a program built with pkg-config | a camera, `pjsystest`'s audio tests, registration (no local registrar), Qt `vidgui`, GCC 14; C# (built with CMake only) |
 | Linux (Ubuntu 24.04, x64) | CMake | OpenSSL 3.0, GnuTLS 3.8, Mbed TLS 3.6 (built from source); calls over TLS with each | SDL 2, OpenH264, libvpx, FFmpeg 6.1, V4L2; video calls with H.264, VP8 and H.263+ from the colorbar device; ALSA, Opus, AMR-NB | C, C++, Python, Java, Kotlin, C# | pjsua, the samples, `pjsystest`'s device test, `cmake --install`, `find_package`, `add_subdirectory`, pkg-config, shared libraries with epoll | a camera, `pjsystest`'s audio tests, registration (no local registrar), `ctest`, AMR-WB |

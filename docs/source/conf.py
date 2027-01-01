@@ -262,7 +262,7 @@ is_in_rtd = os.environ.get('READTHEDOCS', None) == 'True'
 
 # -- Project information -----------------------------------------------------
 
-project = 'PJSIP Project'
+project = 'PJSIP Documentation'
 copyright = f'{datetime.date.today().year}, Teluu'
 author = 'Teluu Team'
 
@@ -285,7 +285,7 @@ print(f'Using pjproject version {pj_version} ({pj_describe()})')
 release = pj_version
 
 # Suffix of every page's HTML title: kept short, as search results cut long titles
-html_title = 'PJSIP documentation'
+html_title = 'PJSIP Documentation'
 
 
 # -- General configuration ---------------------------------------------------
