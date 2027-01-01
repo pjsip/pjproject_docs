@@ -153,3 +153,71 @@ Rows only grow: do not rewrite the verdicts of earlier steps.
 | #5588 | pjsip: socket factory callback for the TCP transport | datasheet | overview/features_sip |
 | #5585 | pjlib-util: copy the SSL parameters in pj_websock_create() | no doc change |  |
 | #5566 | pjsip-simple: resend SUBSCRIBE after 423 Interval Too Brief | updated | pjsua-lib/presence-messaging, pjsua2/using/presence |
+
+## 2027-01-01: master up to 2026-12-28 (f8f0a26c7), 63 changes
+
+| Change | Title | Verdict | Pages |
+|---|---|---|---|
+| 4b9a90870 | Deadlock in PJSUA call replacement (INVITE with Replaces) (security fix) (GHSA-qp4h-883f-fg63) | no doc change |  |
+| #5589 | Fix Coverity Scan defects reported 2026-12-19 | no doc change |  |
+| #5592 | Fix asserts when a WebSocket is destroyed while connecting | no doc change |  |
+| #5590 | Fix several small latent bugs in pjsip, pjmedia and pjlib-util | no doc change |  |
+| #5593 | pjmedia: Keep receiving when a packet arrives before the UDP media start | updated | get-started/zephyr/test-suites |
+| #5594 | pjsip: keep receiving when a packet arrives during a UDP transport restart | no doc change |  |
+| #5602 | ioqueue (IOCP): do not queue a read when the key is closing | no doc change |  |
+| #5601 | ioqueue (IOCP): reset the event before reusing it for connect | no doc change |  |
+| #5607 | sip: Support SHA-256 Digest with Schannel | updated | guides/security/digest-authentication, guides/security/ssl-tls, overview/features_sip |
+| #5603 | pjsip: count the first transport of each table entry | no doc change |  |
+| #5608 | SSL socket: read TLS records of any valid size with Schannel | no doc change |  |
+| #5611 | ioqueue (IOCP): close all events on destroy, and use the configured concurrency | no doc change |  |
+| #5560 | pjsua: don't use uninitialized port info in pjsua_conf_connect2() | no doc change |  |
+| #5558 | pjsua2: catch exceptions thrown by AudioMediaPort frame callbacks | no doc change |  |
+| #5561 | pjsua: unregister on destroy once a pending REGISTER ends | updated | pjsua-lib/accounts, pjsua2/using/account |
+| #5595 | pjsip: keep accepting when a connection arrives during the TCP listener start | no doc change |  |
+| 8245c2ab8 | Assertion failure and memory leak when the response to an INFO request in a call cannot be sent (security fix) (GHSA-pcw6-36wx-m72g) | no doc change |  |
+| #5605 | pjlib: random strings, GUIDs and STUN transaction IDs from pj_csrand_bytes() | updated | guides/porting/porting-pjlib, guides/performance/performance-optimization, get-started/zephyr/nucleo-h563zi |
+| #5609 | pjmedia: Fix AMR-WB mode 3 frame length (37 -> 36 bytes) | no doc change |  |
+| 274b8994d | Remote assertion failure when renegotiating a call that uses ICE and multiplexed RTP/RTCP (security fix) (GHSA-7m47-2rhg-mfxf) | no doc change |  |
+| f37bcc46a | Use-after-free of the ICE session's end-of-candidates timer after an ICE restart with trickle ICE (security fix) (GHSA-47x2-vc9h-ww3f) | no doc change |  |
+| #5619 | pjsip: don't offset a NULL pointer when comparing tel URIs | no doc change |  |
+| #5618 | pjlib-util: fix out-of-bounds accesses in the CLI console input | no doc change |  |
+| #5612 | pjmedia: don't rely on the terminator byte of SDP attribute value slices (GHSA-3rqc-vc53-rpv6) | no doc change |  |
+| #5615 | pjsip: verify the TLS server identity with pj_ssl_cert_verify_name | no doc change |  |
+| cfef917e8 | pjlib-util: fix WebSocket partial-frame buffer leak and frame size checks (GHSA-668x-73gm-fv47) | no doc change |  |
+| 72122479f | pjlib-util: share the WebSocket connection failure code (GHSA-668x-73gm-fv47) | no doc change |  |
+| efa0e19ea | websock_test: cover oversized frames and unsupported frame lengths (GHSA-668x-73gm-fv47) | no doc change |  |
+| 46096def2 | websock_test: give the oversized frame tests their own error codes (GHSA-668x-73gm-fv47) | no doc change |  |
+| ead563c65 | pjlib-util: drop the fragmented message when discarding an oversized frame (GHSA-668x-73gm-fv47) | no doc change |  |
+| #5620 | pjsip-test: limit the Replaces check test's lock poll by time | no doc change |  |
+| #5617 | DirectShow: run the capture graph without a reference clock | no doc change |  |
+| f147792c7 | Heap buffer overflow in the FFmpeg video decoder on a VP8 or VP9 frame with an odd width or height (security fix) (GHSA-qmqf-6fxq-2rw3) | no doc change |  |
+| 139377668 | Remote assertion failure on an invalid iLBC mode in SDP (security fix) (GHSA-3jxg-6355-fvgp) | no doc change |  |
+| 75a9961b3 | Remote assertion failure on a long IPv4 address in SDP (security fix) (GHSA-gqvh-4r5f-pr4q) | no doc change |  |
+| 4d9109e18 | Remote assertion failure in the DNS resolver on a long host name in a SIP request (security fix) (GHSA-887w-6cpp-ggvw) | no doc change |  |
+| b70f1f5c9 | Remote assertion failure on an AMR mode-set without a valid mode (security fix) (GHSA-x7gw-cjvm-7h53) | no doc change |  |
+| dfdaf4122 | SRTP keystream reuse after a replayed packet restarts the SRTP session (security fix) (GHSA-v3cw-mw2g-6pv3) | no doc change |  |
+| b10501c3a | Third party can redirect a call's RTP media through remote address switching (security fix) (GHSA-5p4f-f3qx-364h) | updated | troubleshooting/audio/checks/rtp-transmit-address, guides/security/srtp |
+| a56d4359e | Remote assertion failure in ICE when the peer nominates a candidate pair while PJSIP is the controlling agent (security fix) (GHSA-f796-gw97-3prr) | no doc change |  |
+| 7370945e5 | Assertion failure and ineffective source check in DTLS-SRTP with PJMEDIA_SRTP_DTLS_CHECK_HELLO_ADDR (security fix) (GHSA-gmx9-pj5f-hmj7) | updated | guides/security/srtp |
+| e23c2cd31 | Remote assertion failure on a G.722.1 RTP payload that is not a whole number of frames (security fix) (GHSA-3cqf-26jq-42w8) | no doc change |  |
+| 5d6471c93 | Mandatory SRTP silently disabled by an SDP answer with an empty SDES key (security fix) (GHSA-5745-q8f3-88q3) | no doc change |  |
+| a54ea186a | Use-after-free of the session timer when a session refresh races with its expiry (security fix) (GHSA-mp4j-j4r8-g4gw) | no doc change |  |
+| 0c86a45dc | Heap buffer overflow when encoding video at a size requested by the remote party (security fix) (GHSA-ccvj-3v98-mp93) | no doc change |  |
+| bd9850510 | NULL pointer dereference on an in-dialog request while a call redirection is pending (security fix) (GHSA-r44f-c6mp-wjjm) | updated | guides/sip/redirection |
+| 96e4dabf4 | Unbounded PUBLISH retry loop on repeated 412 responses in pjsua-lib (security fix) (GHSA-vpj2-gwxw-8x2q) | no doc change |  |
+| 269fe4587 | Remote assertion failure on an unauthenticated TURN ConnectionAttempt indication over UDP (security fix) (GHSA-hp97-j2f4-3cgr) | no doc change |  |
+| 7e4e4a254 | Remote assertion failure in the iLBC encoder with a long remote packet time (incomplete fix of GHSA-9w8r-6vjq-cjwv) (security fix) (GHSA-hh4v-wgr7-j8mf) | no doc change |  |
+| c2a66f4f2 | Memory growth on each presence or dialog event NOTIFY with an invalid body (security fix) (GHSA-jxc4-6pvv-r8p5) | no doc change |  |
+| 916ffa4a2 | Assertion failure and header injection in attended call transfer (security fix) (GHSA-c984-gxpw-w2m7) | no doc change |  |
+| ca269e30e | SIP header injection via line breaks in the Replaces header field of a transfer target (incomplete fix of GHSA-7c5m-w2r6-wgww) (security fix) (GHSA-j7xq-mqcr-98qr) | no doc change |  |
+| bd28a9f54 | Remote assertion failure on a large H.264 video frame (security fix) (GHSA-q9wm-57rj-qpmv) | no doc change |  |
+| 755ed23a9 | SIP header injection via line breaks in SIP URI parameters (incomplete fix of GHSA-7c5m-w2r6-wgww) (security fix) (GHSA-577r-8x69-g68v) | no doc change |  |
+| ff5e4209a | API token of the PJSUA2 AI media port sent over unverified TLS (security fix) (GHSA-p86h-88j9-ph69) | updated | guides/media/ai-connectivity, pjsua2/using/media_audio, api/pjlib-util/features |
+| #5625 | pjlib: fix use-after-free when an accepted SSL socket is closed in the accept callback | no doc change |  |
+| 38a623376 | Remote crash on a TLS renegotiation in a server socket with the Schannel backend (security fix) (GHSA-mp4g-9pjc-q44p) | no doc change |  |
+| 85bd1f5c2 | Remote assertion failure when a trickle ICE INFO arrives for a call whose ICE was stopped (security fix) (GHSA-7gh2-x8j8-r53j) | no doc change |  |
+| #5621 | pjsip: run transport shutdown callbacks without transport locks | no doc change |  |
+| df99b058e | Use-after-free in the pjturn-srv sample TURN server when a TCP client disconnects (security fix) (GHSA-p8c5-3v37-phvm) | updated | api/pjnath/samples |
+| a49a58be2 | Remote assertion failure in the pjturn-srv sample TURN server on a STUN Binding response (security fix) (GHSA-j9mc-64cf-x965) | updated | api/pjnath/samples |
+| #5614 | activesock: close a connection accepted while the socket is being closed | no doc change |  |
+| #5597 | pjsip: fix an endless wait when restarting a UDP transport while it receives | no doc change |  |

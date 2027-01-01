@@ -13,7 +13,9 @@ Base specs
 - Core methods: :rfc:`3261`:
   INVITE, CANCEL, BYE, REGISTER, OPTIONS, INFO
 - Digest authentication (:rfc:`2617`), with SHA-256 and SHA-512/256 (:rfc:`7616`,
-  :rfc:`8760`; SHA-256 since 2.12, :pr:`2753`, full support since 2.15, :pr:`4118`); see
+  :rfc:`8760`; SHA-256 since 2.12, :pr:`2753`, full support since 2.15, :pr:`4118`;
+  SHA-256 also with the Windows SChannel backend in pjproject ``master`` after 2.18,
+  :pr:`5607`); see
   :doc:`/guides/security/digest-authentication`
 - Answering authentication challenges asynchronously, since 2.17 (:pr:`4816`); see
   :doc:`/guides/security/asynchronous-authentication`

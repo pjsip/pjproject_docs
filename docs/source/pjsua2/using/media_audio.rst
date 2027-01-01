@@ -228,7 +228,10 @@ the AI service talk with the caller; ``api_key`` holds the key of the service:
    call_audio.startTransmit(ai);
    ai.startTransmit(call_audio);
 
-See :doc:`/guides/media/ai-connectivity`.
+In pjproject ``master`` after 2.18 (:commit:`ff5e4209a`) the port verifies the service's
+TLS certificate; with
+OpenSSL or Mbed TLS, give the trusted CA list in
+:cpp:any:`pj::AiMediaPortParam::CaListFile`. See :doc:`/guides/media/ai-connectivity`.
 
 
 A program

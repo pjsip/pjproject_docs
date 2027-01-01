@@ -153,7 +153,10 @@ The library then keeps the registration, as set in these fields of
 - **Unregistration:** deleting the account unregisters it, on a best-effort basis: the
   result is not reported. :cpp:any:`pjsua_destroy()` unregisters every account and waits
   for the responses, up to :cpp:any:`pjsua_acc_config::unreg_timeout` milliseconds (4000
-  by default).
+  by default). In pjproject ``master`` after 2.18 (:pr:`5561`), an account whose REGISTER
+  is still waiting for its answer when the destroy starts is unregistered once that
+  REGISTER ends, within the same wait; in 2.18 it is not, and if that REGISTER succeeds,
+  the registrar keeps the binding until it expires.
 
 :cpp:any:`pjsua_acc_config::reg_hdr_list` adds headers to the REGISTER requests, and
 :cpp:any:`pjsua_acc_config::reg_contact_params` and

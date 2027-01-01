@@ -175,7 +175,10 @@ The library then keeps the registration, as set in ``regConfig``, an
 - **Unregistration:** deleting the account unregisters it, on a best-effort basis: the
   result is not reported. :cpp:any:`pj::Endpoint::libDestroy()` unregisters every
   account and waits for the responses, up to ``unregWaitMsec`` milliseconds (4000 by
-  default).
+  default). In pjproject ``master`` after 2.18 (:pr:`5561`), an account whose REGISTER is
+  still waiting for its answer when the destroy starts is unregistered once that REGISTER
+  ends, within the same wait; in 2.18 it is not, and if that REGISTER succeeds, the
+  registrar keeps the binding until it expires.
 
 ``regConfig.headers`` adds headers to the REGISTER requests, and ``contactParams`` and
 ``contactUriParams`` add parameters to their Contact header.

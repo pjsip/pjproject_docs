@@ -139,14 +139,17 @@ What PJLIB needs from the platform
      - Yes
    * - Random numbers, seeded
      - :cpp:any:`pj_rand()`: initial CSeq numbers, RTP SSRCs, sequence numbers and
-       timestamps, the ICE tie-breaker, and, with the simple GUID generator, Call-IDs,
-       tags and branch parameters
+       timestamps. In 2.18 also the ICE tie-breaker and credentials, STUN transaction
+       IDs and, with the simple GUID generator, Call-IDs, tags and branch parameters,
+       which come from :cpp:any:`pj_rand_bytes()` in pjproject ``master`` after 2.18
+       (:pr:`5605`)
      - Yes
    * - A cryptographically secure random generator, from the platform or from the TLS
        library
      - SRTP keys: :cpp:any:`pj_csrand_bytes()`, then :cpp:any:`pj_ssl_rand_bytes()`;
-       the nonce and opaque of a SIP server's digest challenges:
-       :cpp:any:`pj_csrand_bytes()`
+       the nonce and opaque of a SIP server's digest challenges, and in pjproject
+       ``master`` after 2.18 (:pr:`5605`) the values above from :cpp:any:`pj_rand_bytes()`:
+       :cpp:any:`pj_csrand_bytes()`, or :cpp:any:`pj_rand()` where there is none
      - For SRTP and digest challenges [6]_
    * - A file system
      - :cpp:any:`pj_file_open()` and the WAV player and recorder above it
@@ -564,7 +567,8 @@ reference for which files a platform compiles.
      - Reuse, replace at run time, or compile a :cpp:any:`pj_log_write()` of your own
        instead
    * - Unique identifiers
-     - ``guid_simple.c`` (from :cpp:any:`pj_rand()`, no OS support), ``guid_uuid.c``
+     - ``guid_simple.c`` (no OS support; from :cpp:any:`pj_rand_bytes()` in pjproject
+       ``master`` after 2.18, :pr:`5605`, from :cpp:any:`pj_rand()` in 2.18), ``guid_uuid.c``
        (libuuid), ``guid_bsd.c``, ``guid_darwin.c``, ``guid_android.c``, ``guid_win32.c``
      - ``guid_simple.c``
    * - Socket QoS
@@ -816,8 +820,9 @@ Random numbers
 - :cpp:any:`pj_rand()` calls ``platform_rand()`` from
   :source:`pjlib/include/pj/compat/rand.h`, by default the C library's ``rand()``, seeded
   by :cpp:any:`pj_srand()`. On an RTOS nothing may seed it, and the device then produces
-  the same Call-IDs, tags and RTP sequence numbers at every boot, which a registrar can
-  reject as replays. Map ``platform_rand()`` to the RTOS's seeded generator, as the Zephyr
+  the same RTP sequence numbers at every boot, and the same Call-IDs and tags, which a
+  registrar can reject as replays (in pjproject ``master`` after 2.18, :pr:`5605`, only
+  without a secure generator, below). Map ``platform_rand()`` to the RTOS's seeded generator, as the Zephyr
   branch of that header does.
 - :cpp:any:`pj_csrand_bytes()` in ``rand.c`` returns cryptographically secure bytes from
   the system's generator: ``getrandom()``, ``arc4random_buf()``, ``/dev/urandom``, the
@@ -838,10 +843,17 @@ Random numbers
 - A SIP server's digest challenges also need those bytes, in pjproject ``master`` after
   2.18 (:pr:`5491`): when the application leaves the nonce and opaque to the library,
   :cpp:any:`pjsip_auth_srv_challenge2()` takes them from :cpp:any:`pj_csrand_bytes()`
-  only, not from the TLS library. Where it returns :c:macro:`PJ_ENOTSUP`, PJSIP logs
-  "Warning: simple random generator is used for generating the digest challenge" and
-  falls back to :cpp:any:`pj_rand()`, which is not secure; any other error fails the
+  only, not from the TLS library. Where it returns :c:macro:`PJ_ENOTSUP`, PJLIB logs
+  "Warning: no secure random generator, pj_rand_bytes() uses pj_rand()" the first time
+  and falls back to :cpp:any:`pj_rand()`, which is not secure; any other error fails the
   challenge. In 2.18 they always come from :cpp:any:`pj_rand()`.
+- Other values that should be unpredictable come from :cpp:any:`pj_rand_bytes()` in
+  pjproject ``master`` after 2.18 (:pr:`5605`): random strings
+  (:cpp:any:`pj_create_random_string()`), ICE credentials and tie-breaker, STUN
+  transaction IDs, and the identifiers of ``guid_simple.c``. It takes them from
+  :cpp:any:`pj_csrand_bytes()`, and from :cpp:any:`pj_rand()` with the warning above where
+  that returns :c:macro:`PJ_ENOTSUP`. Any other error is returned, and the callers that
+  can report it, such as :cpp:any:`pj_create_random_string2()` and ICE, fail.
 
 
 Memory

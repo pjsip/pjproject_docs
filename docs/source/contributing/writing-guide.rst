@@ -67,6 +67,14 @@ Writing
   keep "``master`` after X.Y" on one line: when the next release is out, a search for
   it finds every sentence to change to "since" that release (see the
   ``sync-pjproject`` skill in ``.claude/skills/``).
+- Cite the exact pull request every time a release is given, not the release alone, even
+  when the page cited the same change earlier: each sentence must stand alone. A
+  security fix merged from a private fork has no pull request, and the release alone is
+  then enough; its commit on ``master`` may be cited with the ``:commit:`` role: "in
+  pjproject ``master`` after 2.18 (:commit:`ff5e4209a`)".
+- The reverse too: every ``:pr:`` citation says the release that has the change, "since
+  2.12 (:pr:`2722`)", or "in pjproject ``master`` after 2.18 (:pr:`5605`)". Find the
+  release with ``git tag --contains`` on the pull request's commit in pjproject.
 - Do not copy lists that pjproject can print, such as every ``configure`` or CMake
   option: say how to list them (``./configure --help``, ``cmake -LH -N <build-dir>``)
   and give one example. A copied list goes out of date.

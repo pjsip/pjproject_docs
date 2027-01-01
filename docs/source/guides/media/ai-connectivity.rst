@@ -94,6 +94,9 @@ key:
    // ... when done ...
    ai.disconnect();
 
+With OpenSSL or Mbed TLS, set ``CaListFile`` in the parameter of ``createPort()``; see
+`TLS verification`_.
+
 
 Python (via SWIG) mirrors the same shape:
 
@@ -150,7 +153,7 @@ the callback, and ``api_key`` (a ``char *``) the service's API key:
    prm.backend       = backend;          /* port takes ownership */
    prm.cb.on_event   = &on_ai_event;
    prm.user_data     = my_ctx;
-   /* Optional: prm.vad_enabled, prm.ptime_msec, prm.ssl_param */
+   /* Optional: prm.vad_enabled, prm.ptime_msec, prm.ssl_param, prm.ssl_cert */
 
    pjmedia_ai_port *ai_port;
    pjmedia_ai_port_create(pool, &prm, &ai_port);
@@ -165,6 +168,30 @@ the callback, and ``api_key`` (a ``char *``) the service's API key:
 
 Destroy the port with :cpp:any:`pjmedia_port_destroy` when done; it
 disconnects the WebSocket and destroys the backend it owns.
+
+
+TLS verification
+------------------
+
+In pjproject ``master`` after 2.18 (:commit:`ff5e4209a`), the AI port verifies the AI service's TLS
+certificate on ``wss://`` URLs by default, including that it names the host in the
+URL, since the API key is sent over this connection. If verification fails, the
+connection fails and the key is not sent. In 2.17 and 2.18 the service is not
+verified, and PJSUA2 cannot enable it (security advisory `GHSA-p86h-88j9-ph69
+<https://github.com/pjsip/pjproject/security/advisories/GHSA-p86h-88j9-ph69>`__).
+
+The OpenSSL and Mbed TLS backends do not use the system CA store, so give them the
+trusted CA list:
+
+- PJSUA2: :cpp:any:`pj::AiMediaPortParam::CaListFile`, a CA list file, in the
+  parameter of :cpp:any:`pj::AudioMediaAiPort::createPort()`.
+  :cpp:any:`pj::AiMediaPortParam::verifyServer` (default ``true``) turns
+  verification off.
+- PJMEDIA: :cpp:any:`pjmedia_ai_port_param::ssl_cert`, a credential created with,
+  for example, :cpp:any:`pj_ssl_cert_load_from_files2()`; it must stay valid until
+  the port is destroyed. Verification is on by default only when
+  :cpp:any:`pjmedia_ai_port_param::ssl_param` is NULL: an application that gives
+  its own ``ssl_param`` sets ``verify_peer`` in it.
 
 
 Events
@@ -216,8 +243,9 @@ Limitations
 
 The current PJSUA2 wrapper does not yet expose:
 
-- SSL/TLS parameters (certificate verification, client certs, cipher
-  suites). The C API accepts ``ssl_param``; TLS uses defaults in PJSUA2.
+- SSL/TLS parameters other than server verification (see `TLS verification`_):
+  client certificates and cipher suites. The C API accepts ``ssl_param`` and
+  ``ssl_cert``.
 - OpenAI session customization (voice, instructions, modalities) — the
   backend defaults are used as-is; the C API cannot set them either, as
   of 2.18.
@@ -254,6 +282,10 @@ Useful options:
        rate (24 kHz for OpenAI); set e.g. ``-r 48000`` if the sound
        device does not support 24 kHz — the demo resamples
        automatically.
+   * - ``-c file``
+     - Trusted CA list file, to verify the server with TLS backends that don't use
+       the system CA store (e.g. OpenSSL); in pjproject ``master`` after 2.18
+       (:commit:`ff5e4209a`).
    * - ``-n``
      - Null audio (no sound device); feeds silence. Useful for CI.
    * - ``-d N``

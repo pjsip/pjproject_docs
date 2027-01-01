@@ -62,7 +62,9 @@ Algorithm availability depends on what the build links against:
 - **SHA-256** and **SHA-512/256** require **OpenSSL** as the SSL
   socket implementation, i.e. the library must be built with
   ``PJ_HAS_SSL_SOCK = 1`` and ``PJ_SSL_SOCK_IMP = PJ_SSL_SOCK_IMP_OPENSSL``.
-  Without OpenSSL, the SHA digests are not computed; only MD5 works.
+  In pjproject ``master`` after 2.18 (:pr:`5607`), a Visual Studio build with
+  the Windows SChannel backend (``PJ_SSL_SOCK_IMP_SCHANNEL``) also supports
+  SHA-256, which it computes with Windows CNG. Otherwise only MD5 works.
 - **AKA-MD5** (v1 and v2) is gated separately by the compile-time
   flag :c:macro:`PJSIP_HAS_DIGEST_AKA_AUTH`, which defaults to ``0``.
   Set it to ``1`` in :any:`config_site.h` when building for IMS / VoLTE
@@ -80,7 +82,7 @@ current build, use:
    }
 
 There is no separate *PJSIP_HAS_DIGEST_SHA256_AUTH* flag — SHA-256
-support follows OpenSSL availability automatically.
+support follows the SSL backend automatically.
 
 
 Selecting the digest algorithm (client side)
@@ -238,8 +240,9 @@ Helper APIs
 - :cpp:any:`pjsip_auth_get_algorithm_by_iana_name()` — same lookup
   by header value (e.g. ``"SHA-256"``).
 - :cpp:any:`pjsip_auth_is_algorithm_supported()` —
-  runtime check; returns ``PJ_FALSE`` for SHA-256 / SHA-512-256
-  if the build has no OpenSSL.
+  runtime check; returns ``PJ_FALSE`` for SHA-512-256 if the build
+  has no OpenSSL, and for SHA-256 if it has neither OpenSSL nor, in
+  pjproject ``master`` after 2.18 (:pr:`5607`), SChannel.
 
 These are useful when the application needs to negotiate per-realm
 algorithm preference dynamically, or when bridging credentials

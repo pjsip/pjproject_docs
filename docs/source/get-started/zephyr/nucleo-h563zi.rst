@@ -62,8 +62,8 @@ The sample is written for real hardware and the emulated boards are the exceptio
   boards' static TAP address is in the sample's ``boards/`` files, which Zephyr merges
   after ``prj.conf``.
 - Random numbers come from the board's hardware generator through
-  ``CONFIG_ENTROPY_GENERATOR``: ``pj_rand()``, which SIP Call-IDs and tags come from,
-  and ``pj_csrand_bytes()``, which SRTP keys come from, both draw from it. The emulated
+  ``CONFIG_ENTROPY_GENERATOR``: ``pj_csrand_bytes()``, which SIP Call-IDs, tags and SRTP
+  keys come from, and ``pj_rand()`` both draw from it. The emulated
   boards get a software one from the ``pjproject-target`` snippet
   (:doc:`port-internals`).
 - Zephyr's board files give the NUCLEO-H563ZI only 256 KB of its 640 KB; the snippet

@@ -131,7 +131,10 @@ whether to start. Wait for a yes.
 2. **Update the pages.** Name the release and the pull request of every change
    described: before the release, "in pjproject ``master`` after 2.18
    (:pr:`5474`)", exactly that phrase, with "``master`` after 2.18" on one line, so
-   that the release step finds it; after it, "since 2.19 (:pr:`5474`)". Check snippets compile (see the writing guide).
+   that the release step finds it; after it, "since 2.19 (:pr:`5474`)". Cite the
+   pull request in every such sentence, never the release alone, and give the release
+   with every pull request cited. A security fix merged from a fork has no pull request:
+   the release alone is then enough, or its commit, ":commit:`ff5e4209a`". Check snippets compile (see the writing guide).
 3. **Converted files**: run `python tools/docs.py sync-status`; port each changed
    section to its page by meaning, map new sections in `sync/upstream-docs.toml`,
    and set `synced` to the end commit (see `CLAUDE.md`, "Pages converted from

@@ -152,7 +152,10 @@ There are few settings to tweak:
    the presence of ``libuuid`` (part of
    `e2fsprogs <http://e2fsprogs.sourceforge.net/>`__) and use it if
    available, to avoid this problem. If you encounter this problem, please
-   check if ``libuuid`` is available for ``./configure`` on your system.
+   check if ``libuuid`` is available for ``./configure`` on your system. In
+   pjproject ``master`` after 2.18 (:pr:`5605`), the simple generator takes its
+   identifiers from the system's secure random generator where there is one,
+   through :cpp:any:`pj_rand_bytes()`, and no longer repeats them this way.
 
 If you are using PJSUA-LIB, then the maximum number of calls supported is
 configurable from :cpp:any:`pjsua_config::max_calls` (default is 4). When

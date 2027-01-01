@@ -17,6 +17,11 @@ Overview
 
 Secure RTP (SRTP, :rfc:`3711`) provides confidentiality, message
 authentication, and replay protection for RTP/RTCP media streams.
+Its authentication also keeps a third party from taking over a call's
+media through remote RTP address switching (symmetric RTP), which plain
+RTP only limits; where that matters, require SRTP with
+:cpp:any:`PJMEDIA_SRTP_MANDATORY`, at the cost of failing calls with
+parties that do not support it.
 What SRTP doesn't do is *exchange the keys* — that's a separate
 problem solved by a **keying method**. PJSIP supports two:
 
@@ -391,6 +396,11 @@ SRTP layer before reaching OpenSSL (:pr:`4261`). Disabled by
 default because it adds a hard ordering requirement (SDP
 offer/answer must complete before the peer's ClientHello arrives —
 not always true on lossy mobile networks).
+
+In 2.16 to 2.18 the check gives no protection, and a build without
+``NDEBUG`` aborts on a ClientHello from another address; this is fixed
+in pjproject ``master`` after 2.18 (:commit:`7370945e5`, security advisory
+`GHSA-gmx9-pj5f-hmj7 <https://github.com/pjsip/pjproject/security/advisories/GHSA-gmx9-pj5f-hmj7>`__).
 
 When NAT is in play (notably with ICE), the validation is deferred
 to ICE — ICE already validates the source via STUN connectivity

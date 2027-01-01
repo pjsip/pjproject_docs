@@ -27,4 +27,4 @@ the source has more information.
        </api/generated/pjnath/group/group__PJNATH__TURN__SOCK>`. Connects to the server
        over UDP or TCP, with credentials, optional fingerprint and DNS SRV resolution.
    * - :sourcedir:`pjturn-srv <pjnath/src/pjturn-srv>`
-     - A simple TURN server, mainly for testing.
+     - A simple TURN server, mainly for testing. Do not expose it to untrusted networks.

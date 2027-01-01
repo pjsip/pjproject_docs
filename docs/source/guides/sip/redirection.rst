@@ -88,7 +88,16 @@ the redirection altogether by setting the appropriate value to the *cmd*
 argument. It must not set :cpp:any:`PJSIP_REDIRECT_PENDING` to this argument.
 
 Failure to call :cpp:any:`pjsip_inv_process_redirect()` will cause the invite
-session to be kept alive indefinitely until the library is shutdown.
+session to be kept alive indefinitely until the library is shutdown, unless the
+application ends it. In pjproject ``master`` after 2.18 (:commit:`bd9850510`),
+:cpp:any:`pjsip_inv_end_session()` (:cpp:any:`pjsua_call_hangup()`,
+:cpp:any:`pj::Call::hangup()`) disconnects such a session without sending a request,
+and :cpp:any:`pjsip_inv_process_redirect()` then returns ``PJ_EINVALIDOP``. In 2.18 and
+earlier, a BYE or INVITE from the called party in the early dialog crashes the
+application, and ending the session while the decision is pending fails an assertion
+(security advisory
+`GHSA-r44f-c6mp-wjjm <https://github.com/pjsip/pjproject/security/advisories/GHSA-r44f-c6mp-wjjm>`__):
+with those versions, decide within the callback instead.
 
 When the :cpp:any:`pjsip_inv_process_redirect()` function is called for the
 next target in the context of this function (that is when this function

@@ -55,6 +55,16 @@ remote SDP, the ``c=`` address and the port of the ``m=audio`` line, which the l
 with SIP message logging at level 4, unless symmetric RTP has switched it to the source
 of the received packets; the log then says "Remote RTP address switched to ...".
 
+Symmetric RTP switches after :c:macro:`PJMEDIA_RTP_NAT_PROBATION_CNT` (10) packets in a
+row from the new source. In pjproject ``master`` after 2.18 (:commit:`b10501c3a`), once
+RTP has come from the
+remote address, it switches to a source on another IP address whose packets carry
+another SSRC only when no packet has come from the remote address for
+:c:macro:`PJMEDIA_RTP_NAT_IDLE_MSEC` (10 seconds), and drops that source's packets until
+then. This keeps a third party from taking over the call's media (security advisory
+`GHSA-5p4f-f3qx-364h <https://github.com/pjsip/pjproject/security/advisories/GHSA-5p4f-f3qx-364h>`__);
+only SRTP prevents it fully (see :doc:`/guides/security/srtp`).
+
 Verify that this is indeed the correct address where remote is expecting incoming RTP packets.
 Especially when remote party is on the other side of Internet, make sure the
 address is not private as above.

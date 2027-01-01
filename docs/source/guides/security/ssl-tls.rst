@@ -24,8 +24,9 @@ Two related mechanisms have their own guides:
   the TLS backend, and DTLS-SRTP needs OpenSSL. See
   :ref:`tls_capabilities` and :ref:`tls_openssl_features`.
 - **SIP digest authentication** (MD5, SHA-256, SHA-512-256 and AKA) is
-  described in :ref:`guide_digest_auth`. Its SHA-256 variants also need
-  OpenSSL.
+  described in :ref:`guide_digest_auth`. Its SHA-512-256 variant needs
+  OpenSSL; SHA-256 needs OpenSSL or, in pjproject ``master`` after 2.18
+  (:pr:`5607`), SChannel.
 
 This page is organised as follows:
 
@@ -298,9 +299,9 @@ with different rules:
 | Feature                            | Couples to            | How to enable                    |
 |                                    | ``PJ_SSL_SOCK_IMP``?  |                                  |
 +====================================+=======================+==================================+
-| SHA-256 / SHA-512-256 SIP digest   | **Yes**: must be      | Set ``algorithm_type`` on        |
-| authentication                     | ``PJ_SSL_SOCK_IMP_    | :cpp:any:`pjsip_cred_info`; see  |
-|                                    | OPENSSL``             | :ref:`guide_digest_auth`         |
+| SHA-256 / SHA-512-256 SIP digest   | **Yes**: OpenSSL; or  | Set ``algorithm_type`` on        |
+| authentication                     | SChannel for SHA-256  | :cpp:any:`pjsip_cred_info`; see  |
+|                                    | (see below)           | :ref:`guide_digest_auth`         |
 +------------------------------------+-----------------------+----------------------------------+
 | DTLS-SRTP                          | **Yes**: must be      | ``PJMEDIA_SRTP_HAS_DTLS=1`` in   |
 |                                    | ``PJ_SSL_SOCK_IMP_    | :ref:`config_site.h` (default    |
@@ -315,9 +316,11 @@ with different rules:
 +------------------------------------+-----------------------+----------------------------------+
 
 **SHA-256 digest authentication** requires ``PJ_SSL_SOCK_IMP =
-PJ_SSL_SOCK_IMP_OPENSSL``. The digest algorithms are also checked at
-run time, so OpenSSL must provide them (SHA-512-256 needs OpenSSL 1.1.1
-or later).
+PJ_SSL_SOCK_IMP_OPENSSL`` or, in pjproject ``master`` after 2.18
+(:pr:`5607`), ``PJ_SSL_SOCK_IMP_SCHANNEL`` in a Visual Studio build, which
+computes it with Windows CNG. SHA-512-256 requires OpenSSL. With OpenSSL
+the digest algorithms are also checked at run time, so OpenSSL must
+provide them (SHA-512-256 needs OpenSSL 1.1.1 or later).
 
 **DTLS-SRTP** has a hard source-level gate in ``transport_srtp.c`` that
 force-disables :c:macro:`PJMEDIA_SRTP_HAS_DTLS` whenever
