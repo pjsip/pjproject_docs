@@ -27,6 +27,20 @@ Deployment
 -----------
 * **Essential:** Logging is essential when troubleshooting any problems. The application MUST be 
   equipped with logging capability. Enable PJSIP log at level 5.
+* **Recommended:** Build the production binaries with ``NDEBUG`` defined. Assertions are meant
+  to catch programming errors during development, and by default a failed one stops the
+  application. With ``NDEBUG``, it is only logged, and ``PJ_ASSERT_RETURN()`` returns an error.
+  To define it:
+
+  * ``./configure`` based builds: add ``export CFLAGS += -DNDEBUG`` to ``user.mak`` in the PJ
+    root directory before building. Specifying only ``CFLAGS=-DNDEBUG`` to ``./configure``
+    would drop the default ``-O2``.
+  * CMake: ``-DCMAKE_BUILD_TYPE=Release``, or ``--config Release`` when building with a
+    multi-config generator.
+  * Visual Studio: the Release configurations already define it.
+
+  This affects neither the logging nor the debug symbols: for the latter, also add ``-g``, or
+  use ``-DCMAKE_BUILD_TYPE=RelWithDebInfo`` with CMake.
 
 
 .. _config_site.h:

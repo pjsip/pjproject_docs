@@ -358,8 +358,8 @@ State as of 2026-12-29. Where to pick up, by machine:
   to-dos in "Kept for the end".
 - **Any machine:** the next sync step (phase 4; see "Next sync" under "Windows setup"),
   then item 5, which comes last.
-- **After the sync** (maintainer, 2027-01-01): merge this repository's `master` into
-  `docs-overhaul`. It has six changes the branch lacks (canonical link, assertions and
+- **Done 2027-01-01, after the sync** (maintainer, 2027-01-01): merge this repository's
+  `master` into `docs-overhaul`. It has six changes the branch lacks (canonical link, assertions and
   `NDEBUG`, digest server verification, the Apple TLS options, the iOS framework zip
   name); four files conflict. Keep the branch's text where it already covers a change,
   add what only `master` has (checked against the source), and write the zip name

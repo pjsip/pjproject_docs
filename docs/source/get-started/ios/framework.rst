@@ -59,7 +59,8 @@ release:
      'https://github.com/pjsip/pjproject/releases/download/<version>/PJSIP.podspec'
 
 **Manually.** Download ``PJSIP.xcframework.zip`` from the release, unzip it, and continue with
-:ref:`ios_framework_use`.
+:ref:`ios_framework_use`. The releases after 2.18 name it ``PJSIP-<version>-ios.xcframework.zip``
+(in pjproject ``master`` after 2.18, :pr:`5453`).
 
 
 Build the framework

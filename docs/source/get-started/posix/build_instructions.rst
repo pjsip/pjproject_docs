@@ -43,7 +43,10 @@ Requirements
 
   - On Linux, ALSA for the sound device; see :ref:`alsa`.
   - An SSL library for TLS and SRTP keying, such as OpenSSL or GnuTLS; on macOS,
-    Apple's native SSL can be used instead. See :doc:`/guides/security/ssl-tls`.
+    Apple's native SSL can be used instead: the Network framework, which needs the
+    ``select`` I/O queue, with ``./configure --enable-apple-ssl``, or Secure Transport,
+    deprecated by Apple, with ``--enable-darwin-ssl``, in pjproject ``master`` after 2.18
+    (:pr:`5476`). See :doc:`/guides/security/ssl-tls`.
   - Other libraries, such as Opus, listed by ``./configure --help`` and in
     :doc:`/get-started/build-systems/cmake/options`.
 
@@ -123,7 +126,7 @@ In the top directory of pjproject:
 Without options, ``configure`` builds every feature whose libraries it finds, in release
 mode (``-O2``). Read its output: it says which SSL library, sound device backend and video
 libraries it found. Options turn features off or on, and say where libraries are;
-``./configure --help`` lists them. For example, to build without video and with OpenSSL
+``./configure --help`` lists them, and they vary between versions. For example, to build without video and with OpenSSL
 from ``/opt/openssl``:
 
 .. code-block:: shell

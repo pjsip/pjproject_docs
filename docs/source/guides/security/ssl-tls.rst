@@ -144,7 +144,8 @@ Apple Network framework
 10.15+ and iOS 13+. It requires the ``select`` I/O queue
 (``PJ_IOQUEUE_IMP_SELECT``). ``configure --enable-apple-ssl`` selects it, in
 pjproject ``master`` after 2.18 (:pr:`5476`); in 2.18 ``configure`` never selects it.
-Otherwise set it in :ref:`config_site.h` or use CMake (see :ref:`tls_building`).
+Otherwise set it in :ref:`config_site.h`, or use CMake with ``-DPJLIB_WITH_SSL=apple``
+(see :ref:`tls_building`).
 
 Credentials differ from the other backends:
 
@@ -183,7 +184,8 @@ and the same settings are unsupported.
 ``configure --enable-darwin-ssl`` selects this backend, in pjproject
 ``master`` after 2.18 (:pr:`5476`). In 2.18, ``configure`` selects it on
 macOS and iOS targets only if the SDK does not report it as deprecated,
-which current SDKs do.
+which current SDKs do. With CMake, use ``-DPJLIB_WITH_SSL=darwin`` (see
+:ref:`tls_building`).
 
 .. _tls_backend_schannel:
 
@@ -382,27 +384,32 @@ autoconf
    ./configure --with-gnutls=DIR     # GnuTLS
    ./configure --with-mbedtls=DIR    # Mbed TLS
    ./configure --enable-apple-ssl    # Apple Network framework (macOS, iOS)
-   ./configure --enable-darwin-ssl   # Apple Secure Transport (macOS, iOS)
+   ./configure --enable-darwin-ssl   # Apple Secure Transport (macOS, iOS, legacy)
    ./configure --disable-ssl         # no TLS
 
 Without an option, ``configure`` looks for OpenSSL, then GnuTLS, then
 Mbed TLS, and uses the first one found. ``--with-gnutls`` and
 ``--with-mbedtls`` select that library instead of OpenSSL. When cross
-compiling, no TLS library is detected unless one of the ``--with-*``
-options is given.
+compiling, OpenSSL, GnuTLS and Mbed TLS are not detected unless one of
+the ``--with-*`` options is given; the Apple options below still work.
 
 The Apple backends are chosen only with their option, in pjproject
 ``master`` after 2.18 (:pr:`5476`): ``--enable-apple-ssl`` for
 :ref:`tls_backend_apple`, ``--enable-darwin-ssl`` for
-:ref:`tls_backend_darwin`. ``configure`` stops with an error when either
-is combined with the other, with ``--disable-ssl``, ``--with-gnutls`` or
-``--with-mbedtls``, or with a target other than macOS or iOS, and when
-``--enable-apple-ssl`` is combined with ``--enable-kqueue`` (the Network
-framework needs the ``select`` I/O queue). When it finds no TLS library
-on macOS or iOS, it names the two options. In 2.18, ``configure`` never
-selects the Network framework, and on macOS and iOS first tries Secure
-Transport, using it only if the SDK does not report it as deprecated,
-which current SDKs do (``--disable-darwin-ssl`` skips that check).
+:ref:`tls_backend_darwin`, also with ``configure-iphone``. ``configure``
+stops with an error when either is combined with the other, with
+``--disable-ssl``, ``--with-gnutls`` or ``--with-mbedtls``, with a target
+other than macOS or iOS, or when the backend's frameworks cannot be
+linked, and when ``--enable-apple-ssl`` is combined with
+``--enable-kqueue`` (the Network framework needs the ``select`` I/O
+queue). ``--with-ssl`` can be combined with either; OpenSSL is then used
+only by libSRTP, e.g. for the AES-GCM cryptos (:ref:`srtp_aes_gcm`), and
+DTLS-SRTP, which needs the OpenSSL backend, is not available. When it
+finds no TLS library on macOS or iOS, ``configure`` names the two
+options. In 2.18, ``configure`` never selects the Network framework, and
+on macOS and iOS first tries Secure Transport, using it only if the SDK
+does not report it as deprecated, which current SDKs do
+(``--disable-darwin-ssl`` skips that check).
 
 ``configure`` never selects :ref:`tls_backend_schannel`. Set it in
 :ref:`config_site.h`.
