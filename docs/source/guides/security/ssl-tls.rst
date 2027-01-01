@@ -584,8 +584,11 @@ When the local end acts as a TLS client, PJSIP sends SNI with, and
 matches the peer's certificate (subjectAltName, or CN) against, the
 host name of the **next hop**, before DNS SRV/A resolution: the host of
 the top ``Route`` header or outbound proxy if there is one, otherwise
-the host (or ``maddr``) of the Request-URI. With an outbound proxy, the
-certificate must therefore match the proxy's name. PJSIP does this
+the host of the Request-URI. A ``maddr`` parameter in that URI only
+changes where the request is sent: the name is still the URI's host in
+pjproject ``master`` after 2.18 (:pr:`5652`), as :rfc:`5922` section 7.3
+requires, while in 2.18 it is the ``maddr`` value. With an outbound proxy,
+the certificate must therefore match the proxy's name. PJSIP does this
 matching itself, with every backend.
 
 An application that uses :cpp:any:`pj_ssl_sock_t` directly gets this check only with
@@ -599,7 +602,10 @@ There is no per-transport override field on
 :cpp:any:`pjsip_tls_setting`; to reach an SBC at a different host than
 the URI's host (e.g. dial by IP but expect a specific certificate
 subject or SAN), route the request through a SIP URI whose host matches
-the certificate.
+the certificate. In pjproject ``master`` after 2.18 (:pr:`5652`), a
+``maddr`` parameter also does this: a route of
+``<sip:sbc.example.com;maddr=192.0.2.1;transport=tls;lr>`` sends to
+192.0.2.1 and checks the certificate for ``sbc.example.com``.
 
 .. _tls_verification:
 

@@ -601,12 +601,11 @@ are reported here rather than fixed; the pages describe the actual behaviour.
   `PJSIP_ETPNOTSUITABLE` (the TLS page adds `--no-udp --no-tcp`). `opencore_amr.c:794`:
   `cmr` may be used uninitialized (GCC 13).
 - Android samples:
-  - the pjsua CLI project (`pjsip-apps/src/pjsua/android`) uses Gradle 5.4.1, the Android
-    Gradle plugin 3.5.2 and `jcenter()`, which do not run on JDK 21; it builds after the
-    upgrade Android Studio offers (Gradle 8.11.1, AGP 8.9, `google()` and
-    `mavenCentral()`, a `namespace`, no `package=` in the manifest). Its `gradlew` is
-    committed without the execute bit, and its `jni/Makefile` copies `PjCamera*.java` but
-    not `PjAudioDevInfo.java`, which the Oboe backend looks up at run time;
+  - the pjsua CLI project (`pjsip-apps/src/pjsua/android`): its `jni/Makefile` copies
+    `PjCamera*.java` but not `PjAudioDevInfo.java`, which the Oboe backend looks up at run
+    time. Its Gradle 5.4.1 project, which does not run on JDK 21, and its `gradlew`
+    without the execute bit were fixed by pjproject #5459 (Gradle 8.11.1, AGP 8.9.0), which
+    also builds the sample with CMake (both built here with JDK 21);
   - the PJSUA2 sample (`pjsip-apps/src/swig/java/android`) sets no `ndkVersion` and no
     Gradle heap, so AGP looks for NDK 27.0.12077973, packages the libraries unstripped,
     and the Gradle-driven CMake build runs out of memory in `packageDemoDebug` (it passes
@@ -615,6 +614,8 @@ are reported here rather than fixed; the pages describe the actual behaviour.
 - `vidgui.pro` does not build on Windows: it links the old library name
   `libpjproject-i386-Win32-vc8-*.lib`, gives no SDL include path, and with MinGW-w64,
   qmake's `UNICODE` reaches PJLIB's `#error "Implement Unicode string functions"`.
+- `os_zephyr.h` does not set `PJ_HAS_POLL_H`, added with pjproject #5647, so on Zephyr
+  the STUN mapped address query (`stun_simple_client.c`) keeps using `select()`.
 
 ## To do
 

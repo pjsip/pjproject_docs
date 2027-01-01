@@ -200,6 +200,9 @@ removed. Keep your application's own sources in another package, or in a subpack
 ``org.pjsip.pjsua2.app`` as the sample application does; those are left alone. ``libc++_shared.so`` is left out when building with
 ``-DANDROID_STL=c++_static``.
 
+To build the command-line sample app too, add ``-DPJ_BUILD_PJSUA_ANDROID=ON``, in pjproject
+``master`` after 2.18 (:pr:`5459`); see :doc:`cli-sip-client`.
+
 
 .. _android_cmake_copy_libs:
 

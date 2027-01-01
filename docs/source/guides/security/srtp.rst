@@ -275,6 +275,13 @@ Flags:
 - ``--srtp-secure=N`` — ``srtp_secure_signaling`` (0/1/2).
 - ``--srtp-keying=N`` — keying-method priority. ``0`` = SDES first
   (default), ``1`` = DTLS-SRTP first.
+- ``--srtp-crypto=NAME[,NAME]`` — the crypto suites, in priority order
+  (``crypto`` in the SRTP options); all available suites by default. In
+  pjproject ``master`` after 2.18 (:pr:`5606`). An unknown name makes
+  pjsua print the suites of the build and stop. DTLS-SRTP supports only
+  ``AES_CM_128_HMAC_SHA1_80``, ``AES_CM_128_HMAC_SHA1_32``,
+  ``AEAD_AES_256_GCM`` and ``AEAD_AES_128_GCM``: with none of them in the
+  list, a DTLS-SRTP call fails or has no audio.
 
 
 SDES (RFC 4568)

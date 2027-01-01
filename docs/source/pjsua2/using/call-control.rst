@@ -136,6 +136,13 @@ then receives the events of both calls; avoid that.
        prm.newCall = new MyCall(*Account::lookup(getInfo().accId));
    }
 
+In 2.9 to 2.18, do not delete a call object given in ``newCall``, here or in
+:cpp:any:`pj::Call::onCallReplaceRequest()`, before the original call object is deleted:
+PJSUA2 keeps a pointer to it in the original call object, and may use it after it is
+deleted. This is fixed in pjproject ``master`` after 2.18 (:commit:`cf0479df2`, security
+advisory `GHSA-24x5-8g3f-w45c
+<https://github.com/pjsip/pjproject/security/advisories/GHSA-24x5-8g3f-w45c>`__).
+
 **Attended transfer.** The application first calls the transfer target, then asks the
 other side to call the target in place of that second call, with
 :cpp:any:`pj::Call::xferReplaces()`:

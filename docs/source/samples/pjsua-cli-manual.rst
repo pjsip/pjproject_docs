@@ -41,6 +41,10 @@ argument with spaces can be quoted with ``'…'``, ``"…"`` or ``{…}``.
    for mobile pjsua (Android, iOS, BB10, Symbian) CLI (telnet) will be enabled by default,
    on port 2323 (any free port on Symbian), without the console interface.
 
+The telnet interface listens on all the host's addresses and asks for no password: anyone
+who can reach its port can control pjsua. Use it on a trusted network only, or restrict
+access to the port to trusted hosts.
+
 Commands
 ---------
 

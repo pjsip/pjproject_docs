@@ -762,7 +762,9 @@ Two such backends are in the tree as models, neither built or tested today:
   :source:`build.symbian/pjlib.mmp` builds them, and ``sock_symbian.cpp`` lacks
   :cpp:any:`pj_sock_setsockopt_params()`.
 - One for the Windows UWP socket classes: ``sock_uwp.cpp`` and ``ioqueue_uwp.cpp``, which
-  no project file refers to.
+  no project file refers to. They are marked deprecated, with known object lifetime
+  issues, in pjproject ``master`` after 2.18 (:pr:`5649`); UWP builds use
+  ``ioqueue_select.c`` and ``sock_bsd.c``.
 
 Expect to fix what has drifted since they were last built;
 :source:`pjlib-util/src/pjlib-util/cli_telnet.c`, for one, names ``EADDRINUSE`` directly.

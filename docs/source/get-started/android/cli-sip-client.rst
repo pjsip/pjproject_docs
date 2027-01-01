@@ -13,8 +13,27 @@ We use this app as convenient way to test the library without having to worry ab
 
 Build the native code
 ----------------------------------------
-We assume that PJPROJECT has been set up and built for Android, by follwing the
-:doc:`build_instructions`. Then follow these steps to build the native code:
+We assume that PJPROJECT has been set up and built for Android, by following the
+:doc:`build_instructions`. Then build the native code with CMake or with GNU make.
+
+With CMake
+~~~~~~~~~~
+In pjproject ``master`` after 2.18 (:pr:`5459`), add ``-DPJ_BUILD_PJSUA_ANDROID=ON`` to
+the ``cmake`` command of :doc:`build_cmake`, then build:
+
+.. code-block:: shell
+
+   $ cmake -B build-android ... -DPJ_BUILD_PJSUA_ANDROID=ON
+   $ cmake --build build-android -j
+
+This needs SWIG 4.0 or newer, and static libraries, the default. The build copies
+``libpjsua.so``, ``libc++_shared.so`` (unless built with ``-DANDROID_STL=c++_static``) and
+the ``org.pjsip`` Java classes into ``pjsip-apps/src/pjsua/android/app/src/main``. Build once
+for each ABI the app should carry. ``-DPJSUA_ANDROID_DIR=<dir>`` copies into another
+application's source set instead, and ``-DPJSUA_ANDROID_DIR=`` copies nothing.
+
+With GNU make
+~~~~~~~~~~~~~
 
 1. Enable building applications which otherwise will not be built using standard command. Assuming you're on Bash shell:
 
@@ -55,33 +74,14 @@ directory (the application directory) to ``pjsip-apps/src/pjsua/android/app/``.
 
 Open in Android Studio
 ----------------------------------------
-Open pjsua CLI app project in Android Studio, it is located in :source:`pjsip-apps/src/pjsua/android`
-Once opened, you will probably see display like the screenshot below on your project tree:
+Open pjsua CLI app project in Android Studio, it is located in :source:`pjsip-apps/src/pjsua/android`.
 
-.. image:: images/pjsua-cli-android-studio-project-import.png
-  :width: 350px
-  :alt: pjsua CLI Android Studio project
-
-And some errors on the **Build** tab:
-
-::
-
-    Your build is currently configured to use incompatible Java 21.0.4 and Gradle 5.4.1.
-    Cannot sync the project.
-
-    We recommend upgrading to Gradle version 8.9.
-
-    The minimum compatible Gradle version is 8.5.
-
-    The maximum compatible Gradle JVM version is 12.
-
-    Possible solutions:
-    - Upgrade to Gradle 8.9 and re-sync
-    - Upgrade to Gradle 8.5 and re-sync
-
-
-Just follow the recommendation to upgrade to Grandle newer version by clicking
-**Upgrade to Gradle 8.9 and re-sync** above.
+The project uses Gradle 8.11.1 and the Android Gradle plugin 8.9.0, in pjproject ``master``
+after 2.18 (:pr:`5459`). Gradle 8.11 does not run on JDK 25, which recent Android Studio
+versions bundle: set the Gradle JDK to JDK 21 (**Settings > Build, Execution, Deployment >
+Build Tools > Gradle**). In 2.18 the project uses Gradle 5.4.1, which Android Studio cannot
+run: follow its recommendation to upgrade Gradle and re-sync, then the **AGP Upgrade
+Assistant** (**Tools > AGP Upgrade Assistant..**) to upgrade the Android Gradle plugin.
 
 .. tip::
 
@@ -89,11 +89,7 @@ Just follow the recommendation to upgrade to Grandle newer version by clicking
     close Android Studio, delete ``gradle`` directory (under ``pjsip-apps/src/pjsua/android`` directory),
     and re-open Android Studio.
 
-If there is a pop-up recommendation to upgrade the project *Android's Gradle plugin*, follow
-**AGP Upgrade Assistant** suggestion (or later choose **Tools > AGP Upgrade Assistant..** from the
-menu).
-
-Once the upgrades are successful, the project will look something like this:
+Once the project is synced, it will look something like this:
 
 .. image:: images/pjsua-cli-android-studio-project.png
   :width: 350px
@@ -110,6 +106,16 @@ Build the project
 -----------------------------
 Select from the menu **Build > Make Project** or press **Ctrl+F9** if you're on
 Linux/Windows or **Command+F9** if you're on MacOS.
+
+Or build it from the command line, with ``ANDROID_HOME`` set to the Android SDK, in
+pjproject ``master`` after 2.18 (:pr:`5459`):
+
+.. code-block:: shell
+
+   $ cd pjsip-apps/src/pjsua/android
+   $ ./gradlew :app:assembleDebug
+
+The APK is written to ``app/build/outputs/apk/debug/``.
 
 
 Run or debug the app

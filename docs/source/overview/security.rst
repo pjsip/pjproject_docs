@@ -25,8 +25,11 @@ ID when one is assigned.
 To be notified of new advisories, open https://github.com/pjsip/pjproject, choose
 **Watch**, then **Custom**, and select **Security alerts**.
 
-Keep your application on a current PJSIP release, and read each new advisory: it
-says whether your version is affected, and what to do if you cannot update at once.
+Security fixes go to ``master`` and to the maintenance branch of the latest release
+(``2.18.x`` for 2.18), which is that release with the fixes backported; older releases
+do not get them (:source:`SECURITY.md`). Keep your application on a current PJSIP
+release, and read each new advisory: it says whether your version is affected, and
+what to do if you cannot update at once.
 
 
 Reporting a vulnerability
@@ -34,8 +37,8 @@ Reporting a vulnerability
 
 Report a vulnerability privately, by email to security@pjsip.org, not in a public
 GitHub issue. Encrypt sensitive information with the PGP key in pjproject's
-security policy, :source:`SECURITY.md`, which also lists the supported versions
-(2.x). The fix is prepared privately, and its advisory is published when the fix is
+security policy, :source:`SECURITY.md`, which also says which versions get security
+fixes. The fix is prepared privately, and its advisory is published when the fix is
 merged.
 
 

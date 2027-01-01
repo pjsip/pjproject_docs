@@ -221,3 +221,62 @@ Rows only grow: do not rewrite the verdicts of earlier steps.
 | a49a58be2 | Remote assertion failure in the pjturn-srv sample TURN server on a STUN Binding response (security fix) (GHSA-j9mc-64cf-x965) | updated | api/pjnath/samples |
 | #5614 | activesock: close a connection accepted while the socket is being closed | no doc change |  |
 | #5597 | pjsip: fix an endless wait when restarting a UDP transport while it receives | no doc change |  |
+
+## 2027-01-01: master up to 2026-12-30 (37f0e378a), 54 changes
+
+| Change | Title | Verdict | Pages |
+|---|---|---|---|
+| #5598 | ioqueue (IOCP): reuse closed keys while the app's group lock is alive | no doc change |  |
+| #5599 | ioqueue (IOCP): replace the pending operation in post_completion | no doc change |  |
+| #5604 | Test SHA-256 Digest registration in Windows OpenSSL CI | no doc change |  |
+| #5630 | pjsip: accept line folding in display names and quoted strings | no doc change |  |
+| #5631 | pjsua-test: answer a PUBLISH refresh with 412 in 240_publish_scenarios | no doc change |  |
+| #5632 | pjlib-util-test: guard the SRV result of the system resolver tests | no doc change |  |
+| #5635 | Fix Coverity Scan defects reported 2026-12-28 | no doc change |  |
+| #5606 | pjsua: add --srtp-crypto to choose the SRTP crypto suites | updated | guides/security/srtp |
+| 713c86972 | Fix race on the TCP transport in pjturn-srv (GHSA-cqjx-xx86-gxqg) | no doc change |  |
+| 350d009cb | Copy the packet in tcp_sendto() of pjturn-srv (GHSA-cqjx-xx86-gxqg) | no doc change |  |
+| 4d7ef60a2 | Cache ALLOCATE responses only on UDP in pjturn-srv (GHSA-cqjx-xx86-gxqg) | no doc change |  |
+| #5636 | README, SECURITY.md: say where to get the latest security fixes | updated | overview/security |
+| 9160011d9 | Denial of service when rejecting an ALLOCATE request in the pjturn-srv sample TURN server (security fix) (GHSA-3p26-pq99-w3xw) | no doc change |  |
+| #5459 | pjsua: build the Android pjsua sample with CMake | updated | get-started/android/cli-sip-client, get-started/android/build_cmake |
+| #5638 | ci: cancel and delete superseded runs on maintenance branches too | no doc change |  |
+| #5640 | pjlib-util-test: fix unlocked pool and timer heap in resolver_test | no doc change |  |
+| 193c5b0d4 | Remote crash on a SIP URI with an unsupported transport type (security fix) (GHSA-hxf6-m6p4-53q7) | no doc change |  |
+| #5642 | pjsua: don't pass a deleted PJSUA2 Call on to a new call | no doc change |  |
+| #5644 | ci: cancel the runs of closed PRs on each push to master | no doc change |  |
+| #5643 | pjsua: fix reading long lines in the config file | no doc change |  |
+| #5641 | pjmedia: fix 40/60 ms stereo Opus frames and the stereo loss period | no doc change |  |
+| cf0479df2 | Use-after-free in PJSUA2 when a call is transferred or replaced after an earlier transfer (security fix) (GHSA-24x5-8g3f-w45c) | updated | pjsua2/using/call-control |
+| #5651 | pjsip: look for an IPv6 address of a host name before the initial dest | no doc change |  |
+| 2e1a7d1d9 | Remote assertion failure on an unspecified mapped address from the STUN server (security fix) (GHSA-c9mm-f47v-334x) | no doc change |  |
+| d7e11cd5b | Remote assertion failure on an unauthenticated TURN Data indication with trickle ICE (security fix) (GHSA-274m-qmqf-276c) | no doc change |  |
+| 3396764c9 | Remote assertion failure when a re-INVITE adds media to a trickle ICE call (security fix) (GHSA-52gw-68c8-ggwj) | no doc change |  |
+| 140bdb6f1 | Remote assertion failure on call hold with an unspecified address when ICE is enabled (security fix) (GHSA-p34q-4v48-99w8) | no doc change |  |
+| fc454ee52 | NULL pointer dereference on an early ICE check for a component missing in the answer (security fix) (GHSA-r8hv-r7xc-chvf) | no doc change |  |
+| 8bb66895f | Remote assertion failure when an INVITE is sent again after early media (security fix) (GHSA-hww4-g3gv-jvg3) | no doc change |  |
+| 81a6ba45d | Remote assertion failure on a 2xx answer after failed early media (security fix) (GHSA-3fp6-mxw5-v72w) | no doc change |  |
+| 8bcdbf711 | Remote assertion failure on an SDP answer that leaves out a media line (security fix) (GHSA-5mr3-5974-33w3) | no doc change |  |
+| 5285ab286 | Remote assertion failure on the expiration value in a registration response (security fix) (GHSA-92v9-4g7c-mm2p) | no doc change |  |
+| e1a04630a | Remote assertion failure on an IPv6 media address in SDP (security fix) (GHSA-j5f3-6g6m-386w) | no doc change |  |
+| 81949af85 | Remote assertion failure on a video offer without a codec (security fix) (GHSA-63f4-jc9j-fp5m) | no doc change |  |
+| 99fbb3700 | Remote crash on an unexpected Allocate or Refresh response from the TURN server (security fix) (GHSA-wcfg-4wf7-8jfv) | no doc change |  |
+| #5658 | pjlib: document what the assertion macros may check | no doc change |  |
+| 3a7f891a8 | Remote assertion failure on a re-INVITE before the call is confirmed (security fix) (GHSA-6r5p-2vmh-jhmj) | no doc change |  |
+| #5655 | pjsua: don't keep a pointer to the application's custom Call-ID | no doc change |  |
+| 3bcba7885 | Remote assertion failure when making an SDP offer after a rejected offer (security fix) (GHSA-r4v9-f4jw-95wg) | no doc change |  |
+| 8de731edf | Remote denial of service in pj_dns_server on malformed DNS queries (security fix) (GHSA-22p8-p566-xq7x) | no doc change |  |
+| ccb496cfd | SIP header fields can be hidden from a proxy with an ampersand or a bare carriage return (security fix) (GHSA-74wm-v637-742w) | no doc change |  |
+| a2e66c5b6 | Use-after-free and heap memory disclosure in CLI telnet server on TAB completion under TCP send backpressure (security fix) (GHSA-gg48-p7xh-6mw6) | updated | samples/pjsua-cli-manual |
+| #5647 | pjlib-util: use poll() in the STUN mapped address query | no doc change |  |
+| c35d25597 | Use-after-free when an SSL socket is closed in the on_data_sent() callback after a TLS renegotiation (security fix) (GHSA-w66w-7p44-2763) | no doc change |  |
+| df75fde98 | Deadlock and use-after-free on closing a TLS socket with the Apple SSL backend (security fix) (GHSA-xcpq-j5wm-fhj9) | no doc change |  |
+| #5649 | pjlib: mark the UWP ioqueue and socket sources as deprecated | updated | guides/porting/porting-pjlib |
+| #5645 | Fix Coverity Scan defects reported 2026-12-29 | no doc change |  |
+| #5650 | pjlib-util: ignore stray STUN messages in the mapped address query | no doc change |  |
+| 6b8df075c | Use-after-free when an accepted SSL socket or its listener is closed during a TLS handshake or on its failure (security fix) (GHSA-g9v6-v333-j5r6) | no doc change |  |
+| #5657 | pjsip: limit the registration, publication and subscription refresh delay | no doc change |  |
+| #5637 | pjmedia: fix Android MediaCodec audio going silent for good | no doc change |  |
+| #5652 | pjsip: verify the TLS server with the URI host instead of its maddr | updated | guides/security/ssl-tls |
+| #5665 | pjlib: note in the source that the Darwin SSL backend is deprecated by Apple | no doc change |  |
+| #5664 | pjlib-test: fix unlocked timer heaps in close_in_handshake_test() | no doc change |  |
