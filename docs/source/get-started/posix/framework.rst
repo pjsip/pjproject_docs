@@ -6,7 +6,7 @@ PJSIP XCFramework (macOS, experimental)
    Building the framework for macOS is **experimental**, and
    :source:`build/apple/build-xcframework.sh` is provided for reference purposes only. The script
    builds one fixed configuration and does not provide all the customization options of PJSIP.
-   For a customized build, building PJSIP with :doc:`build_gnu` or :doc:`build_cmake` is still
+   For a customized build, building PJSIP with :ref:`the GNU build <posix_gnu>` or :ref:`CMake <posix_cmake>` is still
    recommended. The script, its configuration and the contents of the framework may change in
    future releases.
 
@@ -56,6 +56,7 @@ The framework is written to ``out/dist/PJSIP.xcframework``.
    * The script needs Xcode itself, not only its command line tools. If ``xcode-select -p`` shows
      ``/Library/Developer/CommandLineTools``, run it with
      ``DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer``.
+   * On an Intel Mac, use Xcode 26.6: Xcode 27 runs only on Apple Silicon Macs.
    * The script uses its own configuration and ignores ``config_site.h``. It refuses to run in a
      tree configured with ``./configure``; run ``make distclean`` first.
    * :source:`build/apple/tests/verify-xcframework.sh` checks the result.
@@ -86,4 +87,4 @@ Objective-C and C use the headers as usual, e.g. ``#include <pjsua.h>``, and Swi
 
    PJSIP functions may only be called from threads that PJSIP knows. Register any other thread,
    e.g. the main thread when PJSIP was started from another one, with ``pj_thread_register()`` before calling them. See
-   :doc:`/specific-guides/develop/init_shutdown_thread`.
+   :doc:`/guides/internals/threads-init-shutdown`.

@@ -1,8 +1,8 @@
 
 .. comment: 
 
-   This file is shared by both the Features (Datasheet) page and PJMEDIA API
-   reference page.
+   This file is included by the Features (Datasheet) page,
+   overview/features_media.rst.
 
 
 Core
@@ -21,7 +21,7 @@ Audio Features
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Some audio processing algorithms implemented in PJMEDIA.
 
-- :doc:`Acoustic Echo Cancellation </specific-guides/audio/aec>` 
+- :doc:`Acoustic Echo Cancellation </guides/audio/echo-cancellation>` 
 - :doc:`Adaptive Delay Buffer </api/generated/pjmedia/group/group__PJMED__DELAYBUF>`
 - :doc:`Adaptive Jitter Buffer </api/generated/pjmedia/group/group__PJMED__JBUF>`
 - :doc:`Adaptive Silence Detection </api/generated/pjmedia/group/group__PJMEDIA__SILENCEDET>`
@@ -33,11 +33,22 @@ Some audio processing algorithms implemented in PJMEDIA.
 - :doc:`Packet Lost Concealment (PLC) </api/generated/pjmedia/group/group__PJMED__PLC>`
 - :doc:`Resampling Algorithm </api/generated/pjmedia/group/group__PJMEDIA__RESAMPLE>`
 - :doc:`Tone/DTMF Generator </api/generated/pjmedia/group/group__PJMEDIA__MF__DTMF__TONE__GENERATOR>`
+- :doc:`Call-progress tone detector </api/generated/pjmedia/group/group__PJMEDIA__TONE__DETECT>`,
+  such as ringback or busy tones, since 2.18 (:pr:`5013`)
 - :doc:`WAV file playback </api/generated/pjmedia/group/group__PJMEDIA__FILE__PLAY>`,
   :doc:`playlist </api/generated/pjmedia/group/group__PJMEDIA__WAV__PLAYLIST>`, and
   :doc:`recorder </api/generated/pjmedia/group/group__PJMEDIA__FILE__REC>`
 - :doc:`Waveform Similarity Based Overlap-Add (WSOLA) </api/generated/pjmedia/group/group__PJMED__WSOLA>`
 - `WebRTC AEC3 support <https://github.com/pjsip/pjproject/pull/2722>`_
+- :doc:`AI media port </guides/media/ai-connectivity>`, connecting a call to a speech AI
+  service, experimental, since 2.17 (:pr:`4866`), over the WebSocket client
+  (:rfc:`6455`, ``ws://`` and ``wss://``) of PJLIB-UTIL, since 2.17 (:pr:`4859`)
+
+
+Real-time Text
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- :doc:`Real-time text </guides/media/real-time-text>` (T.140 over RTP, :rfc:`4103`),
+  with redundancy (:rfc:`2198`), since 2.16 (:pr:`4344`)
 
 
 Video Features
@@ -52,7 +63,7 @@ as well as getting involved in negotiation of suitable transport in SDP. Media t
 can also be chained in a pipeline (for example, SRTP+ICE).
 
 - :doc:`Media Transport API </api/generated/pjmedia/group/group__PJMEDIA__TRANSPORT>`
-- :any:`SRTP - Secure RTP (SDES and DTLS) </specific-guides/security/srtp>`
+- :any:`SRTP - Secure RTP (SDES and DTLS) </guides/security/srtp>`
 - :doc:`ICE - Interactive Connectivity Establishment </api/generated/pjmedia/group/group__PJMEDIA__TRANSPORT__ICE>`
 - :doc:`UDP </api/generated/pjmedia/group/group__PJMEDIA__TRANSPORT__UDP>`
 - :doc:`Loopback </api/generated/pjmedia/group/group__PJMEDIA__TRANSPORT__LOOP>`
@@ -77,6 +88,7 @@ audio/video frames end-to-end from audio device to the network/transport.
 - :doc:`Null Port </api/generated/pjmedia/group/group__PJMEDIA__NULL__PORT>`
 - :doc:`Resampling Port </api/generated/pjmedia/group/group__PJMEDIA__RESAMPLE__PORT>`
 - :doc:`Multi-frequency/DTMF Tone Generator </api/generated/pjmedia/group/group__PJMEDIA__MF__DTMF__TONE__GENERATOR>`
+- :doc:`Call-progress Tone Detector </api/generated/pjmedia/group/group__PJMEDIA__TONE__DETECT>`
 - :doc:`Audio Stream </api/generated/pjmedia/group/group__PJMED__STRM>`
 - :doc:`Video Stream </api/generated/pjmedia/group/group__PJMED__VID__STRM>`
 - :doc:`WAV File Playback </api/generated/pjmedia/group/group__PJMEDIA__FILE__PLAY>`
@@ -123,12 +135,15 @@ SDP
 RTP and RTCP
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 - :doc:`RTP Session and Encapsulation </api/generated/pjmedia/group/group__PJMED__RTP>`
-  (:rfc:`3350`)
+  (:rfc:`3550`)
 - :doc:`RTCP Session and Encapsulation </api/generated/pjmedia/group/group__PJMED__RTCP>`
-  (:rfc:`3350`)
+  (:rfc:`3550`)
 - `RTP and RTCP multiplexing <https://github.com/pjsip/pjproject/issues/2087>`_
   (:rfc:`5761`)
-- :doc:`RTCP Feedback mechanism </specific-guides/media/rtcp_fb>`
+- :doc:`RTCP Feedback mechanism </api/generated/pjmedia/group/group__PJMED__RTCP__FB>`
+  (:rfc:`4585`)
+- :doc:`DTMF </guides/sip/dtmf>` as RTP telephone events (:rfc:`4733`, formerly
+  :rfc:`2833`)
 - :doc:`RTCP XR </api/generated/pjmedia/group/group__PJMED__RTCP__XR>`
   (:rfc:`3611`)
 - `SSRC synchronization via SDP <https://github.com/pjsip/pjproject/issues/2098>`__ 
@@ -161,7 +176,8 @@ The endpoint is a singleton runtime "manager" for PJMEDIA framework.
 Formats
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 - :doc:`RIFF/WAVE </api/generated/pjmedia/group/group__PJMEDIA__WAVE>`
-- :doc:`AVI </api/generated/pjmedia/group/group__PJMEDIA__AVI>`
+- :doc:`AVI </api/generated/pjmedia/group/group__PJMEDIA__AVI>`; AVI file players and
+  writers in PJSUA-LIB and PJSUA2 since 2.16 (:pr:`4459` and :pr:`4443`)
 - :doc:`Media format framework </api/generated/pjmedia/group/group__PJMEDIA__FORMAT>`
 - :doc:`Format Converter </api/generated/pjmedia/group/group__PJMEDIA__CONVERTER>`
 

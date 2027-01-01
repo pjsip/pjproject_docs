@@ -1,1 +1,0 @@
-.. include:: /samples/index.rst

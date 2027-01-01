@@ -10,7 +10,7 @@ Some of the features of the video subsystem:
 
 Video is available on the following platforms:
 
-- :doc:`Mac OS X </get-started/posix/index>`
+- :doc:`macOS </get-started/posix/index>`
 - :doc:`Windows </get-started/windows/index>`
 - :doc:`Linux </get-started/posix/index>`
 - :doc:`iOS </get-started/ios/index>`

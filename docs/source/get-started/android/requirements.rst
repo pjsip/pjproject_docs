@@ -25,8 +25,8 @@ hence let's install them by following the instructions here:
   - Install `Android Studio <https://developer.android.com/studio>`__
   - Install `Android NDK <https://developer.android.com/ndk>`__.
 
-This tutorial uses *Android Studio Ladybug Feature Drop 2024.2.2* and *NDK 28.0.12916984*
-on *Ubuntu 22.04*.
+This tutorial uses *Android Studio Ladybug Feature Drop 2024.2.2* on *Ubuntu 22.04*, and
+*NDK r28c* (28.2.13676358), the NDK the builds were last tested with on Ubuntu 24.04.
 
 
 Install SWIG
@@ -77,7 +77,7 @@ Install OpenSSL
 Let's use TLS in our demo as a good security practice. To install it:
 
 1. Download OpenSSL release from https://github.com/openssl/openssl/releases (we tested with
-   versions from 1.1.0 to 3.4)
+   versions from 1.1.0 to 3.5)
 2. Extract to some directory
 3. follow the instructions in `Notes-ANDROID <https://github.com/openssl/openssl/blob/master/NOTES-ANDROID.md>`__
    to build it for Android. Sample commands:
@@ -86,11 +86,16 @@ Let's use TLS in our demo as a good security practice. To install it:
 
     # in OpenSSL directory
     $ export ANDROID_NDK_ROOT=[your_android_ndk_path]
-    $ PATH=$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$ANDROID_NDK_ROOT/toolchains/arm-linux-androideabi-4.9/prebuilt/linux-x86_64/bin:$PATH
-    $ ./Configure android-arm64 -D__ANDROID_API__=29
+    $ PATH=$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
+    $ ./Configure android-arm64 -D__ANDROID_API__=23
     $ make
 
    There is no need to run **make install**.
+
+   Build it for the same API level as PJSIP: 23 is the default of ``./configure-android``
+   (``APP_PLATFORM``) and of CMake (``ANDROID_PLATFORM``). A library built for a higher level
+   may use functions that older devices do not have, and the application then fails to load
+   on them.
 
 4. Create a ``lib`` directory and copy the libraries to it:
 
@@ -117,7 +122,8 @@ Download PJSIP tarballs from `PJSIP download page <https://pjsip.org/download.ht
 `pjproject GitHub repository <https://github.com/pjsip/pjproject>`__ to get the latest
 and greatest version.
 
-Extract or clone ``pjproject`` somewhere in your system. This tutorial uses PJSIP version 2.15.1.
+Extract or clone ``pjproject`` somewhere in your system. This tutorial was last tested with
+pjproject's development version after 2.18, in December 2026.
 
 
 What's next

@@ -1,0 +1,93 @@
+# Reports how far the docs are behind pjproject master: the changes merged there
+# that are not triaged for the docs yet (README.md, "Syncing the docs with
+# pjproject"). It reports only; the sync itself is run by a person.
+#
+# - The run's summary always shows the count and the changes.
+# - While there are changes to triage, one open issue with the label below lists
+#   them, updated by each run and closed when the docs are up to date again.
+# - The run fails when there are more than MAX_CHANGES changes, or the oldest is
+#   more than MAX_DAYS days old.
+
+name: Docs behind pjproject
+
+on:
+  schedule:
+    - cron: '0 6 * * 0'       # Sundays, 06:00 UTC
+  workflow_dispatch:
+  # To test the workflow during the overhaul; remove when it merges
+  push:
+    branches: [docs-overhaul]
+    paths:
+      - .github/workflows/sync-behind.yml
+      - tools/sync_pjproject.py
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: sync-behind
+  cancel-in-progress: false
+
+env:
+  MAX_CHANGES: 60
+  MAX_DAYS: 30
+  LABEL: pjproject-sync
+
+jobs:
+  behind:
+    name: Report the changes to triage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Cache Doxygen
+        uses: actions/cache@v4
+        with:
+          path: .venv/doxygen
+          key: doxygen-${{ runner.os }}-${{ hashFiles('tools/docs.py') }}
+
+      # Checks out the pjproject submodule with its full history
+      - name: Set up
+        run: python tools/docs.py setup
+
+      - name: Count the changes to triage
+        id: behind
+        run: |
+          python tools/docs.py sync-behind --max-changes "$MAX_CHANGES" \
+            --max-days "$MAX_DAYS" --report behind.md
+          cat behind.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open, update or close the issue
+        env:
+          COUNT: ${{ steps.behind.outputs.count }}
+        run: |
+          gh label create "$LABEL" --color 1d76db \
+            --description "pjproject changes to triage for the docs" 2>/dev/null || true
+          issue=$(gh issue list --label "$LABEL" --state open --limit 1 \
+            --json number --jq '.[0].number // empty')
+          title="$COUNT pjproject change(s) to triage for the docs"
+          if [ "$COUNT" -gt 0 ]; then
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --title "$title" --body-file behind.md
+            else
+              gh issue create --title "$title" --label "$LABEL" --body-file behind.md
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "$(cat behind.md)"
+          fi
+
+      - name: Fail when too far behind
+        if: steps.behind.outputs.over == 'true'
+        run: |
+          echo "::error::The docs are more than $MAX_CHANGES changes or $MAX_DAYS days behind pjproject master"
+          exit 1

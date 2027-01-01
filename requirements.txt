@@ -1,5 +1,10 @@
-sphinx>=2.4.3
-breathe>=4.14.1
-sphinx-rtd-theme>=1.0.0
-recommonmark
-sphinx-copybutton
+# Exact versions, so that Read the Docs and local builds use the same toolchain.
+# Use Python 3.13 or newer, as Read the Docs does. 3.12 also works (Sphinx 9.1 needs
+# it), but builds are slower.
+sphinx==9.1.1
+docutils==0.22.4
+breathe==5.1.0
+sphinx-rtd-theme==3.1.0
+sphinx-copybutton==0.5.2
+sphinxcontrib-googleanalytics==0.6
+sphinx-reredirects==1.1.0

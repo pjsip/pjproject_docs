@@ -8,7 +8,7 @@ NAT Traversal
    -  aggressive and regular nomination
    -  ICE option tag (:rfc:`5768`)
    -  IPv4, IPv6, NAT64 support
-   -  :any:`Trickle ICE </specific-guides/network_nat/trickle_ice>`, with support for the following standards:
+   -  :any:`Trickle ICE </guides/network/trickle-ice>`, since 2.11 (:pr:`2588`), with support for the following standards:
 
       * Trickle ICE (:rfc:`8838`)
       * Trickle ICE on SIP: (:rfc:`8840`)
@@ -20,15 +20,17 @@ NAT Traversal
 
    -  :rfc:`5766`
    -  DNS SRV resolution
-   -  UDP, TCP, :doc:`TLS </specific-guides/security/ssl>` client connection
+   -  UDP, TCP, :doc:`TLS </guides/security/ssl-tls>` client connection, with the TLS
+      server certificate verified (:rfc:`9525`) since 2.18 (:pr:`5278`)
    -  TCP allocations, `accept <https://github.com/pjsip/pjproject/issues/2197>`__ and 
       `connect <https://github.com/pjsip/pjproject/pull/2754>`__ mode 
       (:rfc:`6062`)
-   - IPv4/IPv6 allocations
+   - IPv4/IPv6 allocations (:rfc:`6156`)
 
 -  :ref:`uPnP <upnp>`
    
-   - Universal Plug and Play support for SIP UDP and media UDP transports
+   - Universal Plug and Play support for SIP UDP and media UDP transports, since 2.13
+     (:pr:`3184`)
 
 -  :ref:`STUN <stun>`:
 

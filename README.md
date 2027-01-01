@@ -1,520 +1,648 @@
-# docs.pjsip.org Project
+# pjproject_docs
 
-[![docs.pjsip.org](https://readthedocs.org/projects/pjsip/badge/?version=latest)](https://docs.pjsip.org/en/latest/)
+[![Documentation Status](https://readthedocs.org/projects/pjsip/badge/?version=latest)](https://docs.pjsip.org/en/latest/)
+[![Docs checks](https://github.com/pjsip/pjproject_docs/actions/workflows/check.yml/badge.svg?branch=master)](https://github.com/pjsip/pjproject_docs/actions/workflows/check.yml)
 
-(Note: see also [writing-guide.rst](docs/source/specific-guides/other/writing-guide.rst))
+This repository is the source of **https://docs.pjsip.org**, the documentation of
+[PJSIP](https://github.com/pjsip/pjproject). It holds:
 
-## Overview
+- authored pages in reStructuredText (`docs/source/**/*.rst`)
+- the Sphinx configuration (`docs/source/conf.py`)
+- pjproject itself, as a Git submodule (`docs/source/pjproject`), from which the
+  API reference is generated with Doxygen and Breathe
+- the tools that build and check the docs (`tools/`), and the state for keeping
+  them in step with pjproject (`sync/`)
 
-### Overview of the documentation infrastructure
+This README has two parts:
 
-The PJSIP docs at **https://docs.pjsip.org** is hosted by the *Read the Docs* (RTD) service. It contains:
-1. reference manuals (was at [pjsip.org/docs/latest/...](https://www.pjsip.org/docs/latest/pjlib/docs/html/index.htm)
-2. pjsua2 book (was at [pjsip.org/docs/book-latest](https://www.pjsip.org/docs/book-latest/html/index.html))
-3. wiki (previously at https://trac.pjsip.org/repos/) 
+- [Maintaining the docs with LLMs](#maintaining-the-docs-with-llms):
+  how the docs are kept, when an LLM agent does the work. Read this first.
+- [Reference: doing it by hand](#reference-doing-it-by-hand): every step in detail,
+  for people who do not use an agent, and for the agent itself.
 
-The PJSIP's RTD settings page is at https://readthedocs.org/projects/pjsip/. This page controls various aspects of the RTD page. Some will be explained below.
+## Contents
 
-The documentation repository is at https://github.com/pjsip/pjproject_docs. You are reading the README
-of that repository.
-
-
-### Contents
-
-- `docs/`
-    - `source/`
-        - `conf.py`: Sphinx conf
-        - `*.rst`: hand-written documentation
-        - `pjproject/`: Git submodule for pjproject
-        - `api/`
-            - `*.rst`: hand-written index files for API reference
-            - `generated/`: output directory of `breathe-apidoc`
-        - `pjsua2/`
-            - `*.rst`: PJSUA2 book (was pjsip-book)
-    - `build/`: output files will be placed here
-- `readthedocs.yml`: configuration for generating live RTD.
-- `requirements.txt`: Python modules required to build the docs
-- `Dockerfile`: to build Docker image.
-
-
-### Overview of the generation process
-
-There are three methods to build PJSIP RTD docs: 
-1. In the RTD server. This method is the simplest, and it's intended for routine operations such as
-   releasing new version or minor editing of the documentation.
-2. (locally) using provided Docker image. This is the preferred method for authoring/developing the
-   documentation.
-3. (locally) using manual installation, if you don't want to use the Docker image, or if you need
-   to understand how the Docker image is built.
-
-
-## Method 1: managing live documentation
-
-Use this method to perform routine tasks such as releasing new PJSIP version or editing of the documentation.
-
-This method doesn't require any software except git and text editor. In fact, you don't even need those as you can edit the files directly on GitHub (but this is not recommended).
-
-The live (RTD) docs in https://docs.pjsip.org are generated automatically whenever changes are pushed to the `pjproject_docs` repository (note: not the *pjproject* repository!). So remember that every commit will trigger costly build in RTD.
-
-You can see the live building process, as well as logs of all previous build processes from the **Builds** page (https://readthedocs.org/projects/pjsip/builds/). This comes handy when the build failed to investigate what went wrong.
-
-You can also manually trigger rebuilding of the doc by clicking **Build Version** from that page, but this shouldn't be necessary unless you modify something in the RTD settings and want to regenerate the docs.
-
-### Editing documentation
-
-Just pull *pjproject_docs* to your computer, edit, commit, and push the files. Once the files are pushed to GitHub, this will trigger a build process in RTD.
-
-Note: 
-
-- consider creating a branch when editing the docs, especially if the edit is not very trivial, to avoid excessive builds in RTD server.
-
-### Creating new documentation version for a new PJSIP release
-
-Follow the instructions in [Versioning the documentation](#versioning-the-documentation) section below.
-
-## Method 2: Using the Docker image
-
-We've provided an Ubuntu 22.04 Docker image that contains all the required software to develop the
-docs. It is equipped with two nice editors, **vim** and **tilde**, and it even contains pre-built
-documentation to get you started.
-
-Below are steps to use this method.
-
-### Install Docker
-
-Follow the installation instructions on https://www.docker.com/get-started/ to install Docker on
-your system (Linux, Mac, or Windows).
-
-### Pull and run pjproject-docs image
-
-```
-$ docker pull pjsip/pjproject-docs
-$ docker run -dit -p 8000:8000 --name=pjproject-docs pjsip/pjproject-docs
-(use `docker run -dit --platform=linux/amd64 -p 8000:8000 --name=pjproject-docs pjsip/pjproject-docs`
-if you use a non-amd64 machine (The requested image's platform (linux/amd64) does not match
-the detected host platform))
-```
-
-### Viewing local RTD
-
-Point your browser to http://localhost:8000 to view RTD served by the Docker container.
-
-### Open terminal to the Docker container
-
-```
-$ docker exec -it pjproject-docs bash
-```
-
-The next section explains how to edit and generate the docs.
-
-### Editing the docs
-
-(In the Docker container terminal)
-
-1. Go to `/root/pjproject_docs` directory to edit the files, rebuild the documentation etc. 
-   as explained in the next section (**Generating Documentation Locally**)
-   - Note: The container contains two nice text editors: **vim** and **tilde**. 
-     You may of course install other editors (or any other software, for that matter) 
-     using `apt-get install` as usual.
-2. The HTTP server is served by `python3 -m http.server` background process. It automatically
-   serves the latest generated HTML files in `docs/build/html` directory.
+- [Maintaining the docs with LLMs](#maintaining-the-docs-with-llms)
+  - [Set up on a new computer](#set-up-on-a-new-computer)
+  - [Get the latest changes](#get-the-latest-changes)
+  - [Keep the docs up to date with pjproject](#keep-the-docs-up-to-date-with-pjproject)
+  - [Release the docs for a PJSIP version](#release-the-docs-for-a-pjsip-version)
+  - [Change or add pages](#change-or-add-pages)
+  - [What CI checks](#what-ci-checks)
+  - [How the docs are published](#how-the-docs-are-published)
+- [Reference: doing it by hand](#reference-doing-it-by-hand)
+  - [Building the docs locally](#building-the-docs-locally)
+    - [Two kinds of build](#two-kinds-of-build)
+    - [1. Install the prerequisites](#1-install-the-prerequisites)
+    - [2. Clone the repository](#2-clone-the-repository)
+    - [3. Set up](#3-set-up)
+    - [4. Build](#4-build)
+    - [5. View the result](#5-view-the-result)
+  - [Checking your changes](#checking-your-changes)
+  - [Which pjproject the docs describe](#which-pjproject-the-docs-describe)
+  - [Syncing the docs with pjproject](#syncing-the-docs-with-pjproject)
+  - [Moving, renaming or removing a page](#moving-renaming-or-removing-a-page)
+  - [Pages converted from pjproject files](#pages-converted-from-pjproject-files)
+  - [Testing the example programs](#testing-the-example-programs)
+  - [Publishing](#publishing)
+    - [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)
 
 
-## Generating documentation locally
+## Maintaining the docs with LLMs
 
-The Docker container already contains cloned repository of the `pjproject-docs` in
-`/root/pjproject-docs`. You can pull, add, edit, modify, and push this repository as usual.
+The work on this repository is done with an LLM agent: you ask in your own words, and it
+follows this repository's instructions for agents (`CLAUDE.md` and the skills in
+`.claude/skills/`). For now the only agent supported is [Claude
+Code](https://claude.com/claude-code), which the steps below use. For anything beyond a
+trivial fix, it first proposes what it would change and waits for your yes. It then
+makes the change, builds a preview, runs the checks and stages the result for your
+review. It commits and pushes only when you tell it to. Linux, macOS and Windows are
+supported.
 
-Below are steps to generate the docs. Perform these steps in the Docker container terminal.
+### Set up on a new computer
 
-### Git pull
+You need Git, Python 3.13, Claude Code and, for syncing, the GitHub CLI (`gh`),
+signed in with `gh auth login`. Clone the repository and start Claude Code in it (on
+Windows, run `git config --global core.longpaths true` first):
 
 ```sh
-$ cd pjproject_docs
-(skip above if you are already in /root/pjproject_docs)
-$ git pull --recurse-submodules
-$ git submodule update --remote
+git clone --recurse-submodules https://github.com/pjsip/pjproject_docs.git
+cd pjproject_docs
+claude
 ```
 
-Note:
+Then ask it: *"Set up and build the docs."* It runs the setup command
+(`python tools/docs.py setup`), which checks out pjproject at the pinned commit and
+puts the pinned Python packages and Doxygen 1.9.8 in `.venv`, inside the
+repository; nothing is installed elsewhere. To view the result, run
+`python -m http.server` in `docs/build/html` and browse to http://localhost:8000.
 
-- if directory `docs/source/pjproject` is still empty, run:
+### Get the latest changes
 
+When the docs have changed on GitHub, for example after a sync or an edit made on
+another computer, ask Claude: *"Pull the latest changes."* It runs `git pull` in this
+repository, then the setup command again, and builds the docs.
+
+The setup command brings the build environment in step with the pull. A pull can move
+the pjproject pin, the pjproject commit the docs describe, while Git leaves the
+submodule at the old commit: the setup command checks out the pinned commit and
+removes the API pages generated from the old one. When nothing moved, it does
+nothing. You never pull pjproject in the submodule yourself: the pin moves only with
+a sync.
+
+### Keep the docs up to date with pjproject
+
+Start `claude` in the repository and type:
+
+```text
+/sync-pjproject
 ```
-$ git submodule update --init --recursive
+
+or ask in your own words, e.g. *"Sync the docs with pjproject up to 2026-12-31"*.
+
+Claude lists the changes merged into pjproject since the last sync, triages each one,
+and shows you a table of the doc changes it proposes. Nothing changes until you say
+yes. It then moves the pjproject pin, updates the pages, runs the checks and stages
+the result for your review.
+
+When a new feature needs a new page, Claude proposes it in that table too.
+
+### Release the docs for a PJSIP version
+
+When pjproject has tagged a release, start `claude` in the repository and ask, e.g.:
+
+```text
+Update the docs for the 2.19 release
 ```
 
-### Update requirements
+Claude syncs the docs up to the release tag, as above, and changes what the pages
+call unreleased ("in pjproject `master` after 2.18") into "since 2.19". When you say
+so, it commits on a branch and opens a pull request to `master`; once you have merged
+it, it tags `master` as `2.19` and pushes the tag. One step stays with you:
+activating version `2.19` on https://readthedocs.org/projects/pjsip/versions/, which
+publishes it as https://docs.pjsip.org/en/2.19/.
 
-New Python modules may be added to requirements after the docker image is created, so let's
-make sure all required Python modules are installed.
+### Change or add pages
 
-```cmd
-$ pip install -r requirements.txt
-```
+For any other change, one that does not come from a change in pjproject, start
+`claude` in the repository and say what you want, e.g. *"Add a section on
+call transfer to the PJSUA-LIB calls page"*, or *"Fix the wrong default on the
+jitter buffer page"*. Claude checks what the page says against the pjproject source,
+proposes the change, edits the pages, and builds the preview in `docs/build/html`
+for you to read. The rules it writes by are in the
+[writing guide](docs/source/contributing/writing-guide.rst).
 
-### Generate the docs
+### What CI checks
 
-#### 1. Set environment variable
+Two GitHub Actions workflows run by themselves:
 
-The `READTHEDOCS` environment variable is used to control whether Doxygen XML and *breathe*
-API docs needs to be regenerated. You need to set it to generate docs for different PJPROJECT
-versions. On the other hand, when you only edit the `.rst` files, there is no need to regenerate
-the Doxygen files, so unset it (`unset READTHEDOCS`). 
+- **Docs checks** (`.github/workflows/check.yml`): its job "Build and site checks"
+  runs `python tools/docs.py check`, the same checks Claude runs before staging (see
+  [Checking your changes](#checking-your-changes)), on every pull request to `master`
+  that is not a draft, and on every push to `master`. When it fails, the run's log
+  shows the failing check, and the warnings of the build are in the run's
+  `warnings-log` artifact. The release citations check runs as a job of its own in
+  the same workflow, "Release citations" (`python tools/docs.py citations`), so a
+  pull request lists it as a separate check, "Docs checks / Release citations", and
+  its log lists each citation to fix. A ruleset on `master` requires both checks:
+  changes reach `master` only through pull requests, merged once "Build and site
+  checks" and "Release citations" pass. Direct pushes, force pushes and deleting
+  `master` are refused, for everyone.
+- **Docs behind pjproject** (`.github/workflows/sync-behind.yml`) runs every Sunday
+  at 06:00 UTC and reports how far the docs are behind pjproject `master`
+  (`python tools/docs.py sync-behind`). While there are changes to triage, it keeps
+  one open issue, labeled `pjproject-sync`, that lists them, and closes it when the
+  docs are up to date again. Its run fails when more than 60 changes are waiting, or
+  the oldest has waited more than 30 days. It only reports: the sync is started by a
+  person, as above.
 
-To set the value:
-```
-$ export READTHEDOCS=True
-``` 
+### How the docs are published
+
+Read the Docs builds and publishes https://docs.pjsip.org/en/latest/ on every change
+to `master`. Work on a branch, and merge it with a pull request once its checks pass:
+`master` accepts no direct pushes (see [What CI checks](#what-ci-checks)).
 
 
-#### 2. Build the docs
+## Reference: doing it by hand
+
+This part explains every step that the first part leaves to the agent: for people
+who work without an agent, and for the agent itself.
+
+Read the Docs (RTD) builds and publishes the site whenever `master` is pushed.
+
+For heading levels, references to PJSIP symbols and cross-references, see the
+[writing guide](docs/source/contributing/writing-guide.rst). AI agents:
+see [CLAUDE.md](CLAUDE.md).
+
+Every command below is `python tools/docs.py ...`. Run it with Python 3.13 or
+newer: `python3` on Linux and macOS, `py` on Windows, if `python` is not that.
+Python 3.12 also works, but builds are slower.
+
+
+### Building the docs locally
+
+#### Two kinds of build
+
+| | Prose build | Full build |
+|---|---|---|
+| What it does | Builds the authored pages | Also runs Doxygen over pjproject and generates the API reference, as RTD does |
+| API reference pages | Missing | Generated |
+| Links to API symbols (`:cpp:any:`, `:c:macro:`) | Unresolved (plain text) | Resolved |
+| Needs | Git, Python | Git, Python, Doxygen (`setup` installs it) |
+| Time, fresh, on Linux and macOS (4 parallel jobs) | Seconds | About 2 to 3 minutes |
+| Time, fresh, on Windows | About 3 minutes | About 10 minutes |
+
+Both work on Linux, macOS and Windows. On Windows, builds are slower because
+Sphinx runs parallel jobs only on Linux and macOS, so a Windows build uses one CPU
+core. For faster builds on Windows, use WSL (Windows Subsystem for Linux): follow
+the Ubuntu steps below inside WSL, and clone into the Linux file system (such as
+your WSL home directory), not under `/mnt/c`.
+
+The prose build is enough to check that a page renders. After one full build,
+later prose builds reuse the generated API pages, so API links resolve in them as
+well, and a prose build after editing a page takes two to three minutes. Such a
+build runs as a single job: with the API reference in the build state, merging the
+results of parallel jobs takes far longer than reading a few pages. Repeat the
+full build when the pjproject submodule has moved.
+
+#### 1. Install the prerequisites
+
+You need Git and Python 3.13 or newer (3.12 also works, but builds are slower).
+Doxygen, which full builds need, is not a prerequisite: the setup step installs
+it inside the repository, in the version RTD uses.
+
+To sync the docs with pjproject (see
+[Syncing the docs with pjproject](#syncing-the-docs-with-pjproject)), you also need
+the GitHub CLI, `gh`, signed in to GitHub with `gh auth login`. Install it with
+`sudo apt install gh` (Debian, Ubuntu), `sudo dnf install gh` (Fedora),
+`brew install gh` (macOS) or `winget install GitHub.cli` (Windows).
+
+**Linux (Debian 13, Ubuntu 25.04 or newer)**
 
 ```sh
-$ cd docs
-$ make clean html
+sudo apt install git python3 python3-venv
 ```
 
-The result is `docs/build/html/index.html`. Now refresh the http://localhost:8000 page in the host
-computer to view the updated docs.
+**Linux (Ubuntu 24.04)**
 
-## How it works
-
-This section is just for information. 
-
-When running Sphinx's `make html`, or when building the doc in RTD server, the following processes happen:
-
-* `docs/source/conf.py` is read by sphinx
-* if `READTHEDOCS` environment variable is set to True, `doxygen` is run by `conf.py`. This outputs Doxygen XML files in various `pjproject/**/docs` directories.
-* `breathe-apidoc` is run by `conf.py`. This script reads Doxygen's XML files and outputs
-  `.rst` documentation for all files in `docs/source/api/generated` directory.
-* Sphinx then processes the `.rst` files and build a nice documentation.
-
-
-## Versioning the documentation
-
-RTD supports multiple versions of the docs. It does so by analyzing the Git *tags* of the **pjproject_docs** repository.
-
-By default, RTD only supports `latest` version of the doc, which corresponds to latest commit in Git `master` (again, of the `pjproject_docs` repository). If you wish to show the individual version, activate the version from https://readthedocs.org/projects/pjsip/versions/.
-
-For more info please see https://docs.readthedocs.io/en/stable/versions.html
-
-Follow the steps below to create documentation for specific PJSIP version.
-
-### Creating new documentation version
-
-#### 1a: get the source
-
-Pull the docs:
+Ubuntu 24.04 has Python 3.12. Install Python 3.13 from the deadsnakes PPA:
 
 ```sh
-$ cd pjproject_docs
-$ git pull
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt install git python3.13 python3.13-venv
 ```
 
-#### 1b: get the source (for Docker installation)
+and run the commands below with `python3.13`.
 
-Open terminal to the Docker container
-
-```
-$ docker exec -it pjproject-docs bash
-```
-
-All the remaining steps are done in the the terminal to the Docker container.
-
-Pull the docs:
+**Linux (Fedora)**
 
 ```sh
-$ cd pjproject_docs
-$ git pull --recurse-submodules
-$ git submodule update --remote
+sudo dnf install git python3
 ```
 
-Note:
+The setup step installs Doxygen on x86_64 only. On other machines, such as Arm,
+install Doxygen 1.9.8 yourself: Ubuntu 24.04's `doxygen` package is that version.
 
-- if directory `docs/source/pjproject` is still empty, run:
-
-```
-$ git submodule update --init --recursive
-```
-
-Set READTHEDOCS environment variable:
-
-Bash:
-```
-$ export READTHEDOCS=True
-``` 
-
-#### 2. Set which PJPROJECT version to build
-
-1. Edit `docs/source/conf.py` (note: use **tilde** or **vim**)
-2. Modify **`pjproject_tag`** to match the PJPROJECT Git **tag** which documentation is to be built. Example:
-   ```python
-   pjproject_tag = '2.10'
-   ``` 
-3. Save and close
-
-
-#### 3. Optional: build the docs locally
-
-You need to have local installation to do this. Build the docs by running these:
+**macOS**
 
 ```sh
-$ cd docs
-$ make clean html
+xcode-select --install          # Git
+brew install python             # needs Homebrew: https://brew.sh
 ```
 
-Then open `docs/build/html/index.html` to preview the result.
+**Windows** (PowerShell, as a normal user)
 
-#### 4. Git commit (but don't push yet)
+```powershell
+winget install Git.Git Python.Python.3.13
+```
+
+Leave out `Git.Git` if Git is already installed. winget would upgrade it, running
+the Git installer with its default options, which replaces your settings in Git's
+system configuration (`C:\Program Files\Git\etc\gitconfig`).
+
+The Git installer asks for administrator rights (a UAC prompt), so the command
+cannot run unattended: approve the prompt when it appears. If the prompt is
+declined or not answered in time, winget reports "You cancelled the
+installation"; run the command again.
+
+Open a new terminal afterwards, and check that `git --version` works and that
+`py --version` shows 3.13 or newer. If it shows an older Python, use `py -3.13`
+instead of `py` in the commands below.
+
+Then let Git use long paths:
+
+```powershell
+git config --global core.longpaths true
+```
+
+pjproject has paths of up to 164 characters inside the clone, and Windows limits a
+path to 260 characters. Without this setting, a clone in a directory whose path is
+longer than about 95 characters fails with "Filename too long". A clone that has
+failed this way cannot be repaired: delete it and clone again.
+
+#### 2. Clone the repository
 
 ```sh
-$ cd ..
-(You should be in `pjproject_docs` directory now)
-$ git add -u
-$ git commit -m 'Setting pjproject version to 2.10'
+git clone --recurse-submodules https://github.com/pjsip/pjproject_docs.git
+cd pjproject_docs
 ```
 
+The clone is about 150 MB. Without `--recurse-submodules`, the setup step below
+fetches the pjproject submodule.
 
-#### 5. Tag pjproject_docs
+#### 3. Set up
 
 ```sh
-$ git tag 2.10
+python tools/docs.py setup
 ```
 
-#### 6. Git push with tags
+This checks out the pjproject submodule at its pin, creates a Python virtual
+environment in `.venv`, and installs in it:
 
-Push the tags first then the code.
+- the exact package versions RTD uses (`requirements.txt`)
+- Doxygen 1.9.8, the version RTD uses, in `.venv/doxygen`: the official build
+  from Doxygen's GitHub releases (a download of 40 to 80 MB), checked against its
+  SHA-256. Other Doxygen versions resolve a different set of API references, so
+  `check` gives different results with them.
+
+Nothing is installed outside the repository, and a Doxygen installed elsewhere on
+the machine is not used. The other commands run inside `.venv` and use its Doxygen
+by themselves; there is nothing to activate. Where no official Doxygen build
+exists (Linux on Arm, for example), `setup` says so and the Doxygen on `PATH` is
+used; `setup`, `build --full` and `check` warn if it is not 1.9.8.
+
+Run `setup` again after `git pull` in this repository. If the pull moved the pjproject
+pin, it checks out the pinned commit in the submodule (it does not pull pjproject's
+`master`) and removes the API pages generated from the old commit; run `build --full`
+next. It leaves a submodule with modified files or unpushed commits
+alone, and says so. To start from scratch, delete `.venv` first.
+
+#### 4. Build
 
 ```sh
-$ cd pjproject_docs
-$ git push --tags
-$ git push
+python tools/docs.py build             # prose build
+python tools/docs.py build --full      # full build, with the API reference
 ```
 
-The last command would trigger a building process for version `latest` in RTD. 
+The HTML goes to `docs/build/html`. Add `--clean` to build from scratch.
 
-#### 7. See the building process
-
-Open https://readthedocs.org/projects/pjsip/builds/, there should be one that is currently 
-building (i.e. for `latest` version).
-
-You may wait until it is finished (it will take approximately 15 minutes) to make sure that 
-everything is okay, or otherwise continue to the next steps (but it will cause more than one 
-build processes to be started by RTD, which is okay).
-
-#### 8. Activate the version
-
-Go to https://readthedocs.org/projects/pjsip/versions/, and activate the new version and make it active and public.
-
-This will trigger a new build process for that version.
-
-#### 9. Wait the build process
-
-Wait until all build processes are finished.
-
-
-### Restoring documentation for latest master
-
-After a version is released, if you want to generate a documentation for the latest *master*
-(i.e. before next version is released), you need to do the following.
-
-#### 1. Set PJPROJECT version to *master*
-
-1. Edit `docs/source/conf.py`
-2. Set **`pjproject_tag`** `master`, e.g.:
-    ```python
-   pjproject_tag = 'master'
-   ``` 
-3. Save and close
-
-#### 2. Commit and Push
+#### 5. View the result
 
 ```sh
-$ cd pjproject_docs
-$ git add -u
-$ git commit -m ..
-$ git push
+python tools/docs.py serve
 ```
 
-Note that **you must not add any tags** to the `pjproject_docs` repository.
-
-#### 3. Watch the building process
-
-There should be a build process for the *latest* version.
+and browse to http://localhost:8000. Or open `docs/build/html/index.html` in a
+browser.
 
 
-### Handling errors
+### Checking your changes
 
-If the building fails, these are the steps to recreate the documentation.
+Before submitting changes, run:
 
-1. Investigate the error by looking at the build logs (in the Builds page)
-2. Fix the error.
-3. If the error is in the `latest` version, you just need to commit, push, and watch the building process in RTD.
-4. If the error is in the tagged version (e.g. `2.10`, etc.), then you need to delete the tag first:
+```sh
+python tools/docs.py check
+```
+
+It does a full build that re-reads every page with all warnings on (in
+`docs/build/check`), then checks that:
+
+- the authored pages have no warnings, except unresolved API references listed
+  in `tools/known_broken_refs.txt`. Fix a listed one and remove it from the list;
+  never add one. `--update-known-refs` rewrites the list from the current build.
+- every page published on `master` still exists, as a page or as a redirect to an
+  existing page, and every internal link resolves
+- every section of the pjproject files that pages are converted from is mapped to
+  a page
+- every change merged into pjproject `master` that the pin contains is triaged (see
+  [Which pjproject the docs describe](#which-pjproject-the-docs-describe))
+- every pull request cited with `:pr:` gives its release, and every change described
+  as "in pjproject ``master`` after X.Y" cites its pull request, or its commit or
+  advisory for a security fix (the
+  [writing guide](docs/source/contributing/writing-guide.rst), "Writing"). It lists
+  each problem with its page and line. `python tools/docs.py citations` runs this
+  check alone, in seconds, without `.venv`.
+
+The last lines show the result of each check; all must be `ok`. With `--no-api` it
+reuses the generated API pages instead of running Doxygen.
+
+GitHub Actions runs the same command on pull requests: see
+[What CI checks](#what-ci-checks).
+
+
+### Which pjproject the docs describe
+
+The docs describe the pjproject commit that the submodule is pinned to. The build
+uses that commit as it is and never checks out anything else. To see the pin:
+
+```sh
+git submodule status
+```
+
+The pin moves forward only with a sync, which brings the pages along with it: see
+the next section. `check` fails when the pin contains a change merged into
+pjproject `master` that has not been triaged.
+
+
+### Syncing the docs with pjproject
+
+A sync moves the pin forward one step, for example to the last change merged into
+pjproject `master` on a given day, and updates the pages for what changed. Each
+change in the step (a pull request, or a security fix merged from a private fork,
+named by its commit hash) is triaged: does it need a doc change, and which? The
+state is in `sync/`:
+
+- `sync/pjproject.toml`: `triaged`, the `master` commit up to which every change is
+  triaged, and the open items: doc work found but not done yet.
+- `sync/pjproject-done.md`: one row per finished change, with its verdict and the
+  pages it changed, one section per step.
+
+`check` fails when a change up to `triaged` is in neither file, in both, or still
+has the verdict `to triage`, and when the pin contains a change after `triaged`.
+`sync-status` shows where the triage stands.
+
+In Claude Code, `/sync-pjproject` runs these steps (the skill in
+`.claude/skills/sync-pjproject/SKILL.md`) and stops for approval before it changes
+anything. By hand:
+
+1. **Start** from a clean tree, on a new branch from `master`, with any name, for
+   example `sync/2026-12-25`. `sync-apply` refuses to run on `master`.
 
    ```sh
-   $ git tag -d <the tag>
-   $ git push --delete origin <the tag>
-   ``` 
+   python tools/docs.py setup
+   git switch -c sync/2026-12-25 master
+   ```
+
+   `setup` leaves the submodule at the pin, on a detached HEAD. When the pin has
+   commits that are not on pjproject `master` (header comment fixes whose pjproject
+   pull request is still open), check out the branch that holds them, and check
+   that its tip is the pin; otherwise `sync-apply` stops with "no local branch
+   points at it". During the docs overhaul, that branch is `docs-overhaul`:
+
+   ```sh
+   git -C docs/source/pjproject checkout docs-overhaul
+   git submodule status          # no "+": the branch's tip is the pin
+   ```
+
+2. **List the changes** of the step, up to a day, a commit or a release tag (by
+   default, the tip of `master`). Keep steps to about 60 changes.
+
+   ```sh
+   python tools/docs.py sync-list --until 2026-12-10
+   ```
+
+   It changes nothing; it only fetches pjproject first (not with `--no-fetch`). It
+   lists the open items from earlier steps, then the changes, with their labels and
+   files, in three groups:
+   - *to look at*: they touch public headers, build or configuration files, the
+     applications, samples or bindings, or a converted file, or they are labeled as
+     an enhancement or an API break. For a header change, it lists the names
+     declared on the changed lines and the pages that mention them;
+   - *to judge by title*: the rest, mostly bug fixes;
+   - *tests or CI only*.
+
+   A security fix shows its published security advisory (ID, severity, affected
+   versions, workaround) when there is one. Only published advisories are used.
+
+3. **Triage** each change. Read a pull request with `gh pr view 5474 -R
+   pjsip/pjproject` and `gh pr diff 5474 -R pjsip/pjproject`, a security fix with
+   `git -C docs/source/pjproject show 91d77e1b0`, and search the pages for the
+   feature, its names and options. Typical doc work: a new API, option or macro (the
+   page on the topic, and the features datasheet in `overview/`); a changed default
+   or behaviour (every page that states the old one); a new platform or build option
+   (Get Started); a pjsua command or option (`samples/pjsua-cli-manual`). A bug fix
+   needs no doc change, unless a page describes the bug, its workaround or the
+   limitation it removes. The verdicts: `no doc change`, `updated`, `new page`,
+   `datasheet`, `header comment` (a comment fixed in pjproject), or several of them.
+
+4. **Apply the step**, with the same `--until` or `--to`, first as a dry run:
+
+   ```sh
+   python tools/docs.py sync-apply --until 2026-12-10 --dry-run
+   python tools/docs.py sync-apply --until 2026-12-10 --no-fetch
+   ```
+
+   It moves the pin to the step's end, sets `triaged`, and adds the step's section
+   to `sync/pjproject-done.md` with a row per change, each with the verdict
+   `to triage`. When the pin has commits not yet in pjproject (header comment fixes
+   whose pjproject pull request is open), it merges the step's end into the pin's
+   branch in the submodule and pins the merge instead, so the fixes stay. If that
+   merge conflicts, it stops: resolve the conflicts in `docs/source/pjproject`,
+   commit the merge there, and run the same `sync-apply` again.
+
+5. **Update the pages.** Name the release and pull request of each change
+   described, as in `` since 2.18 (:pr:`5278`) ``. For a change not released yet,
+   write ```in pjproject ``master`` after 2.18 (:pr:`5474`)```, and keep the
+   part ``` ``master`` after 2.18 ``` on one line, so that the next release finds
+   it (see the writing guide). If `sync-status` shows that a converted file
+   changed, port it (see [Pages converted from pjproject files](#pages-converted-from-pjproject-files)).
+
+6. **Record the verdicts** in the step's section of `sync/pjproject-done.md`:
+   replace each `to triage` and fill in the pages. A change whose work must wait
+   (for example, it needs a Mac) moves from its row to the open items in
+   `sync/pjproject.toml`; an open item finished in this step moves to a row.
+
+7. **Check and commit.** After header comment changes, build with
+   `python tools/docs.py build --full --clean`. Then run `python tools/docs.py check`,
+   and commit the moved pin, the pages and `sync/` together, so that the history
+   records which pjproject commit the docs were checked against. If the pin is a
+   merge in the submodule, push the submodule's branch before this repository.
+
+**For a release**, say 2.19 (pjproject tags its releases on `master`): sync up to
+the tag (`sync-list --to 2.19`, `sync-apply --to 2.19`), then change each
+phrase ``` ``master`` after 2.18 ``` to `since 2.19`, reading each sentence, and
+publish the version (see [Releasing the docs for a PJSIP version](#releasing-the-docs-for-a-pjsip-version)).
 
 
-### (Only for local installation) Cleaning generated files
+### Moving, renaming or removing a page
 
-To clean up the `build` directory:
-
-```
-$ cd docs
-$ make clean
-```
-
-## Method 3: Manual installation
-
-These are for generating the docs locally if you do not wish to use the Docker image
-(note for RTD, the required installations are already specified in `readthedocs.yml`
-and `requirements.txt`). 
-
-Note that local installation is not required for releasing new documentation version (new pjproject version). You only need a text editor for that.
-
-Also note that these are only tested on Linux at the moment, and Windows will not work
-(because `conf.py` calls `./configure` to initialize the macros). Mac may work but untested.
-
-
-#### 1. Install Doxygen 1.8.4
-
-You need at least Doxygen 1.8.1 because Doxygen 1.5.1 is not suitable for Breathe.
-
-#### 2. Install Python
-
-We need Python version 3.7 or newer. It's also recommended to create `virtualenv` environment to avoid cluttering your main Python installation.
-
-#### 3. Clone pjproject_docs with the submodules
+Links to the live site must keep working. Move or rename pages with:
 
 ```sh
-$ git clone https://github.com/pjsip/pjproject_docs.git
-$ cd pjproject_docs
-$ git submodule update --init --recursive
+python tools/docs.py move guides/sip/dtmf guides/sip/sip-dtmf
 ```
 
-Note: the last command is for fetching the `pjproject` submodule in `docs/source/pjproject` directory.
+Page names are the path below `docs/source` without `.rst`; give several OLD NEW
+pairs, or `--file` with one pair per line, and `--dry-run` to see what would change.
+The command moves the pages, and the images beside them, with `git mv`, rewrites
+every reference to them in other pages, and adds a redirect from the old URL to
+`docs/source/redirects.txt` for each page published on `master`. The old URL then
+serves a small page that forwards the browser to the new one. Then give a new page
+its menu entry, if its section changed, and run `check`.
 
-#### 4. Install other requirements
-
-Run this command (maybe inside your virtualenv) to install the required Python modules:
-
-```cmd
-$ pip install -r requirements.txt
-```
+To remove a page, delete it and add a line to `docs/source/redirects.txt` with its
+name and the page that replaces it. The build fails if a redirected page still
+exists or the page it points to does not.
 
 
-#### 5. Check installation
+### Pages converted from pjproject files
 
-Check that the tools are available on the PATH by running the following:
-
-```
-$ doxygen -v
-$ sphinx-build --version
-$ breathe-apidoc --version
-```
-
-Below are the versions in my installations, just for reference:
-
-```
-1.9.1
-sphinx-build 5.1.0
-Breathe (breathe-apidoc) 4.34.0
-```
-
-#### 6. Generate documentation locally
-
-Follow instructions in [Generating documentation locally](#generating-documentation-locally)
-
-#### 7. Serving the documentation
+Some pages are converted from files in pjproject: the Zephyr RTOS guide from
+`README_Zephyr.md`. `sync/upstream-docs.toml` maps each section of such a file to
+its page, and records the pjproject commit the pages reflect. The pjproject file is
+the master copy: change it there first. To see what changed upstream since the
+last sync:
 
 ```sh
-$ cd docs/build/html
-$ python -m http.server
+python tools/docs.py sync-status
 ```
 
-And then open http://localhost:8000/docs/build/html
 
+### Testing the example programs
 
-## Generating Docker image
+The steps in this section are for Linux. On Windows, follow them in WSL (Windows
+Subsystem for Linux), in a clone in the Linux file system (such as your WSL home
+directory, not under `/mnt/c`), set up there with `python3 tools/docs.py setup`.
 
-### Install requirements
+The Getting Started pages show complete programs, built and run as
+shown here; the other pages use snippets, which must compile. Both need a C and C++
+compiler, Make, and the OpenSSL headers (for TLS and SRTP). On Debian and Ubuntu:
 
-Install the required software as explained in **Manual Installation** section above.
-
-### Fetch and generate documentation locally
-
-Follow the instructions in **Generate the Docs** section above.
-The objective is to copy this generated documentation to the Docker image file
-so that the image doesn't have to start from scratch.
-
-
-### Build the Docker image
-
-```
-$ cd pjproject_docs
-$ docker build --tag pjproject-docs .
+```sh
+sudo apt install build-essential libssl-dev
 ```
 
-### Test the image
+The PJSUA2 bindings also need SWIG and the language's toolchain (a JDK, .NET, or
+the Python headers); the language pages in Developing with PJSIP list them.
 
-Run a Docker container from the image with `docker run` (see above).
+Build pjproject in the submodule, which `setup` keeps at the pin. `-fPIC` is for the
+PJSUA2 bindings, whose libraries are shared:
 
-### Tag and upload the image
-
-This is for PJSIP team to upload the image to Docker hub repository:
-
-```
-$ docker tag pjproject-docs pjsip/pjproject-docs
-$ docker login
-$ docker push pjsip/pjproject-docs
-```
-
-## Cheatsheet
-
-Image related commands:
-
-```
-docker build --tag pjproject-docs .
-docker image ls
-docker image rm pjproject-docs
+```sh
+cd docs/source/pjproject
+./configure --disable-video --disable-libwebrtc CFLAGS=-fPIC
+make clean
+make
 ```
 
-Container related commands:
+`make clean` matters when the tree was built before with other flags: `make` does not
+rebuild what is up to date, so a library built without `-fPIC` would stay, and the
+bindings would fail to link.
 
-```
-docker run -dit -p 8000:8000 --name=pjproject-docs pjsip/pjproject-docs
-docker ps
-docker container ls
-docker exec -it pjproject-docs bash
-docker kill pjproject-docs
-docker start pjproject-docs
-docker container rm pjproject-docs
-```
+`configure` enables TLS and SRTP when it finds OpenSSL ("OpenSSL library found,
+SSL support enabled"). The build's files are ignored by Git, and Doxygen and Sphinx
+skip them, so the docs build as from a clean checkout. When the pin moves (after
+`setup`), run `make` again. For a CMake build, put the build directory outside the
+submodule.
 
-Repository related commands:
+To extract a page's code blocks into files, one per block:
 
-```
-docker tag pjproject-docs pjsip/pjproject-docs
-docker push pjsip/pjproject-docs
+```sh
+python tools/docs.py extract get-started/c /tmp/ex --lang c
 ```
 
-Service commands:
+Build a C or C++ one with `tools/examples.mk`, and run it:
 
+```sh
+cd /tmp/ex
+make -f /path/to/pjproject_docs/tools/examples.mk PJDIR=/path/to/pjproject_docs/docs/source/pjproject getting-started-1
+./getting-started-1
 ```
-sudo service docker start
-sudo systemctl start docker.socket
-```
 
-## More Info
+A snippet does not build on its own: put it in a function in a scratch file with the
+headers it needs, and build that file with `tools/examples.mk` in the same way.
 
-For reference:
 
-- https://docs.readthedocs.io/en/stable/index.html
-- http://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html
-- https://breathe.readthedocs.io/en/latest/index.html
-- https://breathe.readthedocs.io/en/latest/readthedocs.html
+### Publishing
 
+RTD builds `latest` (https://docs.pjsip.org/en/latest/) from `master` on every
+push. Each Git tag of this repository can be published as a version of the docs,
+such as https://docs.pjsip.org/en/2.18/. RTD project settings are at
+https://readthedocs.org/projects/pjsip/, and build logs at
+https://readthedocs.org/projects/pjsip/builds/.
+
+Each change to `master` starts an RTD build. `master` accepts changes only through
+pull requests whose two checks pass (see [What CI checks](#what-ci-checks)): work on a
+branch, and merge it with a pull request.
+
+#### Releasing the docs for a PJSIP version
+
+A release of the docs is a sync up to the release tag of pjproject, followed by a tag
+of the same name in this repository, which RTD publishes as a version. For example,
+for PJSIP 2.19:
+
+1. Sync up to the tag, as in
+   [Syncing the docs with pjproject](#syncing-the-docs-with-pjproject), with `--to`:
+
+   ```sh
+   git -C docs/source/pjproject fetch --tags origin
+   python tools/docs.py sync-list --to 2.19
+   python tools/docs.py sync-apply --to 2.19
+   ```
+
+   Triage every change and update the pages. Do not check out the tag in the
+   submodule by hand: that skips the triage, and `check` then fails.
+
+2. Change what the pages call unreleased to the release. Find the phrases with:
+
+   ```sh
+   grep -rn '``master`` after 2.18' docs/source --include=*.rst
+   ```
+
+   "in pjproject ``master`` after 2.18 (:pr:`N`)" becomes "since 2.19 (:pr:`N`)". Read
+   each sentence; some need more than the phrase replaced.
+
+3. Run `python tools/docs.py check`; it must pass. The build prints "Using pjproject
+   version 2.19".
+4. Commit on a branch, open a pull request to `master`, and merge it once both checks
+   pass.
+5. Tag the merged commit on `master` and push the tag:
+
+   ```sh
+   git fetch origin
+   git tag 2.19 origin/master
+   git push origin 2.19
+   ```
+
+6. On https://readthedocs.org/projects/pjsip/versions/, activate version `2.19`.
+
+`latest` then shows 2.19 as well, until the next sync moves the pin to a newer
+pjproject.
+
+If the build of a tag fails, fix the problem with a pull request to `master`, then move
+the tag to the new commit: `git tag -f 2.19 origin/master` (after `git fetch origin`) and
+`git push -f origin 2.19`. Tags are not covered by the ruleset.
+
+With Claude Code, ask *"Update the docs for the 2.19 release"*: it does steps 1 to 3,
+commits and opens the pull request when you tell it to, tags and pushes the tag once
+you have merged it, and leaves step 6 to you.

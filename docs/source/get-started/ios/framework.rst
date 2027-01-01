@@ -58,8 +58,9 @@ release:
    pod 'PJSIP', :podspec =>
      'https://github.com/pjsip/pjproject/releases/download/<version>/PJSIP.podspec'
 
-**Manually.** Download ``PJSIP-<version>-ios.xcframework.zip`` from the release (2.18 itself has
-``PJSIP.xcframework.zip``), unzip it, and continue with :ref:`ios_framework_use`.
+**Manually.** Download ``PJSIP.xcframework.zip`` from the release, unzip it, and continue with
+:ref:`ios_framework_use`. The releases after 2.18 name it ``PJSIP-<version>-ios.xcframework.zip``
+(in pjproject ``master`` after 2.18, :pr:`5453`).
 
 
 Build the framework
@@ -119,7 +120,7 @@ Objective-C++ (``.mm``) and C++ sources only.
 
    PJSIP functions may only be called from threads that PJSIP knows. Register any other thread,
    e.g. the main thread when PJSIP was started from another one, with ``pj_thread_register()``
-   before calling them. See :doc:`/specific-guides/develop/init_shutdown_thread`.
+   before calling them. See :doc:`/guides/internals/threads-init-shutdown`.
 
 
 Using the framework in the ipjsua sample

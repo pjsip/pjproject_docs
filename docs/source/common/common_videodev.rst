@@ -11,11 +11,13 @@ Supported capture devices:
 - :ref:`colorbar`
 - :ref:`dshow`
 - :ref:`ffmpeg_capture`
+- :ref:`null_video`
 - :ref:`video4linux`
 
 Supported renderer devices:
 
 - :ref:`metal`
+- :ref:`null_video`
 - :ref:`opengl`
 - :ref:`sdl`
 - :ref:`UIView (iOS) <avfoundation>`

@@ -16,29 +16,11 @@ Open the apps in Android Studio
 ----------------------------------------
 Launch **Android Studio**, open the project at :source:`pjsip-apps/src/swig/java/android`.
 
-.. tip::
-
-  If you encounter errors (in the *Build* tab), something like:
-   
-   
-  ::
-
-    android: failed, Your build is currently configured to use incompatible 
-    Java 21.0.4 and Gradle 7.5. Cannot sync the project..
-    We recommend upgrading to Gradle version 8.9.
-    The minimum compatible Gradle version is 8.5.
-
-    Possible solutions:
-    * Upgrade to Gradle 8.9 and re-sync.
-    * Upgrade to Gradle 8.5 and re-sync.
-
-  Just follow the recommendation to upgrade to Grandle newer version by clicking
-  **Upgrade to Gradle 8.9 and re-sync** above.
-
-  Once the upgrade completes (you see *BUILD SUCCESSFUL* message), follow the pop-up recommendation
-  to upgrade the project *Android's Gradle plugin* by following **AGP Upgrade Assistant** suggestion
-  (or choose **Tools > AGP Upgrade Assistant..** from the menu).
-
+The project's Gradle wrapper (Gradle 8.11.1, with the Android Gradle plugin 8.9) builds
+with the JDK that comes with current Android Studio. To build from the command line
+instead, set ``ANDROID_HOME`` to the Android SDK and run ``./gradlew assembleDebug`` in
+the project directory; the APK of the Java sample is then in
+``app/build/outputs/apk/demo/debug/``.
 
 Once loaded properly, the project tree will look something like this:
 
@@ -206,7 +188,7 @@ and add STUN server.
 Notes on video quality
 ----------------------------------------
 Video quality can be improved by increasing the bitrate. See
-:doc:`/specific-guides/video/codec_params` for more information.
+:doc:`/guides/video/video-codec-parameters` for more information.
 
 For reference, the call above was using 320x240 video resolution and about 260 Kbps average bitrate
 on both transmit and receive side.

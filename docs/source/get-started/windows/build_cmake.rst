@@ -1,13 +1,15 @@
-Build with CMake
-=======================================================================================
+Building PJSIP for Windows with CMake
+=====================================
 
 This page builds PJSIP with CMake and Visual Studio. CMake generates a Visual Studio solution and
-builds it; the result is the same libraries and applications as :doc:`build_vs`.
+builds it; the result is the same libraries and applications as :doc:`build_vs`. The
+requirements, the C run-time library, and the SSL and video libraries are in
+:doc:`build_instructions`.
 
 .. note::
 
-   Supported since release 2.18. See :doc:`/get-started/cmake/index` for its status, and
-   :doc:`/get-started/cmake/build_instructions` for CMake in general.
+   Supported since release 2.18. See :doc:`/get-started/build-systems/cmake/index` for its status, and
+   :doc:`/get-started/build-systems/cmake/build_instructions` for CMake in general.
 
 .. contents:: Table of Contents
     :depth: 3
@@ -16,10 +18,12 @@ builds it; the result is the same libraries and applications as :doc:`build_vs`.
 Supported Targets
 -----------------
 
-The CMake build is tested on Windows x64 with Visual Studio 2022.
+The CMake build is tested on Windows x64 with Visual Studio 2022. pjproject's CI also builds it
+for 32-bit (``-A Win32``), without running the tests.
 
-The 32-bit and ARM64 targets are not validated with CMake; use :doc:`build_vs` for them. For
-MinGW-w64, see :ref:`Windows, MinGW-w64 <cmake_windows_mingw>` on the CMake page.
+pjproject's CI does not build the ARM64 target with CMake. ``-A ARM64`` builds it, with Visual
+Studio's ARM64 build tools and libraries built for ARM64 (see :doc:`build_instructions`). For
+MinGW-w64, see :doc:`mingw`.
 
 
 Build Preparation
@@ -36,9 +40,8 @@ Requirements
 Tools and SDKs
 ^^^^^^^^^^^^^^
 
-* **Visual Studio 2022**, any edition, or the *Build Tools for Visual Studio 2022*, with the
-  **Desktop development with C++** workload. The workload includes the Windows SDK and the
-  *C++ CMake tools for Windows*, which is Visual Studio's own CMake.
+* Visual Studio 2022, see :doc:`build_instructions`. Its **Desktop development with C++**
+  workload includes the *C++ CMake tools for Windows*, which is Visual Studio's own CMake.
 * **CMake 3.28** or newer: Visual Studio's own, or one from
   `cmake.org <https://cmake.org/download/>`__. Check with ``cmake --version``; Visual Studio's
   shows a ``-msvc`` suffix, e.g. ``cmake version 3.31.6-msvc6``.
@@ -78,7 +81,7 @@ The following libraries are optional, but they will be used if they are found:
   Windows' own Schannel, which needs no library.
 * `Opus <https://opus-codec.org/>`__, and the video libraries below.
 
-Other optional libraries are listed in :doc:`/get-started/cmake/options`.
+Other optional libraries are listed in :doc:`/get-started/build-systems/cmake/options`.
 
 .. _windows_cmake_crt:
 
@@ -94,27 +97,17 @@ Other optional libraries are listed in :doc:`/get-started/cmake/options`.
    libs*). Build each library for the runtime of the configuration that uses it, or build PJSIP
    with the static runtime, see :ref:`windows_cmake_static_crt`.
 
+.. _windows_cmake_video:
+
 Video Support
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
 
-The following components are used for video:
-
-#. **DirectShow**, for camera capture. It is part of the Windows SDK and used by default.
-#. `SDL <http://www.libsdl.org/>`__ **version 2.0**, for rendering. Get the
-   ``SDL2-devel-<version>-VC.zip`` development package; CMake finds SDL2 through the CMake package
-   files in its ``cmake`` directory, see :ref:`windows_cmake_libs`.
-#. libyuv, for format conversion. It is bundled in :source:`third_party/` and built by default.
-#. For video codecs:
-
-   * H.264: :ref:`openh264`.
-   * VP8 and VP9: :ref:`libvpx`. The libvpx build command in :doc:`build_vs` has
-     ``--enable-static-msvcrt``, which builds it for the static runtime; leave it out for the DLL
-     runtime, see :ref:`the C runtime <windows_cmake_crt>` above.
-
-.. tip::
-
-   For more information about using the video, see :any:`/pjsua2/using/media_video` and the
-   deep-dive pages under :ref:`video_guide_toc`.
+Video is enabled by default, with DirectShow capture and the bundled libyuv. For rendering and
+codecs, get SDL 2 and the codec libraries, see :ref:`windows_video`; CMake uses each one it
+finds. It finds SDL 2 through the CMake package files in the ``cmake`` directory of its
+development package, and OpenH264 and libvpx through their install prefix; see
+:ref:`windows_cmake_libs`. Build libvpx without ``--enable-static-msvcrt``, for the DLL runtime
+that CMake uses (:ref:`windows_libvpx`).
 
 
 Configuring
@@ -153,7 +146,13 @@ install prefix, the directory holding ``include/`` and ``lib/``, in ``CMAKE_PREF
    > cmake -B cmake-build -G "Visual Studio 17 2022" -A x64 "-DCMAKE_PREFIX_PATH=C:/deps"
 
 or as ``<Package>_ROOT``, e.g. ``-DOPUS_ROOT=C:/deps/opus``. For SDL2, point ``SDL2_DIR`` at the
-``cmake`` directory of the development package, e.g. ``-DSDL2_DIR=C:/deps/SDL2-2.30.9/cmake``.
+``cmake`` directory of the development package. For example, for OpenH264 and SDL 2 installed as
+in :ref:`windows_video`:
+
+.. code-block:: powershell
+
+   > cmake -B cmake-build -G "Visual Studio 17 2022" -A x64 "-DCMAKE_PREFIX_PATH=C:/deps/openh264" `
+       "-DSDL2_DIR=C:/deps/SDL2-2.32.10/cmake"
 
 .. note::
 
@@ -177,7 +176,7 @@ Check that the intended features are detected by observing the ``cmake`` output,
    -- [pjmedia] Checking if SDL2 is available - yes (PJMEDIA_WITH_VIDEODEV_SDL)
 
 A library that is not found, or that is found but cannot be linked, is left out, and the build goes
-on without the feature. Its line then ends in ``no``, with the option that was turned off. Lines
+on without the feature. Its line then says ``available - no``, with the option that was turned off. Lines
 starting with ``[!]`` report other things left out.
 
 Features Customization
@@ -190,7 +189,7 @@ Configuration/customization is specified as ``-D<option>=<value>`` arguments, fo
 
    > cmake -LH -N cmake-build
 
-All the options are described in :doc:`/get-started/cmake/options`. The Windows-native ones:
+All the options are described in :doc:`/get-started/build-systems/cmake/options`. The Windows-native ones:
 
 .. list-table::
    :header-rows: 1
@@ -212,7 +211,7 @@ All the options are described in :doc:`/get-started/cmake/options`. The Windows-
 .. note::
 
    PJSIP's libraries are static with Visual Studio; ``-DBUILD_SHARED_LIBS=ON`` is not supported.
-   For a single DLL, use the SWIG bindings, see :doc:`/get-started/cmake/options`.
+   For a single DLL, use the SWIG bindings, see :doc:`/get-started/build-systems/cmake/options`.
 
 .. _windows_cmake_config_site:
 
@@ -283,7 +282,7 @@ To use Windows' own Schannel instead, which needs no SSL library:
    > cmake -B cmake-build -G "Visual Studio 17 2022" -A x64 -DPJLIB_WITH_SSL=schannel
 
 With ``PJLIB_WITH_SSL`` set, configure stops if the backend cannot be used, rather than building
-without TLS. See :any:`/specific-guides/security/ssl` for the backends.
+without TLS. See :any:`/guides/security/ssl-tls` for the backends.
 
 .. _windows_cmake_static_crt:
 
@@ -412,4 +411,4 @@ configuration as built:
    > cmake --install cmake-build --config Release --prefix C:/pjsip
 
 Besides the headers, and the libraries in ``C:\pjsip\lib``, e.g. ``libpj-Release.lib``, this installs
-``pjsua``, and a CMake package for ``find_package(Pj)``; see :doc:`/get-started/cmake/using`.
+``pjsua``, and a CMake package for ``find_package(Pj)``; see :doc:`/get-started/build-systems/cmake/using`.

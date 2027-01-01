@@ -19,6 +19,12 @@ tested at SIP Interoperability Event (`SIPit <https://www.sipit.net>`__) since 2
 
 PJSIP development is hosted at https://github.com/pjsip/pjproject
 
+PJSIP takes security seriously: it publishes a security advisory for every
+vulnerability it fixes, is fuzzed continuously by OSS-Fuzz and analyzed by CodeQL and
+Coverity, and supports TLS, SRTP and digest authentication. See
+:doc:`/overview/security` for the advisories, how to report a vulnerability, and the
+security features.
+
 
 Libraries Architecture
 =========================================
@@ -39,8 +45,8 @@ There are also low level libraries that abstracts operating system differences
 
 .. note::
 
-    Later in :any:`get_started_toc` we will discuss considerations for selecting
-    :ref:`which_api_to_use`
+    In :any:`developing_toc`, :ref:`which_api_to_use` compares the APIs, by
+    programming language and platform.
 
 To avoid naming confusion between PJSIP as organization name (as in 
 `PJSIP.ORG <https://pjsip.org>`__) and PJSIP as libraries that provide SIP protocol

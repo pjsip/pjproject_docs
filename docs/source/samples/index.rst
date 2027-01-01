@@ -3,6 +3,8 @@ All Samples
 .. toctree::
    :maxdepth: 1
 
+   pjsua </samples/pjsua>
+
 .. include:: /api/pjsua2/samples.rst
    
 .. include:: /api/pjsua-lib/samples.rst

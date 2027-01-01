@@ -1,5 +1,5 @@
-Build with CMake
-=======================================
+Building PJSIP for Android with CMake
+=====================================
 
 In this section, we will build PJSIP as a native library for Android, and
 :doc:`PJSUA2 API </api/pjsua2/index>` Java/JNI interface that can be used by Android Java and
@@ -8,7 +8,7 @@ applications use it the same way.
 
 .. note::
 
-   Supported since release 2.18. See :doc:`/get-started/cmake/index` for CMake in general.
+   Supported since release 2.18. See :doc:`/get-started/build-systems/cmake/index` for CMake in general.
 
 
 .. contents:: Configuration and build steps:
@@ -59,7 +59,7 @@ Using ``OPENSSL_DIR`` and ``OBOE_DIR`` environment variables that we set earlier
 .. code-block:: shell
 
    $ cd /path/to/pjproject
-   $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.0.12916984
+   $ export ANDROID_NDK_ROOT=/home/whoever/Android/android-sdk/ndk/28.2.13676358
    $ cmake -B build-android \
          -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake \
          -DCMAKE_BUILD_TYPE=Release \
@@ -92,8 +92,8 @@ Use it without Oboe, or with an Oboe built as a static library.
      e.g. ``build-android-x86_64``.
    * Other libraries built for Android are found the same way, from their ``<Package>_ROOT``,
      e.g. ``-DOPUS_ROOT=...`` or ``-DOpenH264_ROOT=...``.
-   * More options, such as disabling a codec, are in :doc:`/get-started/cmake/options`.
-   * Everyday CMake commands are in :doc:`/get-started/cmake/build_instructions`.
+   * More options, such as disabling a codec, are in :doc:`/get-started/build-systems/cmake/options`.
+   * Everyday CMake commands are in :doc:`/get-started/build-systems/cmake/build_instructions`.
 
 Specifying Android API level
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -161,7 +161,7 @@ Check that all the intended features are detected by observing the configure out
      -- [pjmedia] Checking if Oboe is available - yes (PJMEDIA_WITH_AUDIODEV_OBOE)
 
 A feature whose library is not found is switched off and configure carries on; look for lines
-starting with ``-- [!]``.
+with ``available - no``, and for lines starting with ``-- [!]``, which report other things left out.
 
 With the Oboe AAR, configure also warns that ``liboboe.so`` is not packaged with the bindings'
 library. That is expected: it is copied in :ref:`a later step <android_cmake_copy_libs>`. The final values can be listed with:
@@ -200,25 +200,16 @@ removed. Keep your application's own sources in another package, or in a subpack
 ``org.pjsip.pjsua2.app`` as the sample application does; those are left alone. ``libc++_shared.so`` is left out when building with
 ``-DANDROID_STL=c++_static``.
 
+To build the command-line sample app too, add ``-DPJ_BUILD_PJSUA_ANDROID=ON``, in pjproject
+``master`` after 2.18 (:pr:`5459`); see :doc:`cli-sip-client`.
+
 
 .. _android_cmake_copy_libs:
 
 Copy third party native libraries
 -----------------------------------------------------
-As with :doc:`build_gnu`, third party libraries that are shared libraries must be packaged with the
-application. Follow :ref:`android_copy_3rd_party_libs`; with the setup in :doc:`requirements`:
-
-* **Oboe**: copy ``liboboe.so``, which the Oboe AAR has as a shared library only.
-* **OpenSSL**: nothing to copy, as it was built as static libraries.
-* **libc++_shared.so**: nothing to copy, CMake has done it.
-
-To check what ``libpjsua2.so`` needs, run the NDK's ``llvm-readelf``; every library listed that is
-not part of Android has to be in ``jniLibs/<ARCH>``:
-
-.. code-block:: shell
-
-   $ $ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/*/bin/llvm-readelf -d \
-         build-android/pjsip-apps/src/swig/libpjsua2.so | grep NEEDED
+Copy the third party libraries that are shared libraries to the application, as described in
+:ref:`android_copy_3rd_party_libs`.
 
 
 .. _android_cmake_gradle:
@@ -231,9 +222,13 @@ four architectures in one go:
 .. code-block:: shell
 
    $ cd pjsip-apps/src/swig/java/android
-   $ ./gradlew -PpjBuildWithCMake=true :app:assembleDebug
+   $ ./gradlew -PpjBuildWithCMake=true :app:assembleDebug \
+               -Dorg.gradle.jvmargs=-Xmx4g
 
-This needs CMake 3.28 or newer and Ninja, either from the SDK Manager or on ``PATH``. It uses
+Without ``-Dorg.gradle.jvmargs=-Xmx4g``, Gradle runs out of memory while packaging the APK
+(``java.lang.OutOfMemoryError`` in ``packageDemoDebug``): the project sets no Gradle heap, and
+the libraries of four architectures are packaged unstripped. This needs CMake 3.28 or newer
+and Ninja, either from the SDK Manager or on ``PATH``. It uses
 the NDK at ``ANDROID_NDK_ROOT`` when that is set, and otherwise one installed with the SDK
 Manager. It builds with the
 default options only, so without OpenSSL and Oboe unless they are added to the ``arguments`` in

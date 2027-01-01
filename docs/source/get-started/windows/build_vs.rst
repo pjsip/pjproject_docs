@@ -1,286 +1,154 @@
-Build with the Visual Studio solution
-=======================================
+Building PJSIP for Windows with Visual Studio
+=============================================
 
-This page builds PJSIP with the Visual Studio solution files shipped in pjproject. See
-:doc:`build_cmake` for the CMake alternative.
+This page builds PJSIP with the Visual Studio solution shipped in pjproject,
+``pjproject-vs14.sln``. The requirements, the C run-time library, and the SSL and video libraries
+are in :doc:`build_instructions`. The solution's projects, configurations and output names are
+in :doc:`/get-started/build-systems/visual-studio`. See :doc:`build_cmake` for the CMake
+alternative.
 
 .. contents:: Table of Contents
-    :depth: 3
+   :depth: 2
+   :local:
 
-.. note::
-   
-   For building with mingw-w64 see :any:`/specific-guides/build_int/mingw`. 
 
-.. note:: 
+Preparation
+-----------
 
-   PJSIP does not provide DLL projects for Windows, but please see 
-   :doc:`Building Dynamic Link Libraries </api/generated/pjlib/group/group__pj__dll__target>` 
-   page in PJLIB documentation on how to build these DLL.
+#. :doc:`Get the source code </get-started/getting>`.
+#. Create ``pjlib/include/pj/config_site.h``, even empty, and put PJSIP's settings in it; see
+   :ref:`config_site.h`. The solution does not create it, and the build fails without it.
 
-Build Preparation
-------------------
 
-#. :doc:`Getting the source code </get-started/getting>` if you haven't already.
-#. Customize :ref:`config_site.h`
+.. _windows_vs_lib_dirs:
 
-Requirements
--------------
+Adding the directories of other libraries
+-----------------------------------------
 
-Host requirements
-^^^^^^^^^^^^^^^^^
+The solution does not know where libraries such as OpenSSL, SDL 2 or OpenH264 are. Add their
+``include`` directories to the include path and their library directories to the library path,
+in one of these ways:
 
-A Windows version that Visual Studio 2022 supports, e.g. Windows 10 or 11.
+- In the per-user property sheet, ``%LOCALAPPDATA%\Microsoft\MSBuild\v4.0\Microsoft.Cpp.x64.user.props``
+  (``Win32`` and ``ARM64`` have their own), which every project of the solution imports. It
+  applies to every Visual Studio project of the user. For example, for SDL 2 and OpenH264 in
+  ``C:\deps``:
 
+  .. code-block:: xml
 
-Windows on ARM Support
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     <?xml version="1.0" encoding="utf-8"?>
+     <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+       <PropertyGroup>
+         <IncludePath>C:\deps\SDL2-2.32.10\include;C:\deps\openh264\include;$(IncludePath)</IncludePath>
+         <LibraryPath>C:\deps\SDL2-2.32.10\lib\x64;C:\deps\openh264\lib;$(LibraryPath)</LibraryPath>
+       </PropertyGroup>
+     </Project>
 
-Please refer to :pr:`2807` for more information.
+- In the *VC++ Directories* page of the properties of each project that needs them, for each
+  configuration and platform.
 
-Tools and SDKs
-^^^^^^^^^^^^^^
+PJSIP links the libraries it uses itself, with ``#pragma comment(lib, ...)``, so they need not
+be added to the linker input. To link one in your project instead, for example as part of a
+combined library, set its switch to 0 in ``config_site.h`` (since release 2.18):
+``PJ_AUTO_LINK_SSL_LIBS``, ``PJMEDIA_AUTO_LINK_SDL_LIBS``, ``PJMEDIA_AUTO_LINK_OPENH264_LIBS``,
+``PJMEDIA_AUTO_LINK_VPX_LIBS``, ``PJMEDIA_AUTO_LINK_OPUS_LIBS`` or
+``PJMEDIA_AUTO_LINK_FFMPEG_LIBS``.
 
-The Visual Studio based project files can be used with:
 
-* **Microsoft Visual Studio 2022**, any edition, with the **Desktop development with C++**
-  workload, which includes the Windows SDK.
+.. _windows_vs_tls:
 
-.. warning::
+Enabling TLS
+------------
 
-   Since release 2.18:
+To use Windows' own Schannel, which needs no library, add to ``config_site.h``:
 
-   * Microsoft Visual Studio 2015, 2017 and 2019 are **deprecated**. They can still open
-     ``pjproject-vs14.sln``, but are no longer tested.
-   * The Visual Studio 2005 solution, ``pjproject-vs8.sln``, and its projects are **removed**,
-     and with them the support for Visual Studio 2005, 2008 and 2012, and the Windows Mobile
-     project files. Use release 2.17 or earlier with these.
+.. code-block:: c
 
-In addition, the following is optional:
+   #define PJ_HAS_SSL_SOCK   1
+   #define PJ_SSL_SOCK_IMP   PJ_SSL_SOCK_IMP_SCHANNEL
 
-* One of SSL library, as specified in :any:`/specific-guides/security/ssl` (see below for
-  installing OpenSSL)
+To use OpenSSL instead (see :ref:`windows_openssl`), add its ``include`` directory, for example
+``C:\Program Files\OpenSSL-Win64\include``, and its library directory for the C run-time library
+of the configuration, for example ``C:\Program Files\OpenSSL-Win64\lib\VC\x64\MD`` for
+``Release``, as described :ref:`above <windows_vs_lib_dirs>`. Then add to ``config_site.h``:
 
+.. code-block:: c
 
-.. _windows_openssl:
+   #define PJ_HAS_SSL_SOCK   1
 
-Installing OpenSSL
-^^^^^^^^^^^^^^^^^^^^^^^^
-To install OpenSSL SDK from a binary distribution, e.g. the
-`Win64 OpenSSL <https://slproweb.com/products/Win32OpenSSL.html>`__ installer:
+OpenSSL is the default backend when ``PJ_HAS_SSL_SOCK`` is set. PJSIP links ``libssl`` and
+``libcrypto`` (``ssleay32`` and ``libeay32`` before OpenSSL 1.1). See
+:doc:`/guides/security/ssl-tls` for using TLS.
 
-#. Install OpenSSL SDK to any folder (e.g. ``C:\Program Files\OpenSSL-Win64``)
-#. Add OpenSSL DLL location to the system PATH.
-#. Add OpenSSL include path to Visual Studio includes search directory. Make sure that
-   OpenSSL header files can be accessed from the program with ``#include <openssl/ssl.h>``
-   construct.
-#. Add OpenSSL library path to Visual Studio library search directory. Make sure the following
-   libraries are accessible:
 
-    * ``libcrypto`` and ``libssl`` (OpenSSL 1.1 or newer), or ``libeay32`` and ``ssleay32``
-      (older OpenSSL).
+.. _windows_vs_video:
 
-      You must use the same run-time option for PJSIP and the OpenSSL libraries.
-      If you compile PJSIP with Multithreaded Debug (/MTd), you need to use the same
-      run-time option when compiling the library. Please consult the library's doc for more details.
-      The Win64 OpenSSL installer has a library directory for each run-time option, e.g.
-      ``lib\VC\x64\MTd`` for /MTd.
+Enabling video
+--------------
 
-PJSIP links these libraries itself, with ``#pragma comment(lib, ...)``. To link them in your
-project instead, e.g. as part of a combined library, set ``PJ_AUTO_LINK_SSL_LIBS`` to 0 in
-:any:`config_site.h` (since release 2.18).
+Get the video libraries, see :ref:`windows_video`, and add the directories of SDL 2 and of the
+codec libraries, as described :ref:`above <windows_vs_lib_dirs>`. Then add to ``config_site.h``:
 
-Then to enable TLS transport support in PJSIP, please check :any:`/specific-guides/security/ssl`.
+.. code-block:: c
 
+   #define PJMEDIA_HAS_VIDEO             1
+   #define PJMEDIA_HAS_OPENH264_CODEC    1
+   #define PJMEDIA_HAS_LIBYUV            1
+   #define PJMEDIA_VIDEO_DEV_HAS_SDL     1
+   #define PJMEDIA_VIDEO_DEV_HAS_DSHOW   1
 
-Video support
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+DirectShow and libyuv are built by the solution, by its ``libbaseclasses`` and ``libyuv``
+projects. For libvpx, add:
 
-Additional requirements
-```````````````````````
+.. code-block:: c
 
-#. **DirectShow**, for camera capture. Its headers and libraries are part of the Windows SDK,
-   and the DirectShow base classes are bundled in :source:`third_party/BaseClasses`, built by the
-   ``libbaseclasses`` project of the solution.
-#. `SDL <http://www.libsdl.org/>`__ **version 2.0**
-#. libyuv (recommended). It is bundled in :source:`third_party/yuv`, built by the ``libyuv``
-   project of the solution. See :any:`libyuv <guide_libyuv>`.
+   #define PJMEDIA_HAS_VPX_CODEC         1    /* VP8 */
+   #define PJMEDIA_HAS_VPX_CODEC_VP9     1    /* and VP9 */
 
-#. OpenH264 (recommended): Follow the instructions in :ref:`openh264`.
-#. FFMPEG development library (alternative), see :ref:`ffmpeg_windows` (below) for instructions. 
-   If H.263 is not needed, libyuv **and** OpenH264 can be used instead.
-#. Optional for H.264: `libx264 <http://www.videolan.org/developers/x264.html>`__. 
-   We tested with the latest from git (as of October 2011). In MSYS console:
+For FFmpeg, add:
 
-   .. code-block:: shell
+.. code-block:: c
 
-      $ ./configure --enable-static      # add options if needed, e.g: optimization, install dir, search path
-      $ make && make install-lib-static  # default install dir is /usr/local
+   #define PJMEDIA_HAS_FFMPEG            1
 
-#. Optional for libvpx: `libvpx <https://www.webmproject.org/code/>`__,
-   supported since :pr:`2253`. In MSYS console, e.g. for x64 and Visual Studio 2022
-   (``./configure --help`` lists the other targets):
+To run the applications, put the directories of ``SDL2.dll`` and OpenH264's DLL on ``PATH``.
 
-   .. code-block:: shell
 
-      $ ./configure --target=x86_64-win64-vs17 --disable-examples --disable-docs --disable-tools --enable-static --enable-vp8 --enable-vp9 --enable-static-msvcrt  # add options if needed, e.g: optimization, install dir, search path
-      $ make    #Generate Visual Studio solution
-      #Build the static library using Visual Studio solution
+Building
+--------
 
-   ``--enable-static-msvcrt`` builds libvpx with the static run-time (/MT, /MTd), as PJSIP's
-   ``Debug`` and ``*-Static`` configurations use. Leave it out for the ``Release`` and
-   ``*-Dynamic`` configurations.
+In Visual Studio:
 
-#. Optional: `Qt development SDK <http://qt-project.org/downloads/>`__ for 
-   building the video GUI sample. We tested with version 4.6 or later.
-   
-   * without this you can still enjoy video with pjsua console application
-
-
-.. _ffmpeg_windows:
-
-Getting/building ffmpeg on Windows
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FFMPEG is used for format conversion and video manipulation as well as video codecs such as
-H.264 (together with libx264) and H263P/H263-1998.   
-If H.263 is not needed, libyuv AND OpenH264 can be used instead.
-   
-PJMEDIA by default supports FFMPEG version 2.8 or newer (see :issue:`1897`). Using older version of
-FFMPEG is possible, see the ticket for information.
-
-.. note::
-
-   For H.264 support, you need newer releases (October 2011 onwards), and it needs libz too.
-
-* You may be able to use a binary distribution of FFMPEG with the development files (headers and
-  import libraries), usually called a "shared" or "dev" build. We haven't tested them thoroughly.
-* For building FFMPEG on Windows, use MSYS|MinGW. Please see :any:`/specific-guides/build_int/mingw`.
-
-  .. note::
-
-     To avoid problems, put MSYS, libx264, and ffmpeg in folders that do not
-     contain space, e.g: **C:\\msys, C:\\devlib\\ffmpeg**.
-
-* Configure and build:
-
-  .. code-block:: shell
-
-     $ ./configure --enable-shared --disable-static
-     $ make && make install
-
-* If H.264 support is needed:
-
-  .. code-block:: shell
-
-     $ ./configure --enable-shared --disable-static --enable-gpl --enable-libx264
-     $ make && make install
-
-
-Additional configuration
-````````````````````````
-
-#. Add include and library paths for the required components:
-
-   #. SDL
-   #. OpenH264
-   #. libvpx
-
-   PJSIP links these libraries itself, with ``#pragma comment(lib, ...)``. To link one in your
-   project instead, e.g. as part of a combined library, set its switch to 0 in
-   ``config_site.h`` (since release 2.18): ``PJMEDIA_AUTO_LINK_SDL_LIBS``,
-   ``PJMEDIA_AUTO_LINK_OPENH264_LIBS``, ``PJMEDIA_AUTO_LINK_VPX_LIBS``,
-   ``PJMEDIA_AUTO_LINK_OPUS_LIBS`` or ``PJMEDIA_AUTO_LINK_FFMPEG_LIBS``.
-
-#. Add these to your ``config_site.h``:
-
-   .. code-block:: c
-
-      #define PJMEDIA_HAS_VIDEO             1
-      #define PJMEDIA_HAS_OPENH264_CODEC    1
-      #define PJMEDIA_HAS_LIBYUV            1
-      #define PJMEDIA_VIDEO_DEV_HAS_SDL     1
-      #define PJMEDIA_VIDEO_DEV_HAS_DSHOW   1
-
-#. For ffmpeg (optional): add the include and library paths, also add this to 
-   your ``config_site.h``:
-
-   .. code-block:: c
-
-      #define PJMEDIA_HAS_FFMPEG            1
-
-#. For libvpx (optional): add the include and library paths, also add this to 
-   your ``config_site.h``:
-
-   .. code-block:: c
-
-      #define PJMEDIA_HAS_VPX_CODEC         1    //by default VP8 codec is enabled
-      #define PJMEDIA_HAS_VPX_CODEC_VP9     1    //enable VP9 codec
-
-Building the Projects
----------------------
-
-Follow the steps below to build the libraries/application using Visual Studio:
-
-#. For Visual Studio 17 (VS 2022): open ``pjproject-vs14.sln`` solution file. The deprecated
-   Visual Studio 14, 15 and 16 (VS 2015, 2017 and 2019) open the same solution file.
-#. Set ``pjsua`` as Active or Startup Project.
+#. Open ``pjproject-vs14.sln``.
+#. Set ``pjsua`` as the startup project.
 #. Select the platform: ``Win32``, ``x64`` or ``ARM64``.
-#. Select ``Debug`` or ``Release`` build as appropriate.
-#. Build the project. This will build ``pjsua`` application and all libraries
-   needed by ``pjsua``.
-#. After successful build, the pjsua application will be placed in ``pjsip-apps/bin``
-   directory, e.g. ``pjsua-x86_64-x64-vc14-Release.exe``, and the libraries in lib directory
-   under each projects. The ``libpjproject`` project also combines all the libraries into one,
-   in the ``lib`` directory of pjproject, e.g. ``lib/libpjproject-x86_64-x64-vc14-Release.lib``.
+#. Select the configuration. ``Debug`` and ``Release`` differ in the C run-time library too
+   (``/MTd`` and ``/MD``); for an application, choose the one that matches its run-time library,
+   see :ref:`windows_crt`.
+#. Build. This builds ``pjsua`` and the libraries it needs.
 
-.. note::
+Or from a *Developer PowerShell for VS 2022*, in the top directory of pjproject:
 
-   For Visual Studio 14/15/16/17, you can specify the ``BuildToolset`` used from
-   :source:`pjproject-vs14-common-config.props <build/vs/pjproject-vs14-common-config.props#L26>`.
-   By default it is set to ``v143``.
+.. code-block:: powershell
 
-To build the samples:
+   > msbuild pjproject-vs14.sln /t:pjsua /p:Configuration=Release /p:Platform=x64 /m
 
-#. (Still using the same workspace)
-#. Set samples project as Active Project
-#. Select Debug or Release build as appropriate. 
-   The complete list of build configuration:
+``pjsua`` goes in ``pjsip-apps\bin``, for example ``pjsua-x86_64-x64-vc14-Release.exe``, and the
+libraries in the ``lib`` directory of each library. The ``libpjproject`` project, built with
+``pjsua``, combines them into one, for example ``lib\libpjproject-x86_64-x64-vc14-Release.lib``.
+See :doc:`/get-started/build-systems/visual-studio` for the other configurations and the output
+names.
 
-   .. list-table::
-      :header-rows: 0
+PJSIP has no DLL projects for Windows; to build PJSIP as a DLL, see
+:doc:`Building Dynamic Link Libraries </api/generated/pjlib/group/group__pj__dll__target>`.
 
-      * - Debug
-        - multithreaded, statically linked with LIBC, debug (i.e. the **/MTd** flag).
-      * - Release
-        - multithreaded, dynamically linked with MSVCRT, release (i.e. the **/MD** flag).
-      * - Debug-Static
-        - multithreaded, statically linked with LIBC, debug (i.e. the **/MTd** flag).
-      * - Debug-Dynamic
-        - multithreaded, dynamically linked with MSVCRT, debug (i.e. the **/MDd** flag).
-      * - Release-Static
-        - multithreaded, statically linked with LIBC, release (i.e. the **/MT** flag).
-      * - Release-Dynamic
-        - multithreaded, dynamically linked with MSVCRT, release (i.e. the **/MD** flag).
 
-#. Build the project. This will build all sample applications and all libraries 
-   needed.
-#. After successful build, the sample applications will be placed in 
-   ``pjsip-apps/bin/samples`` directory, and the libraries in lib directory 
-   under each projects.
+Building the samples
+--------------------
 
-Debugging Sample Applications
------------------------------
+Build the ``samples`` project the same way. The sample programs go in
+``pjsip-apps\bin\samples\<target>``, for example ``pjsip-apps\bin\samples\x86_64-x64-vc14-release``.
 
-Sample applications are built using Samples.mak makefile, therefore it is difficult 
-to setup debugging session in Visual Studio for these applications. 
-
-To solve this issue, the pjsip_apps workspace contain one project called 
-``sample_debug`` which can be used to debug a sample application.
-
-To setup debugging using ``sample_debug`` project:
-
-#. Set sample_debug project as Active Project
-#. Edit debug.c file inside this project.
-#. Modify the #include line to include the particular sample application to debug
-#. Select Debug build.
-#. Build and debug the project.
-
+The samples are built with a makefile, so they cannot be debugged in Visual Studio directly. To
+debug one, edit :source:`pjsip-apps/src/samples/debug.cpp` to include the sample's source file,
+and build and debug the ``sample_debug`` project.

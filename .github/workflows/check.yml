@@ -1,0 +1,82 @@
+# Runs "python tools/docs.py check": a full, nitpicky build of the docs with the
+# API reference, and every check (README.md, "Checking your changes"). The release
+# citations check runs as its own job, "Release citations", so that a pull request
+# shows it as a separate check.
+
+name: Docs checks
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    # docs-overhaul: to test the workflow during the overhaul; remove when it merges
+    branches: [master, docs-overhaul]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build and site checks
+    # Not on draft pull requests
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # The OS and Python that Read the Docs uses (readthedocs.yml)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # Full history, with origin/master: "check" compares the pages with the
+      # ones published on master.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Cache Doxygen
+        uses: actions/cache@v4
+        with:
+          path: .venv/doxygen
+          key: doxygen-${{ runner.os }}-${{ hashFiles('tools/docs.py') }}
+
+      # Checks out the pjproject submodule with its full history, which the
+      # triage check reads, and installs the pinned packages and Doxygen.
+      - name: Set up
+        run: python tools/docs.py setup
+
+      - name: Check
+        run: python tools/docs.py check --no-citations
+
+      - name: Upload the warnings log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: warnings-log
+          path: docs/build/check/warnings.log
+          if-no-files-found: ignore
+
+  # Every cited pull request gives its release, and every unreleased change cites
+  # its pull request (the writing guide, "Writing"). Reads the pages only: no
+  # submodule, .venv or Doxygen.
+  citations:
+    name: Release citations
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Check the release citations
+        run: python tools/docs.py citations

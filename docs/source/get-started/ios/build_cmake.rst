@@ -1,12 +1,13 @@
-Build with CMake
-=======================================
+Building PJSIP for iOS with CMake
+=================================
 
 This page builds PJSIP for iOS and the iOS simulator with CMake. The result is the same as
-:doc:`build_gnu`, and the sample applications use it the same way.
+:doc:`build_gnu`, and the sample applications use it the same way. TLS and video, which apply to
+both builds, are described in :doc:`build_instructions`.
 
 .. note::
 
-   Supported since release 2.18. See :doc:`/get-started/cmake/index` for CMake in general.
+   Supported since release 2.18. See :doc:`/get-started/build-systems/cmake/index` for CMake in general.
 
 
 .. contents:: Configuration and build steps:
@@ -59,11 +60,12 @@ For a device:
 .. code-block:: shell
 
    $ cd /path/to/pjproject
-   $ cmake -B build-ios -DCMAKE_SYSTEM_NAME=iOS
+   $ cmake -B build-ios -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64
 
 ``-DCMAKE_SYSTEM_NAME=iOS`` builds for iOS with the Xcode toolchain; no toolchain file is needed.
 The architecture is arm64, and the minimum iOS version is 15.0 (see
-:ref:`ios_cmake_min_ios`).
+:ref:`ios_cmake_min_ios`). ``-DCMAKE_OSX_ARCHITECTURES=arm64`` is needed on an Intel Mac, where the
+build fails with ``Unsupported architecture`` without it.
 
 Core Audio, AVFoundation capture, Metal and OpenGL ES rendering, and the VideoToolbox H.264 codec
 are on by default. TLS is on only with a TLS library built for iOS, or Apple's Network framework;
@@ -78,8 +80,8 @@ see :ref:`ios_cmake_tls`.
      ``CMAKE_BUILD_TYPE`` and builds Debug by default; choose the configuration when building,
      e.g. ``cmake --build build-ios --config Release``. The libraries' names then end in the
      configuration, e.g. ``libpj-Release.a``.
-   * More options, such as disabling a codec, are in :doc:`/get-started/cmake/options`.
-   * Everyday CMake commands are in :doc:`/get-started/cmake/build_instructions`.
+   * More options, such as disabling a codec, are in :doc:`/get-started/build-systems/cmake/options`.
+   * Everyday CMake commands are in :doc:`/get-started/build-systems/cmake/build_instructions`.
 
 Configuring for the simulator
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -105,7 +107,8 @@ and the one the sample applications use. To specify another minimum iOS version,
 
 .. code-block:: shell
 
-   $ cmake -B build-ios -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
+   $ cmake -B build-ios -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 \
+         -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
 
 The same applies to the simulator. If you have a previous build, run it with ``cmake --fresh``,
 e.g. ``cmake --fresh -B build-ios ...``.
@@ -143,7 +146,8 @@ It does not support DTLS-SRTP. Or use OpenSSL built for iOS, as described in :re
    $ cmake -B build-ios ... -DPJLIB_WITH_SSL=openssl -DOPENSSL_ROOT_DIR=/path/to/openssl-ios
 
 ``-DPJLIB_WITH_SSL=openssl`` makes configure fail if OpenSSL cannot be used, rather than building
-without TLS. As with :doc:`build_gnu`, add ``libssl.a`` and ``libcrypto.a`` to the application.
+without TLS. Then add ``libssl.a`` and ``libcrypto.a`` to the application, as described in
+:ref:`ios_openssl`.
 
 Other libraries
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -164,7 +168,8 @@ Check that all the intended features are detected by observing the configure out
    -- [pjmedia] Checking if VideoToolbox is available - yes (PJMEDIA_WITH_VID_TOOLBOX_CODEC)
 
 A feature whose library is not found is switched off and configure carries on; look for lines
-starting with ``-- [!]``. Lines saying that the iOS sample projects get an empty archive in place
+with ``available - no``, and for lines starting with ``-- [!]``, which report other things left out.
+Lines saying that the iOS sample projects get an empty archive in place
 of a library, e.g. ``libg7221codec.a``, are expected: that library is not part of this
 configuration.
 
@@ -195,9 +200,10 @@ Running the sample application
 ---------------------------------
 Open ``ipjsua.xcodeproj`` using Xcode in :source:`pjsip-apps/src/pjsua/ios`, then build and run it.
 You will see telnet instructions on the device's screen. Telnet to this address to operate the
-application. See :doc:`CLI Manual </specific-guides/other/cli_cmd>` for commands available.
+application. See :doc:`CLI Manual </samples/pjsua-cli-manual>` for commands available.
 
-If you configured TLS with OpenSSL, or other libraries, add them to the project first.
+If you configured TLS with OpenSSL, or other libraries, add them to the project first. See
+:doc:`using` for more on the sample applications, and to use PJSIP in your application.
 
 .. tip::
 

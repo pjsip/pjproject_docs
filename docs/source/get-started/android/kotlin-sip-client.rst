@@ -54,7 +54,7 @@ Also the destination URI to dial:
 
 
 Below are other settings that are used. To further customize the application, follow
-:doc:`PJSUA2 guide </pjsua2/using/index>` and :doc:`PJSUA2 API reference </api/pjsua2/index>`:
+:doc:`PJSUA2 guide </pjsua2/intro>` and :doc:`PJSUA2 API reference </api/pjsua2/index>`:
 
 - SIP transports: UDP, TLS
 - Video codecs: H.264, VP8, VP9 (native codecs)

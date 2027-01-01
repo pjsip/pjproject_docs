@@ -27,26 +27,28 @@ Creating your own Android SIP application based on PJSIP typically involves the 
       arm64-v8a
 
       ./arm64-v8a:
-      libcrypto.so  libc++_shared.so  liboboe.so  libpjsua2.so  libssl.so
+      libc++_shared.so  liboboe.so  libpjsua2.so
 
-#. You will see the third party libs (OpenSSL, Oboe) in the ``ls`` output above if you have followed the
-   previous tutorial to develop the sample Java application. If you only see ``libpjsua2.so`` and
+#. You will see the third party libs in the ``ls`` output above if you have followed the
+   previous tutorial to develop the sample Java application: ``liboboe.so``, and with OpenSSL
+   built as shared libraries, ``libcrypto.so`` and ``libssl.so`` (OpenSSL built as static
+   libraries, as :doc:`requirements` does, is inside ``libpjsua2.so``). If you only see ``libpjsua2.so`` and
    ``libc++_shared.so``, follow the guide in :ref:`android_copy_3rd_party_libs`. After
    that, you should see the **jniLibs** contents like above.
-#. Copy pjsua2 Java interface files from ``pjsip-apps/src/swig/java/android/app/src/main/java`` to your 
-   project's ``app/src/main/java`` folder, e.g:
+#. Copy pjsua2 Java interface files from ``pjsip-apps/src/swig/java/android/pjsua2/src/main/java``
+   to your project's ``app/src/main/java`` folder, e.g:
 
    .. code-block:: shell
 
       $ cd $YOUR_PROJECT_DIR/app/src/main/java
-      $ cp -r $PJSIP_DIR/pjsip-apps/src/swig/java/android/app/src/main/java/* .
+      $ cp -r $PJSIP_DIR/pjsip-apps/src/swig/java/android/pjsua2/src/main/java/* .
 
       # check
       $ ls
       org
 
-      # Cleanup excess pjsua2 application sources.
-      $ rm -r org/pjsip/pjsua2/app
+   They are the classes SWIG generated (``org/pjsip/pjsua2``) and the helpers of the
+   camera and Oboe backends (``org/pjsip/PjCamera*.java``, ``PjAudioDevInfo.java``).
 
 #. Start writing your application, by following these guides:
 
@@ -99,7 +101,7 @@ device orientation), application needs to do the following:
 #. Inside the callback, call PJSUA2 API ``VidDevManager::setCaptureOrient()`` 
    to set the video device to the correct orientation.
 
-For sample usage, please refer to pjsua2 sample app. Ticket :pr:`1861` explains 
+For sample usage, please refer to pjsua2 sample app. Ticket :issue:`1861` explains 
 this feature in detail.
 
 

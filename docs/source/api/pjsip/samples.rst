@@ -1,51 +1,64 @@
 PJSIP Samples
----------------------
+-------------
+
+The samples of PJSIP's SIP stack, used without PJSUA-LIB, in
+:sourcedir:`pjsip-apps/src/samples`. Each runs from a terminal, and the source has more
+information. For the samples that use PJSUA-LIB, see :doc:`/api/pjsua-lib/samples`.
+
 .. list-table::
    :header-rows: 1
 
    * - Sample
      - Library(s)
      - Description
-   * - `sipstateless.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/sipstateless.c>`_
+   * - :source:`sipstateless.c <pjsip-apps/src/samples/sipstateless.c>`
      - PJSIP (core)
-     - This is the simplest SIP application if using the low level PJSIP (core) library.
-       It demonstrate the core concept of PJSIP handling of SIP messages using 
-       :doc:`PJSIP module </api/generated/pjsip/group/group__PJSIP__MOD>`.
-
-       This simple program responds any incoming requests (except ACK, of course!)
-       with 501/Not Implemented. It supports UDP and TCP.
-   * - `stateless_proxy.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/stateless_proxy.c>`__,
-       `proxy.h <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/proxy.h>`_
+     - The simplest program on the PJSIP core: a :doc:`module
+       </api/generated/pjsip/group/group__PJSIP__MOD>` that answers every incoming
+       request except ACK statelessly, with 501 Not Implemented or the status code given
+       on the command line. It listens on UDP and TCP.
+   * - :source:`stateless_proxy.c <pjsip-apps/src/samples/stateless_proxy.c>`,
+       :source:`proxy.h <pjsip-apps/src/samples/proxy.h>`
      - PJSIP (core)
-     - Simple implementation of pure stateless proxy as spec-ed by RFC 3261. 
-   * - `stateful_proxy.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/stateful_proxy.c>`__,
-       `proxy.h <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/proxy.h>`_
+     - A stateless proxy, as RFC 3261 describes, with the :doc:`core proxy layer
+       </api/generated/pjsip/group/group__PJSIP__PROXY__CORE>`.
+   * - :source:`stateful_proxy.c <pjsip-apps/src/samples/stateful_proxy.c>`,
+       :source:`proxy.h <pjsip-apps/src/samples/proxy.h>`
      - PJSIP (core)
-     - Simple implementation of stateful proxy as spec-ed by RFC 3261. 
-   * - `sipecho.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/sipecho.c>`_
-     - PJSIP-UA
-     - Accepts all incoming calls with SDP to make caller send media to itself. Useful for
-       auto-responding test server. Supports UDP, TCP, IPv6.
-   * - `invtester.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/invtester.c>`_
-     - PJSIP-UA
-     - Utility to send INVITE or re-INVITE without SDP, for testing.
-   * - `pjsip-perf.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/pjsip-perf.c>`_
-     - PJSIP-UA
-     - SIP call generator/load testing/performance measurement, can be used as both server and client. 
-       Only performs signaling (SIP and SDP negotiation) and does not do RTP.
-   * - `simpleua.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/simpleua.c>`__,
-       `util.h <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/util.h>`_
-     - PJSIP-UA, PJMEDIA (Codec, AudioDev, VideoDev)
-     - Full implementation of a SIP user agent, supporting SIP, SDP, RTP, audio, and video, with
-       actual sound device and camera, using the low level PJSIP and PJMEDIA libraries.
-   * - `siprtp.c <https://github.com/pjsip/pjproject/blob/master/pjsip-apps/src/samples/siprtp.c>`_
-     - PJSIP-UA, PJMEDIA
-     - A specialized program to measure audio quality under load by using RTCP feedback. Can be used to
-       generate/handle load testing with many calls.
-
-       This program establishes SIP INVITE session and media, and calculate
-       the media quality (packet lost, jitter, rtt, etc.). Unlike normal
-       pjmedia applications, this program bypasses all pjmedia stream
-       framework and transmit encoded RTP packets manually using own thread.
-
-
+     - A stateful proxy, as RFC 3261 describes, which forwards requests in
+       :doc:`transactions </api/generated/pjsip/group/group__PJSIP__TRANSACT__TRANSACTION>`.
+   * - :source:`invtester.c <pjsip-apps/src/samples/invtester.c>`
+     - PJSIP, PJSIP-UA
+     - Sends an INVITE or a re-INVITE without SDP, for testing.
+   * - :source:`sipecho.c <pjsip-apps/src/samples/sipecho.c>`
+     - PJSIP, PJSIP-UA
+     - Answers incoming calls with their own SDP, so that the caller's media comes back
+       to it, and accepts registrations; it can also make a call. Useful as an
+       auto-answering test server. UDP, TCP or IPv6.
+   * - :source:`pjsip-perf.c <pjsip-apps/src/samples/pjsip-perf.c>`
+     - PJSIP, PJSIP-UA
+     - Measures the SIP performance of PJSIP or of another SIP endpoint, as a client that
+       sends requests and calls, a server that answers them, or both in one program. The
+       server handles requests statelessly, statefully or with an :doc:`INVITE session
+       </api/generated/pjsip/group/group__PJSIP__INV>`, depending on the user part of the
+       request URI. Signaling only, with no RTP.
+   * - :source:`simpleua.c <pjsip-apps/src/samples/simpleua.c>`,
+       :source:`util.h <pjsip-apps/src/samples/util.h>`
+     - PJSIP, PJSIP-UA, PJMEDIA (Codec, Audiodev, Videodev)
+     - A SIP user agent with audio and video, on PJSIP and PJMEDIA: it makes or answers
+       one call, negotiates the SDP, and streams the media with the sound device and the
+       camera. It does not register.
+   * - :source:`embedded_ua.c <pjsip-apps/src/samples/embedded_ua.c>`
+     - PJSIP, PJSIP-UA, PJMEDIA
+     - A complete user agent on PJSIP and PJMEDIA, with no console input, configured by
+       compile-time macros and controlled by MESSAGE requests, so that it can run on
+       constrained targets such as Zephyr RTOS: registration, digest authentication,
+       several concurrent calls, PRACK, re-INVITE and UPDATE, hold, G.711 or G.722 with
+       DTMF, and optionally TLS and SRTP. See the :doc:`PJSIP Guide
+       </pjsip-guide/getting-started>`.
+   * - :source:`siprtp.c <pjsip-apps/src/samples/siprtp.c>`
+     - PJSIP, PJSIP-UA, PJMEDIA
+     - Measures audio quality under load, with RTCP: it makes or answers many calls and
+       reports the packet loss, jitter and round-trip time of each. Unlike a normal PJMEDIA
+       application, it sends the encoded RTP packets itself, in its own thread, rather
+       than through a :doc:`stream </api/generated/pjmedia/group/group__PJMED__STRM>`.

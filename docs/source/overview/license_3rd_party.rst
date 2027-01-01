@@ -264,8 +264,8 @@ Speex
          :c:macro:`PJMEDIA_HAS_SPEEX_AEC` to zero.
 
        - **Speex sample rate converter**: Speex sample rate converter is only used 
-         when :c:macro:`PJMEDIA_HAS_SPEEX_RESAMPLE` macro is set to non-zero. The 
-         default is disabled.
+         when :c:macro:`PJMEDIA_RESAMPLE_IMP` is set to :c:macro:`PJMEDIA_RESAMPLE_SPEEX`.
+         The default is libresample (``PJMEDIA_RESAMPLE_LIBRESAMPLE``).
 
 
 iLBC Codec
@@ -653,7 +653,7 @@ OpenSSL
        deemed to be `incompatible with GPL <http://ftp-master.debian.org/REJECT-FAQ.html>`_
        (hence we give explicit permission to link with it).
    * - Usage
-     - See :any:`/specific-guides/security/ssl`
+     - See :any:`/guides/security/ssl-tls`
 
 
 Opus
