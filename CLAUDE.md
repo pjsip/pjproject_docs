@@ -15,6 +15,10 @@ docs overhaul in progress, its plan and status, is in `OVERHAUL.md`.
   each part (for the reorganization, each menu section) before changing it.
 - When done, build the preview and stage the changes for review (see "Tools" and
   "Git"). Commit or push only when asked.
+- In a merge between this repository's `master` and a branch, lose nothing that
+  `master` added. Where the branch rewrote, moved or removed the page, move `master`'s
+  additions to the page that now covers the topic, rather than keeping the branch's
+  version alone.
 
 ## Layout
 
@@ -158,6 +162,10 @@ the pin contains a change on `master` that is not triaged.
 ## Git
 
 - Do not commit or push unless asked. Stage the changes for review.
+- An approval to commit covers only the work it was given for. Stage later work and
+  ask again.
+- Write to GitHub only when asked: pull request descriptions, review replies,
+  comments, and opening or closing issues and pull requests.
 - Commit messages: a subject line, a blank line, then one bullet per change.
 - Keep pull request descriptions brief: one short bullet per change or result.
 - Every change to `master` starts a Read the Docs build. Work on a branch. `master`
